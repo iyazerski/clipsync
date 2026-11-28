@@ -3,33 +3,30 @@ name: Release
 # Ship every asset in one release, so the latest-release download URLs and the
 # apps' update checks always find all of them.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "desktop/**"
-      - "internal/**"
-      - "android/**"
-      - "go.mod"
-      - "go.sum"
-      - ".github/workflows/release.yml"
   workflow_dispatch:
     inputs:
       publish:
         description: Publish the release (main only)
         type: boolean
         default: false
+      bump:
+        description: Version bump (ignored if this commit already has a release)
+        type: choice
+        default: patch
+        options:
+          - patch
+          - minor
+          - major
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ (github.event_name == 'push' || (github.ref == 'refs/heads/main' && inputs.publish)) && 'release' || format('release-check-{0}', github.ref) }}
-  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' && (github.ref != 'refs/heads/main' || !inputs.publish) }}
+  group: ${{ (github.ref == 'refs/heads/main' && inputs.publish) && 'release' || format('release-check-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' || !inputs.publish }}
 
 env:
-  # Releases count up from <MINOR>.0. Bump it for a new minor version.
-  MINOR: "0.2"
-  PUBLISH: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish) }}
+  PUBLISH: ${{ github.ref == 'refs/heads/main' && inputs.publish }}
 
 jobs:
   version:
@@ -44,14 +41,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        # The next patch after the latest <MINOR>.x release, drafts included. A
-        # re-run of this commit gets its version again.
+          BUMP: ${{ inputs.bump }}
+        # Bump from the latest semver release (drafts included). A re-run of this
+        # commit reuses its existing version.
         run: |
-          releases=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq "[.[] | select(.tag_name | startswith(\"v$MINOR.\"))]")
+          releases=$(gh api "repos/$GH_REPO/releases?per_page=100")
           version=$(jq -r --arg sha "$GITHUB_SHA" '[.[] | select(.target_commitish == $sha)][0].tag_name // "" | ltrimstr("v")' <<< "$releases")
           if [ -z "$version" ]; then
-            patch=$(jq --arg prefix "v$MINOR." '[.[].tag_name | ltrimstr($prefix) | tonumber? ] | max // -1' <<< "$releases")
-            version="$MINOR.$((patch + 1))"
+            latest=$(jq -r '[.[].tag_name | capture("^v(?<maj>[0-9]+)\\.(?<min>[0-9]+)\\.(?<pat>[0-9]+)$") | [(.maj|tonumber), (.min|tonumber), (.pat|tonumber)]] | max // [0,0,0] | join(".")' <<< "$releases")
+            IFS=. read -r maj min pat <<< "$latest"
+            case "$BUMP" in
+              major) version="$((maj + 1)).0.0" ;;
+              minor) version="${maj}.$((min + 1)).0" ;;
+              patch) version="${maj}.${min}.$((pat + 1))" ;;
+              *) echo "Unknown bump: $BUMP" >&2; exit 1 ;;
+            esac
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Version $version"
@@ -80,7 +84,7 @@ jobs:
 
           > The Mac and Windows apps aren't signed by Apple or Microsoft yet. On Mac (\`.dmg\` or Homebrew), open clipsync once, then go to **System Settings → Privacy & Security → Open Anyway**. On Windows, click **More info → Run anyway**. The PowerShell command checks the installer against \`SHA256SUMS\` and downloads it without a browser, so it doesn't show that warning.
           >
-          > Check a download: \`gh attestation verify <file> --repo $GH_REPO\` ([more ways](https://github.com/$GH_REPO/blob/main/SECURITY.md#check-a-download)). [Code signing policy](https://github.com/$GH_REPO/blob/main/CODE_SIGNING.md)
+          > Check a download: \`gh attestation verify <file> --repo $GH_REPO\` ([more ways](https://github.com/$GH_REPO/blob/main/SECURITY.md#check-a-download)).
 
           EOF
               if [ -n "$changes" ]; then
@@ -128,8 +132,7 @@ jobs:
           mv "$RUNNER_TEMP/mygo.json" desktop/mygo.json
       - name: Give the Windows installer a product name and version
         if: matrix.name == 'Windows'
-        # MyGo sets them on the app but not on its installer. SignPath signs only
-        # files whose product name and version it can check.
+        # MyGo sets them on the app but not on its installer.
         run: |
           cat > desktop/build/installer-version.nsh <<EOF
           VIProductVersion "$VERSION.0"
@@ -214,60 +217,11 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  # Signs the Windows installer through SignPath Foundation (see CODE_SIGNING.md)
-  # once SIGNPATH_ORGANIZATION_ID is set. Each request waits until someone
-  # approves it in SignPath.
-  sign-windows:
-    needs: [version, desktop]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish) && vars.SIGNPATH_ORGANIZATION_ID != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 75
-    permissions:
-      actions: read
-      contents: write
-    env:
-      VERSION: ${{ needs.version.outputs.version }}
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - name: Download the unsigned installer
-        run: gh release download "v$VERSION" --pattern "clipsync-setup-$VERSION-amd64.exe" --dir unsigned
-      - uses: actions/upload-artifact@v7
-        id: unsigned
-        with:
-          path: unsigned/clipsync-setup-${{ env.VERSION }}-amd64.exe
-          archive: false
-          retention-days: 1
-      - uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: clipsync
-          signing-policy-slug: release-signing
-          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
-          parameters: |
-            version: ${{ toJSON(env.VERSION) }}
-          wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: signed
-          skip-decompress: true
-      - name: Replace the installer and its checksum
-        run: |
-          setup="clipsync-setup-$VERSION-amd64.exe"
-          test -f "signed/$setup"
-          sha=$(sha256sum "signed/$setup" | cut -d' ' -f1)
-          gh release download "v$VERSION" --pattern SHA256SUMS --dir sums
-          awk -v f="$setup" -v s="$sha" '{ n = $2; sub(/^\*/, "", n); if (n == f) print s "  " $2; else print }' \
-            sums/SHA256SUMS > SHA256SUMS
-          grep -q "^$sha  \*\?$setup\$" SHA256SUMS
-          gh release upload "v$VERSION" "signed/$setup" SHA256SUMS --clobber
-
   publish:
-    needs: [version, desktop, android, sign-windows]
-    # sign-windows may be skipped only before SignPath is set up.
+    needs: [version, desktop, android]
     if: >-
-      ${{ !cancelled() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
-      && needs.desktop.result == 'success' && needs.android.result == 'success'
-      && (needs.sign-windows.result == 'success' || (needs.sign-windows.result == 'skipped' && vars.SIGNPATH_ORGANIZATION_ID == '')) }}
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.publish
+      && needs.desktop.result == 'success' && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

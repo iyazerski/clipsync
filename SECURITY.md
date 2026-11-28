@@ -44,7 +44,7 @@ Only the latest release gets fixes. Computers update themselves, or from **Check
 - Every desktop update is signed with an Ed25519 key that only the release workflow holds. The app and `install.sh` install an update only if its signature matches the public key built into the app.
 - `SHA256SUMS` in every release lists the checksums of the desktop downloads. `install.ps1` refuses a Windows setup that doesn't match it.
 - Every APK is signed with the same key, so Android installs an update only if it comes from the same source.
-- The Mac and Windows apps aren't signed by Apple or Microsoft, or notarized, yet. Mac apps are signed ad hoc. Windows signing through SignPath Foundation is in progress, see the [code signing policy](CODE_SIGNING.md).
+- The Mac and Windows apps aren't signed by Apple or Microsoft, or notarized, yet. Mac apps are signed ad hoc.
 
 ## Check a download
 
