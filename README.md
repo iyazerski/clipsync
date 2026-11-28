@@ -55,7 +55,7 @@ The app isn't signed by Apple or Microsoft yet, so your computer warns you the f
 - **Mac:** Open clipsync once, then go to **System Settings → Privacy & Security → Open Anyway**.
 - **Windows:** Click **More info → Run anyway**. The PowerShell command skips this warning and verifies `SHA256SUMS`.
 
-Every release is built by GitHub Actions ([verify a download](SECURITY.md#check-a-download)). Free Windows code signing from [SignPath Foundation](https://signpath.org) is in progress ([code signing policy](CODE_SIGNING.md)).
+Every release is built by GitHub Actions ([verify a download](SECURITY.md#check-a-download)).
 
 <details>
 <summary><b>Windows Defender blocked the install?</b></summary>
@@ -99,7 +99,7 @@ Every release is built from this repository by GitHub Actions. You can verify an
 gh attestation verify clipsync.apk --repo iyazerski/clipsync
 ```
 
-See [SECURITY.md](SECURITY.md#check-a-download) for SHA-256 checksums and the Android signing certificate. Free Windows code signing from [SignPath Foundation](https://signpath.org) is in progress ([code signing policy](CODE_SIGNING.md)).
+See [SECURITY.md](SECURITY.md#check-a-download) for SHA-256 checksums and the Android signing certificate.
 
 </details>
 
@@ -168,6 +168,6 @@ See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for details and pre-commit hooks 
 
 [MIT](LICENSE) © Ihar Yazerski. Third-party licenses in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). Issues and PRs welcome ([CONTRIBUTING.md](.github/CONTRIBUTING.md)).
 
-[Privacy policy](PRIVACY.md) · [Code signing policy](CODE_SIGNING.md) · [Security](SECURITY.md)
+[Privacy policy](PRIVACY.md) · [Security](SECURITY.md)
 
 clipsync isn't affiliated with or endorsed by Apple, Microsoft, or Google. Mac, Windows, and Android are trademarks of their owners.
