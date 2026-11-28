@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>clipsync: Copy on one device, paste on another</title>
-  <meta name="description" content="Free, open-source clipboard sync for Mac, Windows, and Android over any network. End-to-end encrypted, skips passwords, no account needed.">
+  <meta name="description" content="Free, open-source clipboard sync for Mac, Windows, and Android over any network. End-to-end encrypted, no account needed.">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
 
@@ -26,13 +26,19 @@
     :root {
       color-scheme: light dark;
       --bg: #ffffff;
-      --text: #16181d;
-      --muted: #5b6270;
-      --line: #e6e8ec;
+      --surface: #f7f8fa;
+      --surface-elev: #ffffff;
+      --text: #14171d;
+      --muted: #575f6d;
+      --line: #e4e7ec;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
-      --code-bg: #f3f4f6;
-      --syn-cmd: #8250df;
+      --btn-bg: #2563eb;
+      --btn-hover: #1d4ed8;
+      --btn-fg: #ffffff;
+      --code-bg: #ffffff;
+      --code-bar: #f2f4f7;
+      --syn-cmd: #7c3aed;
       --syn-flag: #0550ae;
       --syn-str: #0a3069;
       --syn-op: #cf222e;
@@ -41,12 +47,18 @@
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #0f1115;
+        --surface: #151820;
+        --surface-elev: #11141a;
         --text: #eceef2;
-        --muted: #9aa1ad;
-        --line: #252932;
-        --accent: #3b82f6;
-        --accent-hover: #60a5fa;
-        --code-bg: #1a1d24;
+        --muted: #98a0ae;
+        --line: #232732;
+        --accent: #60a5fa;
+        --accent-hover: #93c5fd;
+        --btn-bg: #2563eb;
+        --btn-hover: #1d4ed8;
+        --btn-fg: #ffffff;
+        --code-bg: #0f1218;
+        --code-bar: #191d26;
         --syn-cmd: #d2a8ff;
         --syn-flag: #79c0ff;
         --syn-str: #a5d6ff;
@@ -56,27 +68,32 @@
 
     * { box-sizing: border-box; }
 
+    html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 17px;
+      font-size: 16px;
       line-height: 1.6;
       color: var(--text);
       background: var(--bg);
       -webkit-font-smoothing: antialiased;
     }
 
-    a { color: var(--accent); }
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
     a:hover { color: var(--accent-hover); }
 
     .wrap {
-      max-width: 1000px;
+      max-width: 980px;
       margin-inline: auto;
       padding-inline: 24px;
     }
 
-    .narrow { max-width: 720px; }
-
+    /* Header */
     header .wrap {
       display: flex;
       align-items: center;
@@ -89,85 +106,111 @@
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      font-size: 18px;
+      font-size: 17px;
+      letter-spacing: -0.01em;
       color: var(--text);
       text-decoration: none;
     }
     .brand:hover { color: var(--text); }
     .brand img { display: block; }
 
-    header nav { display: flex; }
+    header nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
     header nav a {
       display: inline-flex;
       align-items: center;
       gap: 7px;
       color: var(--muted);
-      font-size: 15px;
+      font-size: 14.5px;
+      font-weight: 500;
       text-decoration: none;
     }
     header nav a:hover { color: var(--text); }
 
+    /* Hero */
     .hero {
       padding-top: 56px;
-      padding-bottom: 48px;
+      padding-bottom: 40px;
       text-align: center;
     }
 
     h1 {
-      margin: 0 0 16px;
-      font-size: clamp(2.2rem, 5vw, 3.25rem);
+      margin: 0 auto 16px;
+      max-width: 16ch;
+      font-size: clamp(2.25rem, 5.4vw, 3.6rem);
       font-weight: 700;
-      line-height: 1.12;
-      letter-spacing: -0.02em;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
     }
 
     .lead {
-      max-width: 560px;
-      margin: 0 auto 32px;
-      font-size: clamp(1.05rem, 2vw, 1.2rem);
+      max-width: 50ch;
+      margin: 0 auto 30px;
+      font-size: clamp(1.05rem, 1.9vw, 1.18rem);
+      line-height: 1.55;
       color: var(--muted);
+    }
+
+    .cta-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
     }
 
     .download {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 14px 28px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 17px;
+      gap: 9px;
+      padding: 13px 24px;
+      border-radius: 9px;
+      background: var(--btn-bg);
+      color: var(--btn-fg);
+      font-size: 16px;
       font-weight: 600;
       text-decoration: none;
+      transition: background-color 120ms ease;
     }
-    .download:hover { background: var(--accent-hover); color: #ffffff; }
+    .download:hover { background: var(--btn-hover); color: var(--btn-fg); }
 
-    .platforms {
-      margin: 14px 0 0;
-      font-size: 15px;
-      color: var(--muted);
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      font-size: 15.5px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: border-color 120ms ease, background-color 120ms ease;
     }
-    .platforms svg {
-      margin-right: 4px;
-      vertical-align: -2px;
+    .secondary-btn:hover {
+      border-color: var(--muted);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .secondary-btn .ver {
+      color: var(--muted);
+      font-weight: 400;
     }
 
     .note {
-      max-width: 460px;
-      margin: 10px auto 0;
-      font-size: 14px;
+      max-width: 480px;
+      margin: 14px auto 0;
+      font-size: 13.5px;
       color: var(--muted);
     }
     [hidden] { display: none !important; }
 
-    .why p { color: var(--muted); }
-
-    .trademark {
-      flex-basis: 100%;
-      margin: 0;
-      font-size: 13px;
-    }
-
+    /* Seamless in-site animation (preserved as designed) */
     .shot {
       margin: 0 auto;
       max-width: 1180px;
@@ -190,95 +233,229 @@
       mask-composite: intersect;
     }
 
-    section { margin-top: 72px; }
+    /* Sections */
+    .section {
+      padding-block: 76px;
+    }
+
+    .section + .section {
+      border-top: 1px solid var(--line);
+    }
 
     h2 {
-      margin: 0 0 24px;
-      font-size: 1.6rem;
+      margin: 0 0 12px;
+      font-size: clamp(1.45rem, 2.6vw, 1.85rem);
       font-weight: 700;
-      letter-spacing: -0.01em;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
     }
 
     h3 {
-      margin: 0 0 4px;
-      font-size: 17px;
+      margin: 0 0 6px;
+      font-size: 16.5px;
       font-weight: 600;
+      letter-spacing: -0.01em;
     }
 
     p { margin: 0; }
 
-    .features {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 32px;
+    .section-intro {
+      max-width: 58ch;
+      color: var(--muted);
+      font-size: 16.5px;
+      line-height: 1.55;
     }
-    .features p { color: var(--muted); font-size: 16px; }
 
+    /* Privacy & fundamentals */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px 48px;
+      margin-top: 36px;
+      padding-top: 32px;
+      border-top: 1px solid var(--line);
+    }
+    .pillar p {
+      color: var(--muted);
+      font-size: 15.5px;
+    }
+    .pillar p + p { margin-top: 10px; }
+
+    /* How it works */
     .steps {
-      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px 36px;
+      margin: 36px 0 0;
       padding: 0;
       list-style: none;
       counter-reset: step;
     }
     .steps li {
       counter-increment: step;
-      position: relative;
-      padding: 0 0 20px 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
     }
-    .steps li::before {
-      content: counter(step);
-      position: absolute;
-      left: 0;
-      top: 1px;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 1px solid var(--line);
-      font-size: 14px;
+    .step-num {
+      display: inline-block;
+      margin-bottom: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
       font-weight: 600;
-      line-height: 24px;
-      text-align: center;
+      color: var(--muted);
+    }
+    .steps p {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    /* Install band (single tinted surface on the page) */
+    .install-band {
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding-block: 76px;
+    }
+
+    .install-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px 24px;
+      margin-bottom: 32px;
+    }
+    .install-head-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      font-size: 14.5px;
       color: var(--muted);
     }
 
-    .faq > div {
-      padding: 20px 0;
+    .install-list {
       border-top: 1px solid var(--line);
     }
-    .faq > div:first-of-type { border-top: 0; padding-top: 0; }
-    .faq p, .faq li { color: var(--muted); font-size: 16px; }
-    .faq p + p, .faq p + .cmd, .faq .cmd + .cmd, .faq .cmd + p { margin-top: 12px; }
 
-    .cmd-label {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
+    .install-row {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 16px 32px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
     }
 
-    .cmd-box {
+    .os-col {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 12px;
-      padding: 8px 14px;
+    }
+    .os-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--text);
+    }
+    .os-name {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .os-req {
+      margin-top: 3px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .install-body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .install-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+    }
+
+    .dl-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--surface-elev);
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 120ms ease;
+    }
+    .dl-link:hover {
+      border-color: var(--muted);
+      color: var(--text);
+    }
+    .dl-ext {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .install-hint {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    /* Code blocks (header row above code so long commands never clip awkwardly) */
+    .cmd {
+      border: 1px solid var(--line);
       border-radius: 8px;
       background: var(--code-bg);
+      overflow: hidden;
+    }
+    .cmd-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 10px 6px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--code-bar);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .cmd-bar-title {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+    }
+    .cmd-bar-title strong {
+      font-weight: 600;
+      color: var(--text);
     }
 
     code, pre {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 14px;
+      font-size: 13px;
     }
 
-    .cmd-box pre {
-      flex: 1;
-      min-width: 0;
+    .cmd pre {
       margin: 0;
-      padding: 6px 0 10px;
-      overflow-x: auto;
-      scrollbar-width: thin;
+      padding: 11px 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
       color: var(--text);
+      line-height: 1.5;
     }
 
     .cmd .c { color: var(--syn-cmd); }
@@ -288,22 +465,83 @@
 
     .copy {
       flex-shrink: 0;
-      padding: 2px 10px;
+      padding: 3px 10px;
       border: 1px solid var(--line);
-      border-radius: 6px;
-      background: var(--bg);
+      border-radius: 5px;
+      background: var(--surface-elev);
       color: var(--muted);
       font: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
+      font-weight: 500;
       cursor: pointer;
     }
-    .copy:hover { color: var(--text); }
+    .copy:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
 
-    footer {
-      margin-top: 80px;
-      padding: 32px 0 48px;
+    /* FAQ */
+    .faq-wrap {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 24px 48px;
+      align-items: start;
+    }
+    .faq-aside p {
+      margin-top: 8px;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    .faq {
       border-top: 1px solid var(--line);
-      font-size: 15px;
+    }
+
+    .faq details {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .faq summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after {
+      content: "+";
+      flex-shrink: 0;
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1;
+      color: var(--muted);
+      transition: transform 150ms ease;
+    }
+    .faq details[open] summary::after {
+      content: "−";
+      color: var(--text);
+    }
+    .faq summary:hover { color: var(--accent); }
+
+    .faq-body {
+      padding: 0 0 20px;
+      color: var(--muted);
+      font-size: 15.5px;
+      line-height: 1.6;
+    }
+    .faq-body p + p { margin-top: 10px; }
+
+    /* Footer */
+    footer {
+      padding: 36px 0 48px;
+      border-top: 1px solid var(--line);
+      font-size: 14.5px;
       color: var(--muted);
     }
     footer .wrap {
@@ -312,19 +550,40 @@
       justify-content: space-between;
       gap: 12px 24px;
     }
-    footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
-    footer a { color: var(--muted); }
-    footer a:hover { color: var(--text); }
+    footer nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+    }
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    footer a:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+    .trademark {
+      flex-basis: 100%;
+      margin: 6px 0 0;
+      font-size: 13px;
+    }
 
-    @media (max-width: 860px) {
-      .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 820px) {
+      .pillars { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+      .steps { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .install-row { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .faq-wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; }
     }
 
     @media (max-width: 560px) {
-      .hero { padding-top: 32px; }
-      .features { grid-template-columns: 1fr; gap: 20px; }
+      .hero { padding-top: 32px; padding-bottom: 28px; }
+      header nav { gap: 16px; }
+      .nav-section { display: none; }
       .shot { padding: 0 8px; }
-      section { margin-top: 56px; }
+      .section, .install-band { padding-block: 52px; }
+      .cta-row { width: 100%; }
+      .download, .secondary-btn { width: 100%; justify-content: center; }
     }
   </style>
 </head>
@@ -338,12 +597,15 @@
   <header>
     <div class="wrap">
       <a class="brand" href="./">
-        <img src="icon.svg" alt="" width="28" height="28">
+        <img src="icon.svg" alt="" width="26" height="26">
         clipsync
       </a>
       <nav>
+        <a class="nav-section" href="#how-it-works">How it works</a>
+        <a class="nav-section" href="#install">Install</a>
+        <a class="nav-section" href="#faq">FAQ</a>
         <a href="https://github.com/iyazerski/clipsync">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.03 11.03 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.03 11.03 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
           GitHub
         </a>
       </nav>
@@ -352,115 +614,223 @@
 
   <main>
     <div class="hero wrap">
-      <h1>Copy on one device,<br>paste on another.</h1>
+      <h1>Copy on one device, paste on another.</h1>
       <p class="lead">
         Free, open-source clipboard sync for Mac, Windows, and Android.
         Works over any network, no account needed.
       </p>
 
       <p id="unsupported" class="note" hidden></p>
-      <a id="download" class="download" href="https://github.com/iyazerski/clipsync/releases/latest">
-        <svg width="20" height="20" aria-hidden="true"><use href="#os-mac"/></svg>
-        <span>Download for Mac</span>
-      </a>
-      <p class="platforms">
-        Also for
-        <a id="dl-win" href="https://github.com/iyazerski/clipsync/releases/latest"><svg width="14" height="14" aria-hidden="true"><use href="#os-win"/></svg><span>Windows</span></a> and
-        <a id="dl-android" href="https://github.com/iyazerski/clipsync/releases/latest/download/clipsync.apk"><svg width="14" height="14" aria-hidden="true"><use href="#os-android"/></svg><span>Android</span></a>
-        · <a href="https://github.com/iyazerski/clipsync/releases/latest"><span id="version">All downloads</span></a>
-      </p>
-      <p id="dl-note" class="note">Unsigned app. macOS asks you to confirm on first open. <a href="#unsigned">Here's how</a>.</p>
+      <div id="hero-actions" class="cta-row">
+        <a id="download" class="download" href="https://github.com/iyazerski/clipsync/releases/latest">
+          <svg width="19" height="19" aria-hidden="true"><use href="#os-mac"/></svg>
+          <span>Download for Mac</span>
+        </a>
+        <a class="secondary-btn" href="#install">
+          <span>All downloads</span>
+          <span id="version" class="ver"></span>
+        </a>
+      </div>
+      <p id="dl-note" class="note">Unsigned app. macOS asks you to confirm on first open. <a href="#install-mac">Here's how</a>.</p>
     </div>
 
     <div class="shot">
       <video id="hero-demo" width="1600" height="800" autoplay loop muted playsinline preload="auto" poster="assets/demo-light-poster.jpg" aria-label="clipsync syncing a 2FA code from Android to Mac and an error log from Windows to Android"></video>
     </div>
 
-    <section class="wrap narrow why">
-      <h2>Why clipsync</h2>
-      <p>Universal Clipboard is Apple-only, Phone Link needs a Microsoft account, and KDE Connect needs the same Wi-Fi. clipsync works across Mac, Windows, and Android on any network.</p>
-    </section>
+    <section class="section">
+      <div class="wrap">
+        <h2>One clipboard across different systems and networks</h2>
+        <p class="section-intro">
+          Sync text between Mac, Windows, and Android over home Wi-Fi, office networks, or mobile data. No account or shared Wi-Fi needed.
+        </p>
 
-    <section class="wrap">
-      <div class="features">
-        <div>
-          <h3>Works anywhere</h3>
-          <p>Home Wi-Fi, office, or mobile data. No shared network needed.</p>
-        </div>
-        <div>
-          <h3>Private</h3>
-          <p>Encrypted on your device before it leaves. The relay can't read it. <a href="https://github.com/iyazerski/clipsync/blob/main/SECURITY.md">Security</a></p>
-        </div>
-        <div>
-          <h3>Skips passwords</h3>
-          <p>Private copies from password managers stay on your Mac or PC.</p>
-        </div>
-        <div>
-          <h3>No account</h3>
-          <p>No sign-up, no tracking. Free and MIT-licensed.</p>
+        <div class="pillars">
+          <div class="pillar">
+            <h3>End-to-end encrypted by default</h3>
+            <p>Your devices share a 256-bit secret and encrypt every copy with AES-256-GCM before it leaves your machine. The relay only passes ciphertext and drops it from memory after 2 minutes.</p>
+            <p><a href="https://github.com/iyazerski/clipsync/blob/main/SECURITY.md">Read the security model</a></p>
+          </div>
+          <div class="pillar">
+            <h3>Built to stay out of your way</h3>
+            <p>No sign-up, no tracking, and MIT-licensed. Desktop apps skip clipboard items marked private by password managers. Use the free public relay, or <a href="https://github.com/iyazerski/clipsync/blob/main/docs/self-hosting.md">self-host with Docker</a>.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="wrap narrow">
-      <h2>How it works</h2>
-      <ol class="steps">
-        <li>Install on your computer and click <b>Set up my first device</b>.</li>
-        <li>Click <b>Add device</b>, then enter the code on another computer or scan the QR on Android.</li>
-        <li>Copy text as usual. It's ready to paste on your other devices right away.</li>
-      </ol>
+    <section id="how-it-works" class="section">
+      <div class="wrap">
+        <h2>Pair in under a minute</h2>
+        <ol class="steps">
+          <li>
+            <span class="step-num">01</span>
+            <h3>Start on one computer</h3>
+            <p>Install clipsync on your Mac or Windows PC and click <strong>Set up my first device</strong>.</p>
+          </li>
+          <li>
+            <span class="step-num">02</span>
+            <h3>Add your other devices</h3>
+            <p>Click <strong>Add device</strong>, then enter the code on another computer or scan the QR code on Android.</p>
+          </li>
+          <li>
+            <span class="step-num">03</span>
+            <h3>Copy and paste as usual</h3>
+            <p>Desktop copies sync automatically. On Android, tap the <strong>Send clipboard</strong> Quick Settings tile, share text to clipsync, or pick <strong>Send to computer</strong>.</p>
+          </li>
+        </ol>
+      </div>
     </section>
 
-    <section class="wrap narrow">
-      <h2>Questions</h2>
-      <div class="faq">
-        <div>
-          <h3>Is my clipboard private?</h3>
-          <p>Yes. Devices encrypt every copy with AES-256-GCM using a shared key. The relay can't read it and drops it from memory after 2 minutes.</p>
-        </div>
-
-        <div id="unsigned">
-          <h3>Why do I see a warning when I open the app?</h3>
-          <p>Not signed by Apple or Microsoft yet. On Mac, open once, then go to System Settings → Privacy &amp; Security → <b>Open Anyway</b>. On Windows, click <b>More info → Run anyway</b>.</p>
-          <p>Releases are built by GitHub Actions (<a href="https://github.com/iyazerski/clipsync/blob/main/SECURITY.md#check-a-download">verify a download</a>).</p>
-          <p>Or install from the command line (PowerShell skips the Windows warning and verifies checksums, <a href="https://github.com/iyazerski/clipsync/releases/latest/download/install.ps1">read the script</a>):</p>
-          <div class="cmd">
-            <span class="cmd-label">Mac (Homebrew)</span>
-            <div class="cmd-box">
-              <pre id="cmd-mac"><span class="c">brew</span> install <span class="f">--cask</span> <span class="s">iyazerski/tap/clipsync</span></pre>
-              <button class="copy" type="button" data-copy="cmd-mac">Copy</button>
-            </div>
+    <section id="install" class="install-band">
+      <div class="wrap" id="unsigned">
+        <div class="install-head">
+          <div>
+            <h2>Install clipsync</h2>
+            <p class="section-intro">Built from source by GitHub Actions.</p>
           </div>
-          <div class="cmd">
-            <span class="cmd-label">Windows (PowerShell)</span>
-            <div class="cmd-box">
-              <pre id="cmd-win"><span class="c">irm</span> <span class="s">https://github.com/iyazerski/clipsync/releases/latest/download/install.ps1</span> <span class="o">|</span> <span class="c">iex</span></pre>
-              <button class="copy" type="button" data-copy="cmd-win">Copy</button>
-            </div>
+          <div class="install-head-meta">
+            <a href="https://github.com/iyazerski/clipsync/blob/main/SECURITY.md#check-a-download">Verify a download</a>
+            <span>·</span>
+            <a href="https://github.com/iyazerski/clipsync/releases/latest">GitHub Releases</a>
           </div>
         </div>
 
-        <div>
-          <h3>Why does sending from Android take a tap?</h3>
-          <p>Android blocks background clipboard reads. Copies from computers arrive automatically. To send from Android, tap the <b>Send clipboard</b> Quick Settings tile, share text to clipsync, or select text → <b>Send to computer</b>.</p>
-        </div>
+        <div class="install-list">
+          <div id="install-mac" class="install-row">
+            <div class="os-col">
+              <svg class="os-icon" width="22" height="22" aria-hidden="true"><use href="#os-mac"/></svg>
+              <div>
+                <h3 class="os-name">Mac</h3>
+                <p class="os-req">macOS 13+<br>Apple silicon &amp; Intel</p>
+              </div>
+            </div>
+            <div class="install-body">
+              <div class="install-actions">
+                <a id="install-dl-mac" class="dl-link" href="https://github.com/iyazerski/clipsync/releases/latest">
+                  <span>Download for Mac</span>
+                  <span class="dl-ext">.dmg</span>
+                </a>
+              </div>
+              <div class="cmd">
+                <div class="cmd-bar">
+                  <span class="cmd-bar-title"><strong>Homebrew</strong></span>
+                  <button class="copy" type="button" data-copy="cmd-mac">Copy</button>
+                </div>
+                <pre id="cmd-mac"><span class="c">brew</span> install <span class="f">--cask</span> <span class="s">iyazerski/tap/clipsync</span></pre>
+              </div>
+              <p class="install-hint">
+                Not notarized by Apple yet. Open clipsync once, then go to <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.
+              </p>
+            </div>
+          </div>
 
-        <div>
-          <h3>Does it sync images or files?</h3>
-          <p>No. Text only, up to 256 KB. No history, latest copy wins.</p>
-        </div>
+          <div id="install-win" class="install-row">
+            <div class="os-col">
+              <svg class="os-icon" width="20" height="20" aria-hidden="true"><use href="#os-win"/></svg>
+              <div>
+                <h3 class="os-name">Windows</h3>
+                <p class="os-req">Windows 10/11 · 64-bit</p>
+              </div>
+            </div>
+            <div class="install-body">
+              <div class="install-actions">
+                <a id="install-dl-win" class="dl-link" href="https://github.com/iyazerski/clipsync/releases/latest">
+                  <span>Download for Windows</span>
+                  <span class="dl-ext">.exe</span>
+                </a>
+              </div>
+              <div class="cmd">
+                <div class="cmd-bar">
+                  <span class="cmd-bar-title">
+                    <strong>PowerShell</strong>
+                    <span>verifies <code>SHA256SUMS</code> · <a href="https://github.com/iyazerski/clipsync/releases/latest/download/install.ps1">read script</a></span>
+                  </span>
+                  <button class="copy" type="button" data-copy="cmd-win">Copy</button>
+                </div>
+                <pre id="cmd-win"><span class="c">irm</span> <span class="s">https://github.com/iyazerski/clipsync/releases/latest/download/install.ps1</span> <span class="o">|</span> <span class="c">iex</span></pre>
+              </div>
+              <p class="install-hint">
+                Not signed with a Microsoft certificate yet. If SmartScreen warns you when running the installer, click <strong>More info → Run anyway</strong>.
+              </p>
+            </div>
+          </div>
 
-        <div>
-          <h3>Does it work on iPhone or Linux?</h3>
-          <p>Not yet. Supports macOS 13+, Windows, and Android 14+.</p>
-        </div>
-
-        <div>
-          <h3>Can I run my own server?</h3>
-          <p>Yes. The free public relay (<code>clip.iyazerski.dev</code>) has no uptime guarantee. You can <a href="https://github.com/iyazerski/clipsync/blob/main/docs/self-hosting.md">self-host with Docker</a>.</p>
+          <div id="install-android" class="install-row">
+            <div class="os-col">
+              <svg class="os-icon" width="22" height="22" aria-hidden="true"><use href="#os-android"/></svg>
+              <div>
+                <h3 class="os-name">Android</h3>
+                <p class="os-req">Android 14+</p>
+              </div>
+            </div>
+            <div class="install-body">
+              <div class="install-actions">
+                <a id="install-dl-android" class="dl-link" href="https://github.com/iyazerski/clipsync/releases/latest/download/clipsync.apk">
+                  <span>Download for Android</span>
+                  <span class="dl-ext">.apk</span>
+                </a>
+              </div>
+              <p class="install-hint">
+                Allow installing from this source when Android asks. Set up on a computer first, then scan its QR code to pair.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
-      <p class="platforms">More answers in the <a href="https://github.com/iyazerski/clipsync#faq">README</a>.</p>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="wrap faq-wrap">
+        <div class="faq-aside">
+          <h2>Questions</h2>
+          <p>More answers in the <a href="https://github.com/iyazerski/clipsync#faq">README</a>.</p>
+        </div>
+
+        <div class="faq">
+          <details>
+            <summary>Is my clipboard private?</summary>
+            <div class="faq-body">
+              <p>Yes. Devices encrypt every copy with AES-256-GCM using a shared 256-bit key. The relay can't read it and drops it from memory after 2 minutes.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>How is this different from Universal Clipboard, Phone Link, or KDE Connect?</summary>
+            <div class="faq-body">
+              <p>Universal Clipboard is Apple-only, Phone Link requires a Microsoft account, and KDE Connect requires the same Wi-Fi network. clipsync works across Mac, Windows, and Android over any network with no account.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Why does sending from Android take a tap?</summary>
+            <div class="faq-body">
+              <p>Android blocks background clipboard reads. Copies from computers arrive automatically. To send from Android, tap the <strong>Send clipboard</strong> Quick Settings tile, share text to clipsync, or highlight text and pick <strong>Send to computer</strong>.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Does it sync images or files?</summary>
+            <div class="faq-body">
+              <p>No. Text only, up to 256 KB. No clipboard history, latest copy wins.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Does it work on iPhone or Linux?</summary>
+            <div class="faq-body">
+              <p>Not yet. Currently supports macOS 13+, Windows, and Android 14+.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Can I run my own server?</summary>
+            <div class="faq-body">
+              <p>Yes. The free public relay (<code>clip.iyazerski.dev</code>) has no uptime guarantee. You can <a href="https://github.com/iyazerski/clipsync/blob/main/docs/self-hosting.md">self-host your own relay with Docker</a>.</p>
+            </div>
+          </details>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -472,6 +842,7 @@
         <a href="https://github.com/iyazerski/clipsync/releases">Releases</a>
         <a href="https://github.com/iyazerski/clipsync/issues">Report a bug</a>
         <a href="https://github.com/iyazerski/clipsync/blob/main/PRIVACY.md">Privacy</a>
+        <a href="https://github.com/iyazerski/clipsync/blob/main/SECURITY.md">Security</a>
         <a href="https://buymeacoffee.com/iyazerski">Buy me a coffee</a>
       </nav>
       <p class="trademark">clipsync isn't affiliated with Apple, Microsoft, or Google. Mac, Windows, and Android are trademarks of their owners.</p>
@@ -484,11 +855,11 @@
       var links = {
         mac: {
           name: 'Mac', href: releases,
-          note: 'Unsigned app. macOS asks you to confirm on first open. <a href="#unsigned">Here\'s how</a>.'
+          note: 'Unsigned app. macOS asks you to confirm on first open. <a href="#install-mac">Here\'s how</a>.'
         },
         win: {
           name: 'Windows', href: releases,
-          note: 'Unsigned app. Windows may warn you on first open. <a href="#unsigned">Here\'s how</a>.'
+          note: 'Unsigned app. Windows may warn you on first open. <a href="#install-win">Here\'s how</a>.'
         },
         android: {
           name: 'Android', href: releases + '/download/clipsync.apk',
@@ -504,32 +875,28 @@
       if (ios || linux) {
         var missing = document.getElementById('unsupported');
         missing.innerHTML = 'clipsync isn\'t on ' + (ios ? 'iPhone or iPad' : 'Linux') + ' yet. It runs on ' +
-          '<a href="' + releases + '">Mac</a>, <a href="' + releases + '">Windows</a>, and ' +
-          '<a href="' + links.android.href + '">Android</a>.';
+          '<a href="#install-mac">Mac</a>, <a href="#install-win">Windows</a>, and ' +
+          '<a href="#install-android">Android</a>.';
         missing.hidden = false;
-        document.getElementById('download').hidden = true;
-        document.querySelector('.hero .platforms').hidden = true;
+        document.getElementById('hero-actions').hidden = true;
         document.getElementById('dl-note').hidden = true;
       }
 
-      // The main button points at the visitor's platform. The other two go in the "Also for" line.
       function render() {
-        var others = Object.keys(links).filter(function (k) { return k !== os; });
-        function fill(a, k, label) {
-          a.href = links[k].href;
-          a.querySelector('use').setAttribute('href', '#os-' + k);
-          a.querySelector('span').textContent = label;
-        }
-        fill(document.getElementById('download'), os, 'Download for ' + links[os].name);
+        var dl = document.getElementById('download');
+        dl.href = links[os].href;
+        dl.querySelector('use').setAttribute('href', '#os-' + os);
+        dl.querySelector('span').textContent = 'Download for ' + links[os].name;
         document.getElementById('dl-note').innerHTML = links[os].note;
-        [document.getElementById('dl-win'), document.getElementById('dl-android')].forEach(function (a, i) {
-          fill(a, others[i], links[others[i]].name);
-        });
+
+        document.getElementById('install-dl-mac').href = links.mac.href;
+        document.getElementById('install-dl-win').href = links.win.href;
+        document.getElementById('install-dl-android').href = links.android.href;
       }
 
       function applyRelease(data) {
         if (!data || !Array.isArray(data.assets)) return;
-        if (data.tag_name) document.getElementById('version').textContent = 'All downloads (' + data.tag_name + ')';
+        if (data.tag_name) document.getElementById('version').textContent = data.tag_name;
         var patterns = { mac: /\.dmg$/i, win: /setup.*\.exe$/i, android: /\.apk$/i };
         Object.keys(patterns).forEach(function (k) {
           var asset = data.assets.find(function (a) { return patterns[k].test(a.name); });
