@@ -74,25 +74,21 @@ jobs:
               changes=$(gh api "repos/$GH_REPO/compare/${prev_tag}...${GITHUB_SHA}" | jq -r '.commits | reverse | map("- " + (.commit.message | split("\n")[0]) + " (" + .sha[0:7] + ")") | join("\n")' || true)
             fi
             {
-              cat <<EOF
-          ## Downloads
-          - **Mac (macOS 13+, Apple silicon & Intel):** [clipsync-$VERSION.dmg](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync-$VERSION.dmg), or install with Homebrew: \`brew install --cask iyazerski/tap/clipsync\`
-          - **Windows:** [clipsync-setup-$VERSION-amd64.exe](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync-setup-$VERSION-amd64.exe), or install in PowerShell: \`irm https://github.com/$GH_REPO/releases/latest/download/install.ps1 | iex\`
-          - **Android (14+):** [clipsync.apk](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync.apk) (allow installing from this source when Android asks)
-
-          The other files are for automatic updates and the install scripts.
-
-          > The Mac and Windows apps aren't signed by Apple or Microsoft yet. On Mac (\`.dmg\` or Homebrew), open clipsync once, then go to **System Settings → Privacy & Security → Open Anyway**. On Windows, click **More info → Run anyway**. The PowerShell command checks the installer against \`SHA256SUMS\` and downloads it without a browser, so it doesn't show that warning.
-          >
-          > Check a download: \`gh attestation verify <file> --repo $GH_REPO\` ([more ways](https://github.com/$GH_REPO/blob/main/SECURITY.md#check-a-download)).
-
-          EOF
               if [ -n "$changes" ]; then
-                printf '## What'\''s new\n\n%s\n\n**Full changelog:** https://github.com/%s/compare/%s...v%s\n' \
+                printf "## What's new\n\n%s\n\n**Full changelog:** https://github.com/%s/compare/%s...v%s\n\n" \
                   "$changes" "$GH_REPO" "$prev_tag" "$VERSION"
               else
-                printf 'Build from %s.\n' "${GITHUB_SHA::7}"
+                printf 'Build from %s.\n\n' "${GITHUB_SHA::7}"
               fi
+              cat <<EOF
+          ## Install
+
+          - **Mac:** [clipsync-$VERSION.dmg](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync-$VERSION.dmg) · \`brew install --cask iyazerski/tap/clipsync\`
+          - **Windows:** [clipsync-setup-$VERSION-amd64.exe](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync-setup-$VERSION-amd64.exe) · \`irm https://github.com/$GH_REPO/releases/latest/download/install.ps1 | iex\`
+          - **Android (14+):** [clipsync.apk](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync.apk)
+
+          See [install & unsigned-app notes](https://github.com/$GH_REPO#get-started) and [download verification](https://github.com/$GH_REPO/blob/main/SECURITY.md#check-a-download).
+          EOF
             } | gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "clipsync v$VERSION" --notes-file -
           fi
 
