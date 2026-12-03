@@ -1,10 +1,10 @@
 <!doctype html>
 <!-- Source of docs/assets/hero-light.png and docs/assets/hero-dark.png. Render from the repo root with:
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
-    --force-device-scale-factor=2 --window-size=1280,840 --screenshot=docs/assets/hero-light.png \
+    --force-device-scale-factor=2 --window-size=1280,700 --screenshot=docs/assets/hero-light.png \
     "file://$PWD/scripts/readme-hero.html?theme=light"
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
-    --force-device-scale-factor=2 --window-size=1280,840 --screenshot=docs/assets/hero-dark.png \
+    --force-device-scale-factor=2 --window-size=1280,700 --screenshot=docs/assets/hero-dark.png \
     "file://$PWD/scripts/readme-hero.html?theme=dark"
 -->
 <html>
@@ -12,11 +12,8 @@
 <meta charset="utf-8">
 <style>
   :root {
-    --canvas: #f5f5f3;
-    --canvas-border: #e4e4df;
-    --title: #111318;
-    --sub: #545b68;
-    --kicker: #6b7280;
+    --canvas: #ffffff;
+    --kicker: #656d76;
 
     /* Desktop window */
     --win-bg: #ffffff;
@@ -56,11 +53,8 @@
   }
 
   [data-theme="dark"] {
-    --canvas: #12151b;
-    --canvas-border: #232833;
-    --title: #f3f4f6;
-    --sub: #959dac;
-    --kicker: #7e8696;
+    --canvas: #0d1117;
+    --kicker: #7d8590;
 
     /* Desktop window */
     --win-bg: #1e1f22;
@@ -100,27 +94,13 @@
   }
 
   * { box-sizing: border-box; margin: 0; }
-  html, body { width: 1280px; height: 840px; overflow: hidden; }
+  html, body { width: 1280px; height: 700px; overflow: hidden; }
   body {
     background: var(--canvas);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-    color: var(--title);
+    color: var(--win-text);
     -webkit-font-smoothing: antialiased;
     position: relative;
-    border: 1px solid var(--canvas-border);
-  }
-
-  /* Header */
-  .header {
-    position: absolute; left: 56px; top: 44px; right: 56px;
-  }
-  h1 {
-    font-size: 40px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1;
-    color: var(--title);
-  }
-  .sub {
-    margin-top: 10px; max-width: 780px;
-    font-size: 16.5px; line-height: 1.48; color: var(--sub);
   }
 
   /* Platform kickers */
@@ -131,12 +111,12 @@
     text-transform: uppercase; color: var(--kicker);
   }
   .kicker svg { width: 14px; height: 14px; fill: currentColor; }
-  .k-desk { left: 56px; top: 180px; }
-  .k-phone { right: 56px; top: 166px; }
+  .k-desk { left: 56px; top: 40px; }
+  .k-phone { right: 56px; top: 26px; }
 
   /* ---------- DESKTOP APP WINDOW ---------- */
   .desktop {
-    position: absolute; left: 56px; top: 206px; width: 792px; height: 582px;
+    position: absolute; left: 56px; top: 66px; width: 792px; height: 582px;
     background: var(--win-bg); border: 1px solid var(--win-border);
     border-radius: 13px; box-shadow: var(--win-shadow);
     overflow: hidden; display: flex; flex-direction: column;
@@ -246,7 +226,7 @@
 
   /* ---------- ANDROID PHONE ---------- */
   .phone {
-    position: absolute; right: 56px; top: 192px; width: 312px; height: 604px;
+    position: absolute; right: 56px; top: 52px; width: 312px; height: 604px;
     background: var(--bezel); border-radius: 40px; padding: 9px;
     box-shadow: var(--phone-shadow);
   }
@@ -338,11 +318,6 @@
     const theme = new URLSearchParams(location.search).get('theme') || 'light';
     document.documentElement.setAttribute('data-theme', theme);
   </script>
-
-  <div class="header">
-    <h1>One clipboard across every screen.</h1>
-    <p class="sub">Copy on your computer, paste on your phone. End-to-end encrypted, with no account needed.</p>
-  </div>
 
   <!-- Platform kickers -->
   <div class="kicker k-desk">
