@@ -87,7 +87,7 @@ jobs:
           - **Windows:** [clipsync-setup-$VERSION-amd64.exe](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync-setup-$VERSION-amd64.exe) · \`irm https://github.com/$GH_REPO/releases/latest/download/install.ps1 | iex\`
           - **Android (14+):** [clipsync.apk](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync.apk)
 
-          See [install & unsigned-app notes](https://github.com/$GH_REPO#get-started) and [download verification](https://github.com/$GH_REPO/blob/main/SECURITY.md#check-a-download).
+          See [install & unsigned-app notes](https://github.com/$GH_REPO#install) and [download verification](https://github.com/$GH_REPO/blob/main/SECURITY.md#check-a-download).
           EOF
             } | gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "clipsync v$VERSION" --notes-file -
           fi

@@ -1,16 +1,13 @@
 <div align="center">
 
-<img src="docs/icon.png" width="112" alt="clipsync icon">
+<img src="docs/icon.png" width="96" alt="clipsync icon">
 
 # clipsync
 
-**Copy on one device, paste on another.**
-
-Sync your clipboard across Mac, Windows, and Android, over any network.<br>
-Free, end-to-end encrypted, and no account needed.
+Copy on one device, paste on another.
 
 [![Latest release](https://img.shields.io/github/v/release/iyazerski/clipsync?color=3b6cf6)](https://github.com/iyazerski/clipsync/releases/latest)
-[![Mac · Windows · Android](https://img.shields.io/badge/Mac%20·%20Windows%20·%20Android-black)](#get-started)
+[![Mac · Windows · Android](https://img.shields.io/badge/Mac%20·%20Windows%20·%20Android-black)](#install)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/iyazerski)
 
@@ -21,41 +18,27 @@ Free, end-to-end encrypted, and no account needed.
 
 </div>
 
-## Why clipsync
-
-Universal Clipboard is Apple-only, Phone Link needs a Microsoft account, and KDE Connect needs the same Wi-Fi. clipsync works across Mac, Windows, and Android on any network.
+Universal Clipboard is Apple-only, Phone Link needs a Microsoft account, and KDE Connect needs the same Wi-Fi. clipsync syncs your clipboard across Mac, Windows, and Android over any network.
 
 - **Any network.** Works across home Wi-Fi, office networks, and mobile data.
-- **Private by default.** End-to-end encrypted with AES-256-GCM. Password manager copies are skipped automatically.
-- **No account.** No sign-up or tracking. Use the free public relay, or [host your own](docs/self-hosting.md).
+- **End-to-end encrypted.** Encrypted with AES-256-GCM using a shared 256-bit key. Password manager copies are skipped automatically.
+- **No account, self-hostable.** No sign-up or tracking. Use the free public relay (`clip.iyazerski.dev`) or [host your own](docs/self-hosting.md).
 - **Open source.** Free and MIT licensed.
 
-## Get started
+<a id="get-started"></a>
+## Install
 
-Works on **macOS 13+**, **Windows**, and **Android 14+**.
+Download from the [website](https://iyazerski.github.io/clipsync/) or install directly:
 
-### 1. Install on your computers
+- **macOS (13+, Apple silicon & Intel):** [GitHub Releases](https://github.com/iyazerski/clipsync/releases/latest) (`.dmg`) · `brew install --cask iyazerski/tap/clipsync`
+- **Android (14+):** [clipsync.apk](https://github.com/iyazerski/clipsync/releases/latest/download/clipsync.apk)
+- **Windows (10/11, 64-bit):** [GitHub Releases](https://github.com/iyazerski/clipsync/releases/latest) (`.exe`) or PowerShell (verifies `SHA256SUMS` and skips SmartScreen):
 
-Download the installer from the [website](https://iyazerski.github.io/clipsync/), or install from the command line:
+  ```powershell
+  irm https://github.com/iyazerski/clipsync/releases/latest/download/install.ps1 | iex
+  ```
 
-**Mac** (Homebrew):
-
-```sh
-brew install --cask iyazerski/tap/clipsync
-```
-
-**Windows** (PowerShell):
-
-```powershell
-irm https://github.com/iyazerski/clipsync/releases/latest/download/install.ps1 | iex
-```
-
-The app isn't signed by Apple or Microsoft yet, so your computer warns you the first time:
-
-- **Mac:** Open clipsync once, then go to **System Settings → Privacy & Security → Open Anyway**.
-- **Windows:** Click **More info → Run anyway**. The PowerShell command skips this warning and verifies `SHA256SUMS`.
-
-Every release is built by GitHub Actions ([verify a download](SECURITY.md#check-a-download)).
+Mac and Windows builds aren't signed yet: on Mac, open clipsync once and allow it under **System Settings → Privacy & Security → Open Anyway**; on Windows, click **More info → Run anyway** in SmartScreen (the PowerShell command skips this). Every release is built by GitHub Actions ([verify a download](SECURITY.md#check-a-download)).
 
 <details>
 <summary><b>Windows Defender blocked the install?</b></summary>
@@ -70,13 +53,11 @@ On a work PC, ask IT to allow that folder.
 
 </details>
 
-### 2. Pair your devices
+## Pair
 
 1. **First computer:** Open clipsync and click **Set up my first device**.
-2. **Other computers:** Click **Add device → Computer** on the first computer. On the other, click **Join my other devices** and type the code.
+2. **Other computers:** Click **Add device → Computer** on the first computer, then **Join my other devices** on the other and enter the code.
 3. **Android:** Click **Add device** on your computer and scan the QR code to download, then scan again to pair (or tap **Enter a code**).
-
-Copy on one device, paste on another.
 
 - **Mac:** Click **Allow** if macOS asks whether clipsync can paste.
 - **Android:** Allow background activity when prompted (on OPPO/OnePlus ColorOS, also enable **Allow background activity** and **Allow auto launch** under App info → Battery usage). Copies from computers arrive automatically. To send from Android, tap the **Send clipboard** Quick Settings tile, share text to clipsync, or highlight text and pick **Send to computer**.
@@ -86,64 +67,38 @@ Copy on one device, paste on another.
 <details>
 <summary><b>Is my clipboard private?</b></summary>
 
-Yes. Your devices share a private key and encrypt every copy with AES-256-GCM before sending. The relay can't read it, keeps only the latest encrypted copy in memory for 2 minutes, and only sees connection times, IP addresses, and clip sizes.
+Yes. Your devices share a 256-bit key and encrypt every copy with AES-256-GCM before sending. The relay can't read it, keeps only the latest encrypted copy in memory for 2 minutes, and only sees connection times, IP addresses, and clip sizes.
 
 </details>
-
-<details>
-<summary><b>Is it safe to install an unsigned app?</b></summary>
-
-Every release is built from this repository by GitHub Actions. You can verify any download with the [GitHub CLI](https://cli.github.com):
-
-```sh
-gh attestation verify clipsync.apk --repo iyazerski/clipsync
-```
-
-See [SECURITY.md](SECURITY.md#check-a-download) for SHA-256 checksums and the Android signing certificate.
-
-</details>
-
 <details>
 <summary><b>Does it sync images or files?</b></summary>
 
 No. Text only, up to 256 KB. No history, and the latest copy wins.
 
 </details>
-
 <details>
 <summary><b>What if a device was offline?</b></summary>
 
 If it reconnects within 2 minutes, it gets the latest copy. After that, it starts fresh.
 
 </details>
-
 <details>
 <summary><b>Does it work on iPhone or Linux?</b></summary>
 
-Not yet. Currently macOS (Apple silicon and Intel), Windows, and Android.
+Not yet. Currently supports macOS (Apple silicon and Intel), Windows, and Android.
 
 </details>
-
-<details>
-<summary><b>How do I change settings or update?</b></summary>
-
-Open **Settings** on desktop for language, launch at login, tray icon, logs, and auto-updates. On Android, open **⋮ → Check for updates**.
-
-</details>
-
 <details>
 <summary><b>How do I remove a lost or old device?</b></summary>
 
 On desktop, open **Devices**, click **⋯** next to the device, and pick **Remove…**. That creates a new pairing key, so re-add your other devices with the new code. (On a private relay with `CLIPSYNC_TOKEN`, update its token from **Settings** and restart it before clicking **New code**.) **Hide from list** only hides it on that computer.
 
 </details>
-
 <details>
-<summary><b>How do I uninstall clipsync?</b></summary>
+<summary><b>How do I update or uninstall?</b></summary>
 
-- **Mac:** **Settings → Unpair**, quit, and move to Trash (or `brew uninstall --cask clipsync`).
-- **Windows:** **Settings → Unpair**, quit, and uninstall from **Settings → Apps**.
-- **Android:** **⋮ → Unpair**, then uninstall.
+- **Update:** Open **Settings** on desktop for auto-updates, or **⋮ → Check for updates** on Android.
+- **Uninstall:** Unpair in **Settings** (or **⋮ → Unpair** on Android), quit, then remove the app (`brew uninstall --cask clipsync` on Mac, **Settings → Apps** on Windows, or standard uninstall on Android).
 
 </details>
 
@@ -166,8 +121,6 @@ See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for details and pre-commit hooks 
 
 ## License
 
-[MIT](LICENSE) © Ihar Yazerski. Third-party licenses in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). Issues and PRs welcome ([CONTRIBUTING.md](.github/CONTRIBUTING.md)).
-
-[Privacy policy](PRIVACY.md) · [Security](SECURITY.md)
+[MIT](LICENSE) © Ihar Yazerski · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Third-party licenses](THIRD_PARTY_LICENSES.md) · [Contributing](.github/CONTRIBUTING.md)
 
 clipsync isn't affiliated with or endorsed by Apple, Microsoft, or Google. Mac, Windows, and Android are trademarks of their owners.
