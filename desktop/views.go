@@ -45,20 +45,14 @@ var (
 	iconCheck    = icon("check_circle")
 	iconChevron  = icon("chevron_right")
 	iconCopy     = icon("content_copy")
-	iconDevices  = icon("devices")
 	iconError    = icon("error")
 	iconInfo     = icon("info")
 	iconLink     = icon("link")
 	iconLock     = icon("lock")
 	iconMore     = icon("more_horiz")
-	iconOffline  = icon("cloud_off")
-	iconPause    = icon("pause")
 	iconPhone    = icon("phone_android")
-	iconResume   = icon("play_arrow")
-	iconSettings = icon("settings")
 	iconShow     = icon("visibility")
 	iconHide     = icon("visibility_off")
-	iconSync     = icon("sync")
 	iconUpdate   = icon("system_update")
 	iconMac      = icon("laptop_mac")
 	iconWindows  = icon("desktop_windows")
@@ -76,38 +70,41 @@ var (
 	singleLine   = s.SingleLine(true)
 	singleLineEl = s.Of(s.SingleLine(true), s.Ellipsis("…"))
 	cardStyle    = s.Of(
-		s.Radius(12),
+		s.Radius(10),
 		s.BorderWidth(1),
 		s.BorderColor(s.Palette.Border),
 		s.Background(s.Palette.Surface),
 	)
 	choiceStyle = s.Of(
-		s.Padding(16),
-		s.Gap(14),
-		s.Radius(12),
+		s.Padding(12, 14),
+		s.Gap(12),
+		s.Radius(10),
 		s.Align(s.Center),
 		s.BorderWidth(1),
 		s.BorderColor(s.Palette.Border),
 		s.Background(s.Palette.Surface),
 		s.Hover(s.Background(s.Palette.SurfaceHover)),
 	)
-	addMoreStyle = s.Of(
-		s.Padding(14, 18),
-		s.Gap(14),
-		s.Radius(12),
+	iconBtnStyle = s.Of(
+		s.Width(28),
+		s.Height(28),
+		s.Radius(7),
 		s.Align(s.Center),
-		s.BorderWidth(1.5),
-		s.BorderColor(s.Palette.Border),
-		s.BorderStyle(s.Dashed),
+		s.Justify(s.Center),
+		s.NoShrink(true),
 		s.Hover(s.Background(s.Palette.SurfaceHover)),
 	)
 	moreBtnStyle = s.Of(
-		s.Padding(6),
-		s.Radius(8),
+		s.Width(24),
+		s.Height(24),
+		s.Radius(6),
+		s.Align(s.Center),
+		s.Justify(s.Center),
+		s.NoShrink(true),
 		s.Hover(s.Background(s.Palette.SurfaceHover)),
 	)
-	sectionTitleStyle = s.Of(s.FontSize(13), s.FontWeight(s.Semibold), mutedText)
-	creditTextStyle   = s.Of(s.FontSize(12), mutedText)
+	sectionTitleStyle = s.Of(s.FontSize(12), s.FontWeight(s.Semibold), mutedText)
+	creditTextStyle   = s.Of(s.FontSize(11.5), mutedText)
 )
 
 type screen int
@@ -154,8 +151,7 @@ func (a *app) view() {
 	})
 
 	c.Root().Style(s.Dynamic(func() s.Attr {
-		p := a.page.Get()
-		if (p == pageDevices || p == pageSettings) && vibrant.Get() {
+		if vibrant.Get() {
 			return s.Background(s.Transparent)
 		}
 		return s.Attr{}
@@ -188,10 +184,10 @@ func (a *app) view() {
 	a.relayDialog()
 
 	ui.Dialog(a.adding, func(panel ui.Element) {
-		panel.Label(locales.AddTitle()).Style(s.MaxWidth(620))
-		ui.Column().Style(s.Width(560), s.Gap(18)).Children(func() {
-			ui.Row().Children(func() {
-				ui.Text(locales.AddTitle()).Style(s.FontSize(20), s.FontWeight(s.Bold), s.Grow(1))
+		panel.Label(locales.AddTitle()).Style(s.MaxWidth(420))
+		ui.Column().Style(s.Width(380), s.Gap(12)).Children(func() {
+			ui.Row().Style(s.Align(s.Center)).Children(func() {
+				ui.Text(locales.AddTitle()).Style(s.FontSize(16), s.FontWeight(s.Semibold), s.Grow(1))
 			})
 			a.addDevice()
 			ui.Row().Style(s.Justify(s.End)).Children(func() {
@@ -240,20 +236,32 @@ func titleBar() {
 // onboarding lays out a page of the first launch, centered, with footer's
 // buttons, when there's one, always in sight below it.
 func onboarding(build, footer func()) {
-	ui.Column().Style(fillBox).Children(func() {
+	vibrant := ui.Current().Vibrancy()
+	ui.Column().Style(fillBox, s.Dynamic(func() s.Attr {
+		if vibrant.Get() {
+			return s.Background(s.Palette.Background.Alpha(0.35))
+		}
+		return s.Background(s.Palette.Background)
+	})).Children(func() {
 		ui.ScrollView().Style(s.Grow(1), s.Shrink(1), s.Width(s.Fill)).Children(func() {
 			ui.Column().Style(
 				s.Width(s.Fill), s.MinHeight(s.Percent(100)),
 				s.Align(s.Center), s.Justify(s.Center),
-				s.Padding(40, 32),
+				s.Padding(36, 24, 28, 24),
 			).Children(func() {
-				ui.Column().Style(s.Width(s.Fill), s.MaxWidth(480), s.Gap(16)).Children(build)
+				ui.Column().Style(s.Width(s.Fill), s.MaxWidth(380), s.Gap(14)).Children(build)
 			})
 		})
 		if footer != nil {
 			ui.Row().Style(
-				s.Width(s.Fill), s.Padding(12, 20), s.Gap(8), s.Justify(s.End),
-				s.BorderWidth(1, 0, 0, 0), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface),
+				s.Width(s.Fill), s.Padding(10, 16), s.Gap(8), s.Justify(s.End),
+				s.BorderWidth(1, 0, 0, 0), s.BorderColor(s.Palette.Border),
+				s.Dynamic(func() s.Attr {
+					if vibrant.Get() {
+						return s.Background(s.Transparent)
+					}
+					return s.Background(s.Palette.Surface)
+				}),
 			).Children(footer)
 		}
 	})
@@ -261,15 +269,15 @@ func onboarding(build, footer func()) {
 }
 
 func heading(title, intro string) {
-	ui.Text(title).Style(s.FontSize(26), s.FontWeight(s.Bold), s.TextAlign(s.Center))
-	ui.Text(intro).Style(s.FontSize(14), mutedText, s.TextAlign(s.Center), s.LineHeight(1.35))
+	ui.Text(title).Style(s.FontSize(20), s.FontWeight(s.Bold), s.TextAlign(s.Center))
+	ui.Text(intro).Style(s.FontSize(13), mutedText, s.TextAlign(s.Center), s.LineHeight(1.35))
 }
 
 func (a *app) welcome() {
 	onboarding(func() {
-		ui.Image(iconApp).Style(s.Width(80), s.Height(80), s.AlignSelf(s.Center), s.Margin(0, 0, 4, 0))
+		ui.Image(iconApp).Style(s.Width(56), s.Height(56), s.AlignSelf(s.Center), s.Margin(0, 0, 2, 0))
 		heading(locales.WelcomeTitle(), locales.WelcomeIntro())
-		ui.Column().Style(s.Gap(10), s.Margin(12, 0, 0, 0)).Children(func() {
+		ui.Column().Style(s.Gap(8), s.Margin(6, 0, 0, 0)).Children(func() {
 			choice(iconComputer, locales.WelcomeFirst(), locales.WelcomeFirstDetail(), func() {
 				a.toastIf(a.setUpFirst())
 			})
@@ -277,36 +285,32 @@ func (a *app) welcome() {
 				a.page.Set(pageJoin)
 			})
 		})
-		ui.Row().Style(s.Justify(s.Center), s.Gap(6), s.Margin(8, 0, 0, 0)).Children(func() {
+		ui.Row().Style(s.Justify(s.Center), s.Gap(6), s.Margin(4, 0, 0, 0)).Children(func() {
 			ui.Link(func() string {
 				if r := a.cfg.Get().Relay; r != publicRelay {
 					return locales.WelcomeRelay(relayHost(r))
 				}
 				return locales.WelcomeOwnRelay()
-			}, "").Style(s.FontSize(13)).OnClick(a.openRelay)
+			}, "").Style(s.FontSize(12.5)).OnClick(a.openRelay)
 		})
 	}, nil)
 }
 
-// choice is a large button with an icon, a title and a detail line.
+// choice is a clean button with a monochrome icon, a title and a detail line.
 func choice(svg *ui.SVG, title, detail string, onClick func()) {
-	ui.ButtonBase().Label(title).Style(choiceStyle).OnClick(onClick).Children(func() {
-		badge(svg, s.Palette.Accent)
-		ui.Column().Style(s.Grow(1), s.Shrink(1), s.Gap(3)).Children(func() {
-			ui.Text(title).Style(s.FontSize(15), s.FontWeight(s.Semibold))
-			ui.Text(detail).Style(s.FontSize(13), mutedText)
+	vibrant := ui.Current().Vibrancy()
+	ui.ButtonBase().Label(title).Style(choiceStyle, s.Dynamic(func() s.Attr {
+		if vibrant.Get() {
+			return s.Background(s.Palette.Surface.Alpha(0.72))
+		}
+		return s.Attr{}
+	})).OnClick(onClick).Children(func() {
+		ui.Icon(svg).Style(s.FontSize(20), s.TextColor(s.Palette.Text), s.NoShrink(true))
+		ui.Column().Style(s.Grow(1), s.Shrink(1), s.Gap(2)).Children(func() {
+			ui.Text(title).Style(s.FontSize(13.5), s.FontWeight(s.Semibold))
+			ui.Text(detail).Style(s.FontSize(12), mutedText)
 		})
-		pointing(ui.Icon(iconChevron).Style(s.FontSize(20), mutedText))
-	})
-}
-
-// badge is an icon on a soft square of its color.
-func badge(svg *ui.SVG, color s.Color) {
-	ui.Box().Style(
-		s.Width(40), s.Height(40), s.Radius(10), s.Background(color.Alpha(0.14)),
-		s.Align(s.Center), s.Justify(s.Center), s.NoShrink(true),
-	).Children(func() {
-		ui.Icon(svg).Style(s.FontSize(22), s.TextColor(color))
+		pointing(ui.Icon(iconChevron).Style(s.FontSize(18), mutedText))
 	})
 }
 
@@ -323,7 +327,7 @@ func pointing(el ui.Element) {
 
 func backButton(onBack func()) {
 	ui.Button("").Label(locales.Back()).OnClick(onBack).Children(func() {
-		pointing(ui.Icon(iconBack).Style(s.FontSize(16)))
+		pointing(ui.Icon(iconBack).Style(s.FontSize(15)))
 		ui.Text(locales.Back()).Style(singleLine)
 	})
 	ui.Shortcut(0, ui.KeyEscape, onBack)
@@ -346,9 +350,8 @@ func (a *app) joinPage() {
 				a.joinErr.Set(joinNoError)
 			})
 		})
-		badge(iconLink, s.Palette.Accent)
-		ui.Text(locales.JoinTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
-		ui.Text(locales.JoinIntro()).Style(s.FontSize(14), mutedText, s.LineHeight(1.35))
+		ui.Text(locales.JoinTitle()).Style(s.FontSize(20), s.FontWeight(s.Bold))
+		ui.Text(locales.JoinIntro()).Style(s.FontSize(13), mutedText, s.LineHeight(1.35))
 		ui.Field(locales.JoinLink(), func() {
 			ui.Row().Style(s.Gap(8)).Children(func() {
 				ui.TextInput(a.link).
@@ -396,14 +399,14 @@ func (a *app) joinError() string {
 
 func (a *app) readyPage() {
 	onboarding(func() {
-		ui.Row().Style(s.Gap(10), s.Justify(s.Center), s.Align(s.Center)).Children(func() {
-			ui.Icon(iconCheck).Style(s.FontSize(30), s.TextColor(s.Palette.Success))
-			ui.Text(locales.ReadyTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+		ui.Row().Style(s.Gap(8), s.Justify(s.Center), s.Align(s.Center)).Children(func() {
+			ui.Icon(iconCheck).Style(s.FontSize(22), s.TextColor(s.Palette.Success))
+			ui.Text(locales.ReadyTitle()).Style(s.FontSize(20), s.FontWeight(s.Bold))
 		})
-		ui.Text(locales.ReadyIntro()).Style(s.FontSize(14), mutedText, s.TextAlign(s.Center), s.LineHeight(1.35))
+		ui.Text(locales.ReadyIntro()).Style(s.FontSize(13), mutedText, s.TextAlign(s.Center), s.LineHeight(1.35))
 		ui.Column().Style(
-			s.Margin(4, 0, 0, 0), s.Padding(20), s.Radius(14),
-			s.BorderWidth(1), s.BorderColor(s.Palette.Border),
+			s.Margin(2, 0, 0, 0), s.Padding(14), s.Radius(10),
+			s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface),
 		).Children(a.addDevice)
 		if runtime.GOOS == "darwin" {
 			note(iconInfo, locales.PasteboardNote())
@@ -416,33 +419,33 @@ func (a *app) readyPage() {
 }
 
 func note(svg *ui.SVG, text string) {
-	ui.Row().Style(s.Gap(10), s.Align(s.Start)).Children(func() {
-		ui.Icon(svg).Style(s.FontSize(18), mutedText)
-		ui.Text(text).Style(s.FontSize(12.5), mutedText, s.Grow(1), s.Shrink(1), s.LineHeight(1.35))
+	ui.Row().Style(s.Gap(8), s.Align(s.Start)).Children(func() {
+		ui.Icon(svg).Style(s.FontSize(15), mutedText, s.Margin(1, 0, 0, 0))
+		ui.Text(text).Style(s.FontSize(11.5), mutedText, s.Grow(1), s.Shrink(1), s.LineHeight(1.35))
 	})
 }
 
 // addDevice shows how to pair a phone or another computer with this one.
 func (a *app) addDevice() {
 	c := ui.Current()
-	ui.Column().Style(s.Gap(18)).Children(func() {
+	ui.Column().Style(s.Gap(12)).Children(func() {
 		ui.Segmented(a.addTab, locales.AddPhone(), locales.AddComputer()).FillEqually().Label(locales.AddTitle())
 		ui.Show(func() bool { return a.addTab.Get() == 0 }, func() {
-			ui.Row().Style(s.Gap(24), s.Align(s.Center)).Children(func() {
+			ui.Row().Style(s.Gap(16), s.Align(s.Center)).Children(func() {
 				a.qrCode()
-				ui.Column().Style(s.Grow(1), s.Shrink(1), s.Gap(14)).Children(func() {
+				ui.Column().Style(s.Grow(1), s.Shrink(1), s.Gap(8)).Children(func() {
 					step(1, locales.PhoneStep1())
 					step(2, locales.PhoneStep2())
 					step(3, locales.PhoneStep3())
-					ui.Text(locales.PhoneNote()).Style(s.FontSize(12), mutedText)
+					ui.Text(locales.PhoneNote()).Style(s.FontSize(11.5), mutedText)
 				})
 			})
-			ui.Text(locales.PhoneCode()).Style(s.FontSize(13), mutedText)
+			ui.Text(locales.PhoneCode()).Style(s.FontSize(12), mutedText)
 			a.codeBox()
 		}, func() {
-			ui.Column().Style(s.Gap(14)).Children(func() {
+			ui.Column().Style(s.Gap(8)).Children(func() {
 				step(1, locales.ComputerStep1())
-				ui.Row().Style(s.MarginStart(34), s.Gap(8)).Children(func() {
+				ui.Row().Style(s.MarginStart(26), s.Gap(8)).Children(func() {
 					ui.Button(locales.CopyDownloadLink()).OnClick(func() {
 						c.WriteClipboard(downloadPage)
 						c.Toast(locales.Copied())
@@ -450,8 +453,8 @@ func (a *app) addDevice() {
 				})
 				step(2, locales.ComputerStep2())
 				step(3, locales.ComputerStep3())
-				ui.Column().Style(s.MarginStart(34)).Children(a.codeBox)
-				ui.Text(locales.OrLink()).Style(s.FontSize(13), mutedText, s.Margin(6, 0, 0, 0), s.MarginStart(34))
+				ui.Column().Style(s.MarginStart(26)).Children(a.codeBox)
+				ui.Text(locales.OrLink()).Style(s.FontSize(12), mutedText, s.Margin(2, 0, 0, 0), s.MarginStart(26))
 				a.linkBox()
 			})
 		})
@@ -471,8 +474,8 @@ const (
 // codeBox shows the code that another device can join with, and what became
 // of the last one.
 func (a *app) codeBox() {
-	ui.Column().Style(s.Gap(6)).Children(func() {
-		ui.Row().Style(s.Gap(10), s.Align(s.Center), s.MinHeight(44)).Children(func() {
+	ui.Column().Style(s.Gap(4)).Children(func() {
+		ui.Row().Style(s.Gap(10), s.Align(s.Center), s.MinHeight(34)).Children(func() {
 			ui.DynamicOn(func() codeRowKind {
 				switch a.codeNotice.Get() {
 				case codeFailed:
@@ -491,17 +494,17 @@ func (a *app) codeBox() {
 					if kind == codeRowWrong {
 						text, color = locales.CodeWrong(), s.Palette.Warning
 					}
-					ui.Icon(iconError).Style(s.FontSize(18), s.TextColor(color))
-					ui.Text(text).Style(s.FontSize(13.5), s.Grow(1), s.Shrink(1))
+					ui.Icon(iconError).Style(s.FontSize(16), s.TextColor(color))
+					ui.Text(text).Style(s.FontSize(12.5), s.Grow(1), s.Shrink(1))
 					ui.Button(locales.CodeNew()).OnClick(a.openInvite)
 				case codeRowLoading:
-					ui.Spinner().Label(locales.CodeOpening()).Style(s.Width(18), s.Height(18))
-					ui.Text(locales.CodeOpening()).Style(s.FontSize(13.5), mutedText)
+					ui.Spinner().Label(locales.CodeOpening()).Style(s.Width(16), s.Height(16))
+					ui.Text(locales.CodeOpening()).Style(s.FontSize(12.5), mutedText)
 				default:
 					ui.Text(func() string { return client.FormatCode(a.code.Get()) }).
 						Direction(ui.LeftToRight).
 						Selectable().
-						Style(s.Font("ui-monospace"), s.FontSize(30), s.FontWeight(s.Bold), s.Grow(1))
+						Style(s.Font("ui-monospace"), s.FontSize(22), s.FontWeight(s.Bold), s.Grow(1))
 					ui.Button(locales.CodeNew()).OnClick(a.openInvite)
 				}
 			})
@@ -517,9 +520,9 @@ func (a *app) codeBox() {
 		}, func(caption int) {
 			switch caption {
 			case 1:
-				ui.Text(locales.CodeJoined()).Style(s.FontSize(12.5), s.TextColor(s.Palette.Success))
+				ui.Text(locales.CodeJoined()).Style(s.FontSize(11.5), s.TextColor(s.Palette.Success))
 			case 2:
-				ui.Text(locales.CodeOnce()).Style(s.FontSize(12.5), mutedText)
+				ui.Text(locales.CodeOnce()).Style(s.FontSize(11.5), mutedText)
 			}
 		})
 	})
@@ -533,16 +536,16 @@ func (a *app) linkBox() {
 		}
 		return locales.ShowLink()
 	}
-	ui.Row().Style(s.MarginStart(34), s.Gap(8), s.Align(s.Center)).Children(func() {
+	ui.Row().Style(s.MarginStart(26), s.Gap(6), s.Align(s.Center)).Children(func() {
 		ui.Text(func() string {
 			cfg := a.cfg.Get()
 			if a.showLink.Get() {
 				return cfg.pairLink()
 			}
-			return cfg.Relay + "/pair#" + strings.Repeat("•", 16)
+			return cfg.Relay + "/pair#" + strings.Repeat("•", 12)
 		}).Direction(ui.LeftToRight).Selectable().Style(
-			s.Font("ui-monospace"), s.FontSize(12.5), singleLineEl,
-			s.Grow(1), s.Shrink(1), s.Padding(8, 10), s.Radius(8),
+			s.Font("ui-monospace"), s.FontSize(11.5), singleLineEl,
+			s.Grow(1), s.Shrink(1), s.Padding(6, 8), s.Radius(7),
 			s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
 		)
 		ui.Button("").Label(toggleLabel).Tooltip(toggleLabel).OnClick(func() {
@@ -553,38 +556,38 @@ func (a *app) linkBox() {
 					return iconHide
 				}
 				return iconShow
-			}).Style(s.FontSize(16))
+			}).Style(s.FontSize(15))
 		})
 		ui.PrimaryButton("").Label(locales.CopyLink()).OnClick(func() {
 			a.sys.copySecret(a.cfg.Peek().pairLink())
 			c.Toast(locales.Copied())
 		}).Children(func() {
-			ui.Icon(iconCopy).Style(s.FontSize(15))
+			ui.Icon(iconCopy).Style(s.FontSize(14))
 			ui.Text(locales.CopyLink()).Style(singleLine)
 		})
 	})
 }
 
 func step(n int, text string) {
-	ui.Row().Style(s.Gap(12), s.Align(s.Start)).Children(func() {
+	ui.Row().Style(s.Gap(8), s.Align(s.Start)).Children(func() {
 		ui.Box().Style(
-			s.Width(22), s.Height(22), s.Radius(11), s.NoShrink(true),
-			s.Background(s.Palette.Accent.Alpha(0.14)),
+			s.Width(18), s.Height(18), s.Radius(9), s.NoShrink(true),
+			s.Background(s.Palette.SurfaceHover),
 			s.Align(s.Center), s.Justify(s.Center),
 		).Children(func() {
-			ui.Text(strconv.Itoa(n)).Style(s.FontSize(12), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent))
+			ui.Text(strconv.Itoa(n)).Style(s.FontSize(11), s.FontWeight(s.Semibold), mutedText)
 		})
-		ui.Text(text).Style(s.FontSize(13.5), s.Grow(1), s.Shrink(1), s.LineHeight(1.35), s.Margin(2, 0, 0, 0))
+		ui.Text(text).Style(s.FontSize(12.5), s.Grow(1), s.Shrink(1), s.LineHeight(1.35))
 	})
 }
 
 // qrCode draws the pairing link's QR code, black on white whatever the theme,
 // as phone cameras read it best.
 func (a *app) qrCode() {
-	const size = 176
+	const size = 124
 	qrBox := ui.Box().Style(
-		s.Width(size+24), s.Height(size+24), s.NoShrink(true),
-		s.Padding(12), s.Radius(12), s.Background(s.RGB(255, 255, 255)),
+		s.Width(size+16), s.Height(size+16), s.NoShrink(true),
+		s.Padding(8), s.Radius(10), s.Background(s.RGB(255, 255, 255)),
 		s.BorderWidth(1), s.BorderColor(s.Palette.Border),
 	).Label(locales.QrLabel()).Draw(func(p *ui.Painter, r ui.Rect) {
 		modules := a.qr.Peek()
@@ -636,9 +639,9 @@ func (a *app) relayDialog() {
 				a.toastIf(a.setRelay(a.relayDraft.Peek()))
 			}
 		}
-		ui.Column().Style(s.Width(460), s.Gap(14)).Children(func() {
-			ui.Text(locales.RelayTitle()).Style(s.FontSize(20), s.FontWeight(s.Bold))
-			ui.Text(locales.RelayIntro()).Style(s.FontSize(13.5), mutedText, s.LineHeight(1.35))
+		ui.Column().Style(s.Width(370), s.Gap(12)).Children(func() {
+			ui.Text(locales.RelayTitle()).Style(s.FontSize(16), s.FontWeight(s.Semibold))
+			ui.Text(locales.RelayIntro()).Style(s.FontSize(12.5), mutedText, s.LineHeight(1.35))
 			ui.Field(locales.RelayAddress(), func() {
 				ui.TextInput(a.relayDraft).
 					Placeholder("https://clip.example.com").
@@ -656,8 +659,8 @@ func (a *app) relayDialog() {
 			ui.Show(func() bool { return a.cfg.Get().paired() }, func() {
 				note(iconInfo, locales.RelayRepair())
 			})
-			ui.Link(locales.RelayGuide(), relayGuide).Style(s.FontSize(13))
-			ui.Row().Style(s.Gap(8), s.Margin(6, 0, 0, 0)).Children(func() {
+			ui.Link(locales.RelayGuide(), relayGuide).Style(s.FontSize(12.5))
+			ui.Row().Style(s.Gap(8), s.Margin(4, 0, 0, 0)).Children(func() {
 				ui.Show(func() bool { return a.cfg.Get().Relay != publicRelay }, func() {
 					ui.Button(locales.RelayUsePublic()).OnClick(func() {
 						a.toastIf(a.setRelay(publicRelay))
@@ -675,28 +678,72 @@ func (a *app) relayDialog() {
 	})
 }
 
+func tabIndex(p page) int {
+	if p == pageSettings {
+		return 1
+	}
+	return 0
+}
+
 func (a *app) dashboard() {
 	c := ui.Current()
 	bar := c.TitleBar()
 	vibrant := c.Vibrancy()
 
-	ui.Row().Style(fillBox, s.Align(s.Stretch)).Children(func() {
-		ui.Column().DragWindow().Style(
-			s.Width(212), s.NoShrink(true), s.Gap(12),
-			s.Dynamic(func() s.Attr {
-				st := s.Padding(max(bar.Get().Bottom+14, 16), 10, 12, 10)
-				if !vibrant.Get() {
-					st = s.Of(st, s.Background(s.Palette.Surface), s.BorderWidth(0, 1, 0, 0), s.BorderColor(s.Palette.Border))
+	ui.Column().Style(fillBox, s.Dynamic(func() s.Attr {
+		if vibrant.Get() {
+			return s.Background(s.Palette.Background.Alpha(0.35))
+		}
+		return s.Background(s.Palette.Background)
+	})).Children(func() {
+		// Unified toolbar: traffic lights on the left, segmented control centered,
+		// and add-device button on the right.
+		ui.Row().DragWindow().Style(
+			s.Width(s.Fill),
+			s.Height(func() s.Length { return s.Px(max(bar.Get().Height, 48)) }),
+			s.Padding(0, 14),
+			s.Align(s.Center),
+			s.Background(s.Transparent),
+		).Children(func() {
+			ui.Box().Style(
+				s.Grow(1), s.Shrink(1),
+				s.MinWidth(func() s.Length { return s.Px(max(bar.Get().Left, 28)) }),
+			)
+
+			tab := ui.NewSignal(tabIndex(a.page.Peek()))
+			ui.Watch(a.page.Get, func(p, _ page) {
+				tab.Set(tabIndex(p))
+			})
+			ui.Watch(tab.Get, func(i, _ int) {
+				if i == 1 {
+					a.page.Set(pageSettings)
+				} else if a.page.Peek() == pageSettings {
+					a.page.Set(pageDevices)
 				}
-				return st
-			}),
-		).Children(a.sidebar)
-		ui.Column().Style(s.Grow(1), s.Shrink(1), s.Background(s.Palette.Background)).Children(func() {
+			})
+			ui.Segmented(tab, locales.NavDevices(), locales.NavSettings()).Label(locales.NavDevices())
+
+			ui.Row().Style(
+				s.Grow(1), s.Shrink(1),
+				s.Justify(s.End), s.Align(s.Center),
+				s.MinWidth(func() s.Length { return s.Px(max(bar.Get().Right, 28)) }),
+			).Children(func() {
+				ui.ButtonBase().
+					Label(locales.AddDevice()).
+					Tooltip(locales.AddDevice()).
+					Style(iconBtnStyle).
+					OnClick(func() { a.adding.Set(true) }).
+					Children(func() {
+						ui.Icon(iconAdd).Style(s.FontSize(18), mutedText)
+					})
+			})
+		})
+
+		ui.Column().Style(s.Grow(1), s.Shrink(1), s.Width(s.Fill), s.Background(s.Transparent)).Children(func() {
 			ui.DynamicOn(a.page.Get, func(p page) {
 				ui.ScrollView().Key(p).Style(fillBox).Children(func() {
 					ui.Column().Style(
-						s.Width(s.Fill), s.MaxWidth(720), s.Gap(18),
-						s.Padding(func() s.Edges { return s.Pad(max(bar.Get().Height, 20)+12, 32, 32, 32) }),
+						s.Width(s.Fill), s.Padding(8, 16, 20, 16), s.Gap(16),
 					).Children(func() {
 						if p == pageSettings {
 							a.settings()
@@ -706,54 +753,7 @@ func (a *app) dashboard() {
 					})
 				})
 			})
-			titleBar()
 		})
-	})
-}
-
-func sidebarID(p page) string {
-	if p == pageSettings {
-		return "settings"
-	}
-	return "devices"
-}
-
-func (a *app) sidebar() {
-	ui.Row().Style(s.Gap(10), s.Padding(0, 8, 6, 8), s.Align(s.Center)).Children(func() {
-		ui.Image(iconApp).Style(s.Width(26), s.Height(26))
-		ui.Text("clipsync").Style(s.FontSize(16), s.FontWeight(s.Bold))
-	})
-
-	chosen := ui.NewSignal(sidebarID(a.page.Peek()))
-	ui.Watch(a.page.Get, func(p, _ page) {
-		chosen.Set(sidebarID(p))
-	})
-	ui.Watch(chosen.Get, func(id, _ string) {
-		if id == "settings" {
-			a.page.Set(pageSettings)
-		} else if a.page.Peek() == pageSettings {
-			a.page.Set(pageDevices)
-		}
-	})
-
-	ui.Sidebar(chosen, func() {
-		ui.SidebarItem("devices", iconDevices, locales.NavDevices())
-		ui.SidebarItem("settings", iconSettings, locales.NavSettings())
-	}).Style(s.Grow(1), s.Background(s.Transparent))
-
-	ui.Show(func() bool { return a.updates.Get().stage == updateReady }, func() {
-		ui.PrimaryButton("").Label(locales.UpdateRestart()).OnClick(a.sys.restart).Children(func() {
-			ui.Icon(iconUpdate).Style(s.FontSize(16))
-			ui.Text(locales.UpdateRestart()).Style(singleLine)
-		})
-	})
-
-	ui.Row().Style(s.Gap(8), s.Padding(4, 8), s.Align(s.Center)).Children(func() {
-		ui.Box().Style(
-			s.Width(8), s.Height(8), s.Radius(4),
-			s.Background(func() s.Color { return statusColor(a.sync.Get()) }),
-		)
-		ui.Text(func() string { return statusLabel(a.sync.Get()) }).Style(s.FontSize(12.5), mutedText)
 	})
 }
 
@@ -845,134 +845,121 @@ func formatSince(locale string, now, t time.Time) string {
 	return i18n.FormatRelativeTime(locale, -math.Floor(elapsed.Hours()/24), i18n.RelativeDay, i18n.RelativeTimeOptions{Auto: true})
 }
 
-func pageHeader(title string, actions func()) {
-	ui.Row().Style(s.Gap(12), s.Align(s.Center), s.MinHeight(32)).Children(func() {
-		ui.Text(title).Style(s.FontSize(24), s.FontWeight(s.Bold), s.Grow(1))
-		if actions != nil {
-			actions()
-		}
-	})
-}
-
 func card() ui.Element {
-	return ui.Column().Style(cardStyle)
+	vibrant := ui.Current().Vibrancy()
+	return ui.Column().Style(cardStyle, s.Dynamic(func() s.Attr {
+		if vibrant.Get() {
+			return s.Background(s.Palette.Surface.Alpha(0.72))
+		}
+		return s.Attr{}
+	}))
 }
 
 func (a *app) devices() {
 	c := ui.Current()
 	clock := minuteClock()
 
-	pageHeader(locales.NavDevices(), func() {
-		ui.PrimaryButton("").Label(locales.AddDevice()).OnClick(func() {
-			a.adding.Set(true)
-		}).Children(func() {
-			ui.Icon(iconAdd).Style(s.FontSize(16))
-			ui.Text(locales.AddDevice()).Style(singleLine)
+	ui.Show(func() bool { return a.updates.Get().stage == updateReady }, func() {
+		card().Children(func() {
+			ui.Row().Style(s.Padding(10, 14), s.Gap(10), s.Align(s.Center)).Children(func() {
+				ui.Icon(iconUpdate).Style(s.FontSize(17), s.TextColor(s.Palette.Accent), s.NoShrink(true))
+				ui.Text(func() string { return locales.UpdateReady(a.updates.Get().version) }).
+					Style(s.FontSize(13), s.FontWeight(s.Medium), s.Grow(1), s.Shrink(1), singleLineEl)
+				ui.PrimaryButton(locales.UpdateRestart()).OnClick(a.sys.restart)
+			})
 		})
 	})
 
+	// Compact sync control bar.
 	card().Children(func() {
-		ui.Row().Style(s.Padding(18), s.Gap(14), s.Align(s.Center)).Children(func() {
+		ui.Row().Style(s.Padding(11, 14), s.Gap(10), s.Align(s.Center)).Children(func() {
 			ui.Box().Style(
-				s.Width(40), s.Height(40), s.Radius(10),
-				s.Background(func() s.Color { return statusColor(a.sync.Get()).Alpha(0.14) }),
-				s.Align(s.Center), s.Justify(s.Center), s.NoShrink(true),
-			).Children(func() {
-				ui.Icon(func() *ui.SVG {
-					switch a.sync.Get() {
-					case syncPaused:
-						return iconPause
-					case syncOffline:
-						return iconOffline
-					case syncRefused, syncBroken:
-						return iconError
-					default:
-						return iconSync
+				s.Width(8), s.Height(8), s.Radius(4), s.NoShrink(true),
+				s.Background(func() s.Color { return statusColor(a.sync.Get()) }),
+			)
+			ui.Column().Style(s.Grow(1), s.Shrink(1), s.Gap(2)).Children(func() {
+				ui.Text(func() string { return statusLabel(a.sync.Get()) }).Style(s.FontSize(13.5), s.FontWeight(s.Semibold))
+				ui.Text(func() string { return a.statusDetail(c, clock) }).Style(s.FontSize(12), mutedText, s.LineHeight(1.3))
+			})
+			ui.Show(func() bool { return a.sync.Get() != syncBroken }, func() {
+				on := ui.NewSignal(a.sync.Peek() != syncPaused)
+				ui.Watch(func() bool { return a.sync.Get() != syncPaused }, func(v, _ bool) {
+					on.Set(v)
+				})
+				ui.Watch(on.Get, func(v, _ bool) {
+					st := a.sync.Peek()
+					if v && st == syncPaused {
+						a.resume()
+					} else if !v && st != syncPaused && st != syncBroken {
+						a.pause()
 					}
-				}).Style(s.FontSize(22), s.TextColor(func() s.Color { return statusColor(a.sync.Get()) }))
-			})
-			ui.Column().Style(s.Grow(1), s.Shrink(1), s.Gap(3)).Children(func() {
-				ui.Text(func() string { return statusLabel(a.sync.Get()) }).Style(s.FontSize(16), s.FontWeight(s.Semibold))
-				ui.Text(func() string { return a.statusDetail(c, clock) }).Style(s.FontSize(13), mutedText, s.LineHeight(1.35))
-			})
-			ui.DynamicOn(func() int {
-				switch a.sync.Get() {
-				case syncPaused:
-					return 1
-				case syncBroken:
-					return 0
-				default:
-					return 2
-				}
-			}, func(action int) {
-				switch action {
-				case 1:
-					ui.Button("").Label(locales.Resume()).OnClick(a.resume).Children(func() {
-						ui.Icon(iconResume).Style(s.FontSize(16))
-						ui.Text(locales.Resume()).Style(singleLine)
-					})
-				case 2:
-					ui.Button("").Label(locales.Pause()).OnClick(a.pause).Children(func() {
-						ui.Icon(iconPause).Style(s.FontSize(16))
-						ui.Text(locales.Pause()).Style(singleLine)
-					})
-				}
+				})
+				ui.Switch(on, "").Label(func() string {
+					if a.sync.Get() == syncPaused {
+						return locales.Resume()
+					}
+					return locales.Pause()
+				})
 			})
 		})
 	})
 
-	ui.Text(locales.YourDevices()).Style(sectionTitleStyle, s.Margin(8, 0, -6, 4))
+	ui.Column().Style(s.Gap(6)).Children(func() {
+		ui.Text(locales.YourDevices()).Style(sectionTitleStyle, s.MarginStart(4))
 
-	card().Children(func() {
-		deviceRow(iconComputer, s.Palette.Accent, a.computer, osName(), func() {
-			ui.Badge(locales.ThisDevice()).Style(s.Background(s.Palette.Accent.Alpha(0.14)), s.TextColor(s.Palette.Accent))
-		})
-		ui.For(a.others, func(d listedDevice) string { return d.id }, func(d listedDevice) {
-			svg, kind := kindLook(d.Kind)
-			color := s.Palette.TextMuted
-			switch {
-			case d.online:
-				color = s.Palette.Success
-			case d.Pending:
-				color = s.Palette.Warning
-			}
-			ui.Column().Key(d.id).Children(func() {
-				ui.Divider().Style(s.MarginStart(68))
-				deviceRow(svg, color, d.Name, func() string {
-					switch {
-					case d.online:
-						return kind + " · " + locales.DeviceOnline()
-					case d.Pending:
-						return kind + " · " + locales.DevicePending()
-					default:
-						return kind + " · " + locales.DeviceSeen(formatSince(c.Locale(), clock.Get(), d.Seen))
-					}
-				}, func() { a.deviceMenu(d) })
+		card().Children(func() {
+			deviceRow(iconComputer, s.Palette.Text, a.computer, osName(), func() {
+				ui.Row().Style(s.Gap(8), s.Align(s.Center), s.NoShrink(true)).Children(func() {
+					ui.Text(locales.ThisDevice()).Style(s.FontSize(12), mutedText, singleLine)
+					// Aligns the status column with rows that have an overflow button.
+					ui.Box().Style(s.Width(24), s.NoShrink(true))
+				})
+			})
+			ui.For(a.others, func(d listedDevice) string { return d.id }, func(d listedDevice) {
+				svg, kind := kindLook(d.Kind)
+				iconColor := s.Palette.TextMuted
+				if d.online {
+					iconColor = s.Palette.Text
+				}
+				ui.Column().Key(d.id).Children(func() {
+					ui.Divider().Style(s.MarginStart(42))
+					deviceRow(svg, iconColor, d.Name, kind, func() {
+						ui.Row().Style(s.Gap(8), s.Align(s.Center), s.NoShrink(true)).Children(func() {
+							switch {
+							case d.online:
+								ui.Row().Style(s.Gap(5), s.Align(s.Center)).Children(func() {
+									ui.Box().Style(s.Width(6), s.Height(6), s.Radius(3), s.Background(s.Palette.Success), s.NoShrink(true))
+									ui.Text(locales.DeviceOnline()).Style(s.FontSize(12), mutedText, singleLine)
+								})
+							case d.Pending:
+								ui.Row().Style(s.Gap(5), s.Align(s.Center)).Children(func() {
+									ui.Box().Style(s.Width(6), s.Height(6), s.Radius(3), s.Background(s.Palette.Warning), s.NoShrink(true))
+									ui.Text(locales.DevicePending()).Style(s.FontSize(12), s.TextColor(s.Palette.Warning), singleLine)
+								})
+							default:
+								ui.Text(func() string {
+									return locales.DeviceSeen(formatSince(c.Locale(), clock.Get(), d.Seen))
+								}).Style(s.FontSize(12), mutedText, singleLine)
+							}
+							a.deviceMenu(d)
+						})
+					})
+				})
 			})
 		})
 	})
 
 	ui.Show(func() bool { return len(a.others.Get()) == 0 }, func() {
-		ui.Text(locales.NoOtherDevices()).Style(s.FontSize(13), mutedText, s.LineHeight(1.35), s.Margin(-4, 4, 0, 4))
-	})
-
-	ui.ButtonBase().Label(locales.AddMore()).Style(addMoreStyle).OnClick(func() {
-		a.adding.Set(true)
-	}).Children(func() {
-		badge(iconAdd, s.Palette.TextMuted)
-		ui.Column().Style(s.Grow(1), s.Shrink(1), s.Gap(3)).Children(func() {
-			ui.Text(locales.AddMore()).Style(s.FontSize(15), s.FontWeight(s.Semibold))
-			ui.Text(locales.AddMoreDetail()).Style(s.FontSize(13), mutedText)
-		})
+		ui.Text(locales.NoOtherDevices()).Style(s.FontSize(12), mutedText, s.LineHeight(1.35), s.Margin(-6, 4, 0, 4))
 	})
 }
 
 func deviceRow[D ui.StringValue](svg *ui.SVG, color s.Color, name string, detail D, end func()) {
-	ui.Row().Style(s.Padding(14, 18), s.Gap(14), s.Align(s.Center)).Children(func() {
-		badge(svg, color)
-		ui.Column().Style(s.Grow(1), s.Shrink(1), s.Gap(3)).Children(func() {
-			ui.Text(name).Style(s.FontSize(15), s.FontWeight(s.Semibold), singleLineEl)
-			ui.Text(detail).Style(s.FontSize(13), mutedText, singleLineEl)
+	ui.Row().Style(s.Padding(10, 12, 10, 14), s.Gap(10), s.Align(s.Center)).Children(func() {
+		ui.Icon(svg).Style(s.FontSize(18), s.TextColor(color), s.NoShrink(true))
+		ui.Column().Style(s.Grow(1), s.Shrink(1), s.Gap(1)).Children(func() {
+			ui.Text(name).Style(s.FontSize(13.5), s.FontWeight(s.Medium), singleLineEl)
+			ui.Text(detail).Style(s.FontSize(11.5), mutedText, singleLineEl)
 		})
 		if end != nil {
 			end()
@@ -984,7 +971,7 @@ func deviceRow[D ui.StringValue](svg *ui.SVG, color s.Color, name string, detail
 // after a new pairing, add it again or take it off this computer's list.
 func (a *app) deviceMenu(d listedDevice) {
 	ui.ButtonBase().Label(locales.More()).Style(moreBtnStyle).Children(func() {
-		ui.Icon(iconMore).Style(s.FontSize(18), mutedText)
+		ui.Icon(iconMore).Style(s.FontSize(16), mutedText)
 	}).PopoverMenuButton(func(m *ui.Menu) {
 		if d.Pending {
 			m.Item(locales.AddDevice()).OnClick(func() {
@@ -1023,18 +1010,18 @@ func osName() string {
 
 // settingRow is a row of a settings card: a title with a detail, and its control.
 func settingRow[T, D ui.StringValue](title T, detail D, control func()) {
-	ui.Row().Style(s.Padding(12, 16), s.Gap(16), s.Align(s.Center), s.MinHeight(52)).Children(func() {
+	ui.Row().Style(s.Padding(10, 14), s.Gap(12), s.Align(s.Center), s.MinHeight(42)).Children(func() {
 		ui.Column().Style(s.Grow(1), s.Shrink(1), s.Gap(2)).Children(func() {
-			ui.Text(title).Style(s.FontSize(13.5))
+			ui.Text(title).Style(s.FontSize(13))
 			switch d := any(detail).(type) {
 			case string:
 				if d != "" {
-					ui.Text(d).Style(s.FontSize(12), mutedText, s.LineHeight(1.3))
+					ui.Text(d).Style(s.FontSize(11.5), mutedText, s.LineHeight(1.3))
 				}
 			case func() string:
-				ui.Text(d).Hidden(func() bool { return d() == "" }).Style(s.FontSize(12), mutedText, s.LineHeight(1.3))
+				ui.Text(d).Hidden(func() bool { return d() == "" }).Style(s.FontSize(11.5), mutedText, s.LineHeight(1.3))
 			default:
-				ui.Text(detail).Style(s.FontSize(12), mutedText, s.LineHeight(1.3))
+				ui.Text(detail).Style(s.FontSize(11.5), mutedText, s.LineHeight(1.3))
 			}
 		})
 		control()
@@ -1042,15 +1029,14 @@ func settingRow[T, D ui.StringValue](title T, detail D, control func()) {
 }
 
 func section(title string, rows func()) {
-	ui.Column().Style(s.Gap(8)).Children(func() {
-		ui.Text(title).Style(sectionTitleStyle, s.Margin(0, 0, 0, 4))
+	ui.Column().Style(s.Gap(6)).Children(func() {
+		ui.Text(title).Style(sectionTitleStyle, s.MarginStart(4))
 		card().Dividers(s.Rule{Width: 1, Color: s.Palette.Border}).Children(rows)
 	})
 }
 
 func (a *app) settings() {
 	c := ui.Current()
-	pageHeader(locales.NavSettings(), nil)
 
 	section(locales.SettingsGeneral(), func() {
 		settingRow(locales.Language(), "", func() {
@@ -1090,7 +1076,7 @@ func (a *app) settings() {
 					}
 				}
 			})
-			ui.Select(selected, names).Label(locales.Language()).Style(s.Width(200))
+			ui.Select(selected, names).Label(locales.Language()).Style(s.Width(156))
 		})
 		settingRow(locales.OpenAtLogin(), locales.OpenAtLoginDetail(), func() {
 			on := ui.NewSignal(a.sys.openAtLogin())
@@ -1190,7 +1176,7 @@ func (a *app) settings() {
 					a.sys.copySecret(token)
 					c.Toast(locales.Copied())
 				}).Children(func() {
-					ui.Icon(iconCopy).Style(s.FontSize(15))
+					ui.Icon(iconCopy).Style(s.FontSize(14))
 					ui.Text(locales.Copy()).Style(singleLine)
 				})
 			})
@@ -1216,7 +1202,7 @@ func credits() {
 	link := func(label, url string) ui.Element {
 		return ui.Link(label, url).Style(creditTextStyle)
 	}
-	ui.Row().Style(s.Justify(s.Center), s.Align(s.Center), s.Gap(6), s.Margin(4, 0, 0, 0)).Children(func() {
+	ui.Row().Style(s.Justify(s.Center), s.Align(s.Center), s.Gap(6), s.Margin(2, 0, 0, 0)).Children(func() {
 		ui.Text(locales.MadeBy()).Style(creditTextStyle)
 		link(authorName, authorURL).Tooltip(locales.BuyCoffee())
 		sep()

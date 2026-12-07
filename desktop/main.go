@@ -474,16 +474,18 @@ func main() {
 		hidden := s.a.cfg.Peek().paired() && !s.showSoon && (mygo.App.WasOpenedAtLogin() || slices.Contains(os.Args[1:], backgroundArg))
 		opts := mygo.WindowOptions{
 			Title:     "clipsync",
-			Width:     800,
-			Height:    580,
-			MinWidth:  660,
-			MinHeight: 500,
-			StateKey:  "main",
+			Width:     460,
+			Height:    480,
+			MinWidth:  420,
+			MinHeight: 440,
+			StateKey:  "main-compact",
 			Hidden:    hidden,
 			Content:   ui.View(s.a.view),
 		}
 		if runtime.GOOS == "darwin" {
-			opts.TitleBarStyle, opts.Vibrancy = mygo.TitleBarHidden, mygo.VibrancySidebar
+			opts.TitleBarStyle = mygo.TitleBarHidden
+			opts.TrafficLightPosition = &mygo.Point{X: 16, Y: 18}
+			opts.Vibrancy = mygo.VibrancySidebar
 			if !hidden {
 				mygo.App.SetActivationPolicy(mygo.ActivationPolicyRegular)
 			}
