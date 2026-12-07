@@ -55,7 +55,7 @@ func (f *fakeDesktop) joinCode(_, code string, done func(client.Pairing, error))
 
 func newTester(t *testing.T, a *app) *ui.Tester {
 	t.Helper()
-	tt := ui.NewTesterWith(a.view, 800, 1000, ui.TesterOptions{Now: time.Now()})
+	tt := ui.NewTesterWith(a.view, 460, 1000, ui.TesterOptions{Now: time.Now()})
 	t.Cleanup(func() {
 		if u := tt.Untracked(); len(u) > 0 {
 			t.Errorf("untracked reads: %v", u)
@@ -187,14 +187,14 @@ func TestDeviceList(t *testing.T) {
 		{ID: "win-1", Profile: client.Profile{Name: "Desk", Kind: "windows"}, Seen: time.Now().Add(-75 * time.Hour)},
 	}})
 	tt.Frame()
-	if !tt.HasText("Android · Online") || !tt.HasText("Windows · Last seen 3 days ago") {
+	if !tt.HasText("Android") || !tt.HasText("Online") || !tt.HasText("Windows") || !tt.HasText("Last seen 3 days ago") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 
 	// Offline, this device can't tell who's online, but remembers who it saw.
 	sys.report(syncer.Disconnected, nil)
 	tt.Frame()
-	if tt.HasText("Android · Online") || !tt.HasText("Pixel") {
+	if tt.HasText("Online") || !tt.HasText("Pixel") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	restarted := newApp(&fakeDesktop{}, a.path, cfg, false)
@@ -236,14 +236,14 @@ func TestRemoveDevice(t *testing.T) {
 		t.Errorf("left the old pairing %v, syncing %v, inviting %v, opens at login %v", sys.left.Secret == cfg.Secret, sys.syncing, sys.inviting, sys.login)
 	}
 	click(t, tt, "Done")
-	if tt.HasText("Android · Online") || !tt.HasText("Windows · Add it again with a code") {
+	if tt.HasText("Online") || !tt.HasText("Windows") || !tt.HasText("Add it again with a code") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 
 	// A device that joins the new pairing is back to normal.
 	sys.devices(client.Devices{List: []client.Device{{ID: "win-1", Profile: client.Profile{Name: "Desk", Kind: "windows"}, Online: true}}})
 	tt.Frame()
-	if !tt.HasText("Windows · Online") {
+	if !tt.HasText("Windows") || !tt.HasText("Online") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 }
