@@ -53,11 +53,28 @@ func (f *fakeDesktop) joinCode(_, code string, done func(client.Pairing, error))
 	return func() { f.joining = "" }
 }
 
+func newTester(t *testing.T, a *app) *ui.Tester {
+	t.Helper()
+	tt := ui.NewTesterWith(a.view, 800, 1000, ui.TesterOptions{Now: time.Now()})
+	t.Cleanup(func() {
+		if u := tt.Untracked(); len(u) > 0 {
+			t.Errorf("untracked reads: %v", u)
+		}
+		if w := tt.OwnedWrites(); len(w) > 0 {
+			t.Errorf("owned writes: %v", w)
+		}
+		if e := tt.StaticEffects(); len(e) > 0 {
+			t.Errorf("static effects: %v", e)
+		}
+	})
+	return tt
+}
+
 func start(t *testing.T, cfg config) (*app, *fakeDesktop, *ui.Tester) {
 	t.Helper()
 	sys := &fakeDesktop{}
 	a := newApp(sys, filepath.Join(t.TempDir(), "config.json"), cfg, false)
-	return a, sys, ui.NewTester(a.view, 800, 1000)
+	return a, sys, newTester(t, a)
 }
 
 func click(t *testing.T, tt *ui.Tester, name string) {
@@ -123,8 +140,8 @@ func TestJoin(t *testing.T) {
 	click(t, tt, "Code or pairing link")
 	tt.Type("not a code")
 	click(t, tt, "Join")
-	if a.cfg.paired() || !tt.HasText("Enter the code from your other device, such as 42 183 059, or paste its pairing link.") {
-		t.Fatalf("paired %v, texts %q", a.cfg.paired(), tt.Texts())
+	if a.cfg.Peek().paired() || !tt.HasText("Enter the code from your other device, such as 42 183 059, or paste its pairing link.") {
+		t.Fatalf("paired %v, texts %q", a.cfg.Peek().paired(), tt.Texts())
 	}
 
 	tt.SetClipboard("42-183 059")
@@ -135,8 +152,8 @@ func TestJoin(t *testing.T) {
 	}
 	sys.join(client.Pairing{}, client.ErrWrongCode)
 	tt.Frame()
-	if a.cfg.paired() || !tt.HasText("That code didn't work. Check it, or get a new code on your other device.") {
-		t.Fatalf("paired %v, texts %q", a.cfg.paired(), tt.Texts())
+	if a.cfg.Peek().paired() || !tt.HasText("That code didn't work. Check it, or get a new code on your other device.") {
+		t.Fatalf("paired %v, texts %q", a.cfg.Peek().paired(), tt.Texts())
 	}
 
 	click(t, tt, "Join")
@@ -181,12 +198,12 @@ func TestDeviceList(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	restarted := newApp(&fakeDesktop{}, a.path, cfg, false)
-	if tt := ui.NewTester(restarted.view, 800, 1000); !tt.HasText("Pixel") || !tt.HasText("Desk") {
+	if tt := newTester(t, restarted); !tt.HasText("Pixel") || !tt.HasText("Desk") {
 		t.Fatalf("forgot the devices on restart; texts %q", tt.Texts())
 	}
 
 	sys.devices(client.Devices{Left: []string{"win-1"}})
-	tt = ui.NewTester(a.view, 800, 1000)
+	tt = newTester(t, a)
 	if tt.HasText("Desk") || !tt.HasText("Pixel") {
 		t.Errorf("a device that unpaired is still listed; texts %q", tt.Texts())
 	}
@@ -208,9 +225,7 @@ func TestRemoveDevice(t *testing.T) {
 	}})
 	tt.Frame()
 	click(t, tt, "More")
-	if err := tt.ChooseMenuItem("Remove…"); err != nil {
-		t.Fatalf("%v; menu %q", err, tt.Menu())
-	}
+	click(t, tt, "Remove…")
 	click(t, tt, "Remove")
 
 	saved, err := loadConfig(a.path)
@@ -230,5 +245,40 @@ func TestRemoveDevice(t *testing.T) {
 	tt.Frame()
 	if !tt.HasText("Windows · Online") {
 		t.Errorf("texts %q", tt.Texts())
+	}
+}
+
+func TestSettings(t *testing.T) {
+	cfg := config{Relay: publicRelay, Secret: client.RandomID(32), Device: "mac-1"}
+	a, sys, tt := start(t, cfg)
+	if err := saveConfig(a.path, cfg); err != nil {
+		t.Fatal(err)
+	}
+
+	click(t, tt, "Settings")
+	click(t, tt, "Open at login")
+	if !sys.login {
+		t.Error("Open at login switch did not enable login item")
+	}
+
+	click(t, tt, "Change")
+	click(t, tt, "Relay address")
+	tt.Type("https://clip.example.com")
+	click(t, tt, "Save")
+	if saved, err := loadConfig(a.path); err != nil || saved.Relay != "https://clip.example.com" {
+		t.Fatalf("saved relay %+v, %v", saved, err)
+	}
+	if !tt.HasText("clip.example.com") || !tt.HasText("Relay token") {
+		t.Errorf("settings didn't reflect custom relay; texts %q", tt.Texts())
+	}
+
+	click(t, tt, "Copy")
+	if sys.copied == "" {
+		t.Error("Copy did not copy secret token")
+	}
+
+	tt.SetLocale("de")
+	if !tt.HasText("Einstellungen") || !tt.HasText("Bei der Anmeldung öffnen") {
+		t.Errorf("locale switch did not update UI; texts %q", tt.Texts())
 	}
 }

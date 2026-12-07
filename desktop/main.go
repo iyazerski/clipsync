@@ -61,13 +61,14 @@ type system struct {
 	showSoon bool
 }
 
-// post runs fn on the main thread and redraws the window.
+// post runs fn on the main thread inside a window update batch.
 func (s *system) post(fn func()) {
 	mygo.RunOnMain(func() {
-		fn()
 		if s.win != nil {
-			s.win.Invalidate()
+			s.win.Update(fn)
+			return
 		}
+		fn()
 	})
 }
 
@@ -238,18 +239,19 @@ func (s *system) refreshTray() {
 		return
 	}
 	a := s.a
-	key := fmt.Sprint(a.sync, a.cfg.paired(), a.updates.stage, mygo.App.Locale())
+	sync, paired, stage := a.sync.Peek(), a.cfg.Peek().paired(), a.updates.Peek().stage
+	key := fmt.Sprint(sync, paired, stage, mygo.App.Locale())
 	if key == s.trayKey {
 		return
 	}
 	s.trayKey = key
-	icon, template := trayIcon(!a.cfg.paired() || a.sync == syncPaused || a.sync == syncBroken)
+	icon, template := trayIcon(!paired || sync == syncPaused || sync == syncBroken)
 	if err := s.tray.SetIcon(icon, template); err != nil {
 		log.Printf("tray: %v", err)
 	}
 	status := locales.TrayNotSetUp()
-	if a.cfg.paired() {
-		status = statusLabel(a.sync)
+	if paired {
+		status = statusLabel(sync)
 	}
 	s.tray.SetToolTip("clipsync: " + status)
 	if runtime.GOOS != "windows" {
@@ -259,14 +261,18 @@ func (s *system) refreshTray() {
 
 func (s *system) trayMenu() *mygo.Menu {
 	a := s.a
+	sync, paired, stage := a.sync.Peek(), a.cfg.Peek().paired(), a.updates.Peek().stage
 	status := locales.TrayNotSetUp()
-	if a.cfg.paired() {
-		status = statusLabel(a.sync)
+	if paired {
+		status = statusLabel(sync)
 	}
 	click := func(fn func()) func(*mygo.MenuItem, *mygo.Window) {
 		return func(*mygo.MenuItem, *mygo.Window) {
+			if s.win != nil {
+				s.win.Update(fn)
+				return
+			}
 			fn()
-			s.win.Invalidate()
 		}
 	}
 	items := []*mygo.MenuItem{
@@ -274,12 +280,13 @@ func (s *system) trayMenu() *mygo.Menu {
 		mygo.Separator(),
 		{Label: locales.TrayOpen(), Click: click(s.show)},
 	}
-	if a.cfg.paired() {
+	if paired {
 		items = append(items, &mygo.MenuItem{Label: locales.TrayAddDevice(), Click: click(func() {
-			a.page, a.adding = pageDevices, true
+			a.page.Set(pageDevices)
+			a.adding.Set(true)
 			s.show()
 		})})
-		switch a.sync {
+		switch sync {
 		case syncPaused:
 			items = append(items, &mygo.MenuItem{Label: locales.TrayResume(), Click: click(a.resume)})
 		case syncBroken:
@@ -287,7 +294,7 @@ func (s *system) trayMenu() *mygo.Menu {
 			items = append(items, &mygo.MenuItem{Label: locales.TrayPause(), Click: click(a.pause)})
 		}
 	}
-	if a.updates.stage == updateReady {
+	if stage == updateReady {
 		items = append(items, mygo.Separator(), &mygo.MenuItem{Label: locales.UpdateRestart(), Click: click(s.restart)})
 	}
 	return mygo.NewMenu(append(items, mygo.Separator(), &mygo.MenuItem{Role: mygo.RoleQuit}))
@@ -314,11 +321,11 @@ func appMenu() *mygo.Menu {
 }
 
 func (s *system) checkUpdates(manual bool) {
-	u := &s.a.updates
+	u := s.a.updates.Peek()
 	if !u.enabled || u.stage == updateChecking || u.stage == updateInstalling || u.stage == updateReady {
 		return
 	}
-	u.stage = updateChecking
+	s.a.setUpdates(func(u *updates) { u.stage = updateChecking })
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
@@ -327,15 +334,17 @@ func (s *system) checkUpdates(manual bool) {
 			switch {
 			case err != nil:
 				log.Printf("checking for updates: %v", err)
-				u.stage = updateIdle
+				stage := updateIdle
 				if manual {
-					u.stage = updateFailed
+					stage = updateFailed
 				}
+				s.a.setUpdates(func(u *updates) { u.stage = stage })
 			case up == nil:
-				u.stage = updateCurrent
+				s.a.setUpdates(func(u *updates) { u.stage = updateCurrent })
 			default:
-				s.update, u.version, u.stage = up, up.Version, updateAvailable
-				if !s.a.cfg.ManualUpdates {
+				s.update = up
+				s.a.setUpdates(func(u *updates) { u.version, u.stage = up.Version, updateAvailable })
+				if !s.a.cfg.Peek().ManualUpdates {
 					s.installUpdate()
 				}
 			}
@@ -349,8 +358,7 @@ func (s *system) installUpdate() {
 	if up == nil {
 		return
 	}
-	u := &s.a.updates
-	u.stage = updateInstalling
+	s.a.setUpdates(func(u *updates) { u.stage = updateInstalling })
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 		defer cancel()
@@ -358,11 +366,11 @@ func (s *system) installUpdate() {
 		s.post(func() {
 			if err != nil {
 				log.Printf("installing the update: %v", err)
-				u.stage = updateFailed
+				s.a.setUpdates(func(u *updates) { u.stage = updateFailed })
 				return
 			}
 			log.Printf("installed %s", up.Version)
-			u.stage = updateReady
+			s.a.setUpdates(func(u *updates) { u.stage = updateReady })
 			s.changed()
 			// Nobody is looking, so take the update now.
 			if !s.win.IsVisible() {
@@ -375,7 +383,7 @@ func (s *system) installUpdate() {
 func (s *system) restart() { mygo.App.Relaunch(s.relaunchArgs()...) }
 
 func (s *system) relaunchArgs(args ...string) []string {
-	if s.a.cfg.paired() && s.a.sync == syncPaused {
+	if s.a.cfg.Peek().paired() && s.a.sync.Peek() == syncPaused {
 		args = append(args, pausedArg)
 	}
 	return args
@@ -456,14 +464,14 @@ func main() {
 			log.Printf("stopping the clipsync CLI: %v", err)
 		}
 		s.a = newApp(s, path, cfg, slices.Contains(os.Args[1:], pausedArg))
-		s.a.updates.enabled = mygo.Updater.Enabled()
+		s.a.setUpdates(func(u *updates) { u.enabled = mygo.Updater.Enabled() })
 		if replaced {
 			log.Print("replaced the clipsync CLI's background service")
 			if err := mygo.App.SetOpenAtLogin(true); err != nil {
 				log.Printf("opening at login: %v", err)
 			}
 		}
-		hidden := s.a.cfg.paired() && !s.showSoon && (mygo.App.WasOpenedAtLogin() || slices.Contains(os.Args[1:], backgroundArg))
+		hidden := s.a.cfg.Peek().paired() && !s.showSoon && (mygo.App.WasOpenedAtLogin() || slices.Contains(os.Args[1:], backgroundArg))
 		opts := mygo.WindowOptions{
 			Title:     "clipsync",
 			Width:     800,
@@ -492,13 +500,13 @@ func main() {
 			}
 		})
 		s.win.OnHide(func() {
-			s.a.hidden()
+			s.win.Update(s.a.hidden)
 			if runtime.GOOS == "darwin" {
 				// The Dock shows clipsync only while its window does.
 				mygo.App.SetActivationPolicy(mygo.ActivationPolicyAccessory)
 			}
 		})
-		s.showTray(!s.a.cfg.HideTray)
+		s.showTray(!s.a.cfg.Peek().HideTray)
 		go s.watchUpdates()
 	})
 	if runtime.GOOS == "darwin" {

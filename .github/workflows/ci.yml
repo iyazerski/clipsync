@@ -48,6 +48,7 @@ jobs:
           go tool mygo generate
           git diff --exit-code locales
           cd ..
+          go tool mygo vet ./desktop
           export CGO_ENABLED=0
           for target in darwin/arm64 darwin/amd64 windows/amd64; do
             export GOOS="${target%/*}" GOARCH="${target#*/}"
