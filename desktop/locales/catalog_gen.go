@@ -38,7 +38,9 @@ func In(locale string) Messages { return Messages{locale} }
 
 // WelcomeTitle says "Welcome to clipsync"
 // in the language the app shows.
-func WelcomeTitle() string { return In(i18n.Locale()).WelcomeTitle() }
+func WelcomeTitle() string {
+	return i18n.Say(func(l string) string { return In(l).WelcomeTitle() })
+}
 
 // WelcomeTitle says "Welcome to clipsync"
 // in the language of msgs.
@@ -48,7 +50,9 @@ func (msgs Messages) WelcomeTitle() string {
 
 // WelcomeIntro says "Copy on one device, paste on another. Your clipboard is encrypted before it leaves this computer."
 // in the language the app shows.
-func WelcomeIntro() string { return In(i18n.Locale()).WelcomeIntro() }
+func WelcomeIntro() string {
+	return i18n.Say(func(l string) string { return In(l).WelcomeIntro() })
+}
 
 // WelcomeIntro says "Copy on one device, paste on another. Your clipboard is encrypted before it leaves this computer."
 // in the language of msgs.
@@ -58,7 +62,9 @@ func (msgs Messages) WelcomeIntro() string {
 
 // WelcomeFirst says "Set up my first device"
 // in the language the app shows.
-func WelcomeFirst() string { return In(i18n.Locale()).WelcomeFirst() }
+func WelcomeFirst() string {
+	return i18n.Say(func(l string) string { return In(l).WelcomeFirst() })
+}
 
 // WelcomeFirst says "Set up my first device"
 // in the language of msgs.
@@ -68,7 +74,9 @@ func (msgs Messages) WelcomeFirst() string {
 
 // WelcomeFirstDetail says "Start here if clipsync isn't on any of your devices yet"
 // in the language the app shows.
-func WelcomeFirstDetail() string { return In(i18n.Locale()).WelcomeFirstDetail() }
+func WelcomeFirstDetail() string {
+	return i18n.Say(func(l string) string { return In(l).WelcomeFirstDetail() })
+}
 
 // WelcomeFirstDetail says "Start here if clipsync isn't on any of your devices yet"
 // in the language of msgs.
@@ -78,7 +86,9 @@ func (msgs Messages) WelcomeFirstDetail() string {
 
 // WelcomeJoin says "Join my other devices"
 // in the language the app shows.
-func WelcomeJoin() string { return In(i18n.Locale()).WelcomeJoin() }
+func WelcomeJoin() string {
+	return i18n.Say(func(l string) string { return In(l).WelcomeJoin() })
+}
 
 // WelcomeJoin says "Join my other devices"
 // in the language of msgs.
@@ -88,7 +98,9 @@ func (msgs Messages) WelcomeJoin() string {
 
 // WelcomeJoinDetail says "Enter a code from a device that runs clipsync"
 // in the language the app shows.
-func WelcomeJoinDetail() string { return In(i18n.Locale()).WelcomeJoinDetail() }
+func WelcomeJoinDetail() string {
+	return i18n.Say(func(l string) string { return In(l).WelcomeJoinDetail() })
+}
 
 // WelcomeJoinDetail says "Enter a code from a device that runs clipsync"
 // in the language of msgs.
@@ -98,7 +110,9 @@ func (msgs Messages) WelcomeJoinDetail() string {
 
 // WelcomeOwnRelay says "Use your own relay"
 // in the language the app shows.
-func WelcomeOwnRelay() string { return In(i18n.Locale()).WelcomeOwnRelay() }
+func WelcomeOwnRelay() string {
+	return i18n.Say(func(l string) string { return In(l).WelcomeOwnRelay() })
+}
 
 // WelcomeOwnRelay says "Use your own relay"
 // in the language of msgs.
@@ -110,7 +124,9 @@ func (msgs Messages) WelcomeOwnRelay() string {
 // in the language the app shows.
 //
 // A link on the welcome page, when the user chose a relay of their own.
-func WelcomeRelay(host string) string { return In(i18n.Locale()).WelcomeRelay(host) }
+func WelcomeRelay(host string) string {
+	return i18n.Say(func(l string) string { return In(l).WelcomeRelay(host) })
+}
 
 // WelcomeRelay says "Relay: {host}"
 // in the language of msgs.
@@ -122,7 +138,9 @@ func (msgs Messages) WelcomeRelay(host string) string {
 
 // JoinTitle says "Join your devices"
 // in the language the app shows.
-func JoinTitle() string { return In(i18n.Locale()).JoinTitle() }
+func JoinTitle() string {
+	return i18n.Say(func(l string) string { return In(l).JoinTitle() })
+}
 
 // JoinTitle says "Join your devices"
 // in the language of msgs.
@@ -132,7 +150,9 @@ func (msgs Messages) JoinTitle() string {
 
 // JoinIntro says "On a device that already runs clipsync, choose Add device. Then enter the code it shows here, or paste its pairing link."
 // in the language the app shows.
-func JoinIntro() string { return In(i18n.Locale()).JoinIntro() }
+func JoinIntro() string {
+	return i18n.Say(func(l string) string { return In(l).JoinIntro() })
+}
 
 // JoinIntro says "On a device that already runs clipsync, choose Add device. Then enter the code it shows here, or paste its pairing link."
 // in the language of msgs.
@@ -142,7 +162,9 @@ func (msgs Messages) JoinIntro() string {
 
 // JoinLink says "Code or pairing link"
 // in the language the app shows.
-func JoinLink() string { return In(i18n.Locale()).JoinLink() }
+func JoinLink() string {
+	return i18n.Say(func(l string) string { return In(l).JoinLink() })
+}
 
 // JoinLink says "Code or pairing link"
 // in the language of msgs.
@@ -152,7 +174,9 @@ func (msgs Messages) JoinLink() string {
 
 // JoinInvalid says "Enter the code from your other device, such as 42 183 059, or paste its pairing link."
 // in the language the app shows.
-func JoinInvalid() string { return In(i18n.Locale()).JoinInvalid() }
+func JoinInvalid() string {
+	return i18n.Say(func(l string) string { return In(l).JoinInvalid() })
+}
 
 // JoinInvalid says "Enter the code from your other device, such as 42 183 059, or paste its pairing link."
 // in the language of msgs.
@@ -162,7 +186,9 @@ func (msgs Messages) JoinInvalid() string {
 
 // JoinWrongCode says "That code didn't work. Check it, or get a new code on your other device."
 // in the language the app shows.
-func JoinWrongCode() string { return In(i18n.Locale()).JoinWrongCode() }
+func JoinWrongCode() string {
+	return i18n.Say(func(l string) string { return In(l).JoinWrongCode() })
+}
 
 // JoinWrongCode says "That code didn't work. Check it, or get a new code on your other device."
 // in the language of msgs.
@@ -172,7 +198,9 @@ func (msgs Messages) JoinWrongCode() string {
 
 // JoinCodeGone says "That code has expired or was already used. Get a new code on your other device."
 // in the language the app shows.
-func JoinCodeGone() string { return In(i18n.Locale()).JoinCodeGone() }
+func JoinCodeGone() string {
+	return i18n.Say(func(l string) string { return In(l).JoinCodeGone() })
+}
 
 // JoinCodeGone says "That code has expired or was already used. Get a new code on your other device."
 // in the language of msgs.
@@ -182,7 +210,9 @@ func (msgs Messages) JoinCodeGone() string {
 
 // JoinOffline says "Can't reach {host}. Check your connection and try again."
 // in the language the app shows.
-func JoinOffline(host string) string { return In(i18n.Locale()).JoinOffline(host) }
+func JoinOffline(host string) string {
+	return i18n.Say(func(l string) string { return In(l).JoinOffline(host) })
+}
 
 // JoinOffline says "Can't reach {host}. Check your connection and try again."
 // in the language of msgs.
@@ -192,7 +222,9 @@ func (msgs Messages) JoinOffline(host string) string {
 
 // JoinButton says "Join"
 // in the language the app shows.
-func JoinButton() string { return In(i18n.Locale()).JoinButton() }
+func JoinButton() string {
+	return i18n.Say(func(l string) string { return In(l).JoinButton() })
+}
 
 // JoinButton says "Join"
 // in the language of msgs.
@@ -202,7 +234,9 @@ func (msgs Messages) JoinButton() string {
 
 // Joining says "Joining…"
 // in the language the app shows.
-func Joining() string { return In(i18n.Locale()).Joining() }
+func Joining() string {
+	return i18n.Say(func(l string) string { return In(l).Joining() })
+}
 
 // Joining says "Joining…"
 // in the language of msgs.
@@ -212,7 +246,9 @@ func (msgs Messages) Joining() string {
 
 // Joined says "Paired. Copy something to try it."
 // in the language the app shows.
-func Joined() string { return In(i18n.Locale()).Joined() }
+func Joined() string {
+	return i18n.Say(func(l string) string { return In(l).Joined() })
+}
 
 // Joined says "Paired. Copy something to try it."
 // in the language of msgs.
@@ -222,7 +258,9 @@ func (msgs Messages) Joined() string {
 
 // Paste says "Paste"
 // in the language the app shows.
-func Paste() string { return In(i18n.Locale()).Paste() }
+func Paste() string {
+	return i18n.Say(func(l string) string { return In(l).Paste() })
+}
 
 // Paste says "Paste"
 // in the language of msgs.
@@ -232,7 +270,9 @@ func (msgs Messages) Paste() string {
 
 // Back says "Back"
 // in the language the app shows.
-func Back() string { return In(i18n.Locale()).Back() }
+func Back() string {
+	return i18n.Say(func(l string) string { return In(l).Back() })
+}
 
 // Back says "Back"
 // in the language of msgs.
@@ -242,7 +282,9 @@ func (msgs Messages) Back() string {
 
 // ReadyTitle says "You're set up"
 // in the language the app shows.
-func ReadyTitle() string { return In(i18n.Locale()).ReadyTitle() }
+func ReadyTitle() string {
+	return i18n.Say(func(l string) string { return In(l).ReadyTitle() })
+}
 
 // ReadyTitle says "You're set up"
 // in the language of msgs.
@@ -252,7 +294,9 @@ func (msgs Messages) ReadyTitle() string {
 
 // ReadyIntro says "Now add your phone or another computer. You can also do it later from Devices."
 // in the language the app shows.
-func ReadyIntro() string { return In(i18n.Locale()).ReadyIntro() }
+func ReadyIntro() string {
+	return i18n.Say(func(l string) string { return In(l).ReadyIntro() })
+}
 
 // ReadyIntro says "Now add your phone or another computer. You can also do it later from Devices."
 // in the language of msgs.
@@ -262,7 +306,9 @@ func (msgs Messages) ReadyIntro() string {
 
 // PasteboardNote says "When another device sends text for the first time, macOS may ask whether clipsync can paste. Click Allow, so it can k…"
 // in the language the app shows.
-func PasteboardNote() string { return In(i18n.Locale()).PasteboardNote() }
+func PasteboardNote() string {
+	return i18n.Say(func(l string) string { return In(l).PasteboardNote() })
+}
 
 // PasteboardNote says "When another device sends text for the first time, macOS may ask whether clipsync can paste. Click Allow, so it can k…"
 // in the language of msgs.
@@ -272,7 +318,9 @@ func (msgs Messages) PasteboardNote() string {
 
 // Done says "Done"
 // in the language the app shows.
-func Done() string { return In(i18n.Locale()).Done() }
+func Done() string {
+	return i18n.Say(func(l string) string { return In(l).Done() })
+}
 
 // Done says "Done"
 // in the language of msgs.
@@ -282,7 +330,9 @@ func (msgs Messages) Done() string {
 
 // AddTitle says "Add a device"
 // in the language the app shows.
-func AddTitle() string { return In(i18n.Locale()).AddTitle() }
+func AddTitle() string {
+	return i18n.Say(func(l string) string { return In(l).AddTitle() })
+}
 
 // AddTitle says "Add a device"
 // in the language of msgs.
@@ -292,7 +342,9 @@ func (msgs Messages) AddTitle() string {
 
 // AddPhone says "Phone"
 // in the language the app shows.
-func AddPhone() string { return In(i18n.Locale()).AddPhone() }
+func AddPhone() string {
+	return i18n.Say(func(l string) string { return In(l).AddPhone() })
+}
 
 // AddPhone says "Phone"
 // in the language of msgs.
@@ -302,7 +354,9 @@ func (msgs Messages) AddPhone() string {
 
 // AddComputer says "Computer"
 // in the language the app shows.
-func AddComputer() string { return In(i18n.Locale()).AddComputer() }
+func AddComputer() string {
+	return i18n.Say(func(l string) string { return In(l).AddComputer() })
+}
 
 // AddComputer says "Computer"
 // in the language of msgs.
@@ -312,7 +366,9 @@ func (msgs Messages) AddComputer() string {
 
 // PhoneStep1 says "Scan this QR code with your Android phone's camera"
 // in the language the app shows.
-func PhoneStep1() string { return In(i18n.Locale()).PhoneStep1() }
+func PhoneStep1() string {
+	return i18n.Say(func(l string) string { return In(l).PhoneStep1() })
+}
 
 // PhoneStep1 says "Scan this QR code with your Android phone's camera"
 // in the language of msgs.
@@ -322,7 +378,9 @@ func (msgs Messages) PhoneStep1() string {
 
 // PhoneStep2 says "Download the clipsync app if you don't have it yet"
 // in the language the app shows.
-func PhoneStep2() string { return In(i18n.Locale()).PhoneStep2() }
+func PhoneStep2() string {
+	return i18n.Say(func(l string) string { return In(l).PhoneStep2() })
+}
 
 // PhoneStep2 says "Download the clipsync app if you don't have it yet"
 // in the language of msgs.
@@ -332,7 +390,9 @@ func (msgs Messages) PhoneStep2() string {
 
 // PhoneStep3 says "Tap Open clipsync to pair"
 // in the language the app shows.
-func PhoneStep3() string { return In(i18n.Locale()).PhoneStep3() }
+func PhoneStep3() string {
+	return i18n.Say(func(l string) string { return In(l).PhoneStep3() })
+}
 
 // PhoneStep3 says "Tap Open clipsync to pair"
 // in the language of msgs.
@@ -342,7 +402,9 @@ func (msgs Messages) PhoneStep3() string {
 
 // PhoneNote says "Only Android phones are supported for now."
 // in the language the app shows.
-func PhoneNote() string { return In(i18n.Locale()).PhoneNote() }
+func PhoneNote() string {
+	return i18n.Say(func(l string) string { return In(l).PhoneNote() })
+}
 
 // PhoneNote says "Only Android phones are supported for now."
 // in the language of msgs.
@@ -354,7 +416,9 @@ func (msgs Messages) PhoneNote() string {
 // in the language the app shows.
 //
 // Enter a code is the button in the Android app, as there.
-func PhoneCode() string { return In(i18n.Locale()).PhoneCode() }
+func PhoneCode() string {
+	return i18n.Say(func(l string) string { return In(l).PhoneCode() })
+}
 
 // PhoneCode says "No camera? In the app, tap Enter a code and type this one:"
 // in the language of msgs.
@@ -366,7 +430,9 @@ func (msgs Messages) PhoneCode() string {
 
 // QrLabel says "QR code of the pairing link"
 // in the language the app shows.
-func QrLabel() string { return In(i18n.Locale()).QrLabel() }
+func QrLabel() string {
+	return i18n.Say(func(l string) string { return In(l).QrLabel() })
+}
 
 // QrLabel says "QR code of the pairing link"
 // in the language of msgs.
@@ -376,7 +442,9 @@ func (msgs Messages) QrLabel() string {
 
 // ComputerStep1 says "Download clipsync on the other computer"
 // in the language the app shows.
-func ComputerStep1() string { return In(i18n.Locale()).ComputerStep1() }
+func ComputerStep1() string {
+	return i18n.Say(func(l string) string { return In(l).ComputerStep1() })
+}
 
 // ComputerStep1 says "Download clipsync on the other computer"
 // in the language of msgs.
@@ -386,7 +454,9 @@ func (msgs Messages) ComputerStep1() string {
 
 // ComputerStep2 says "Open it and choose Join my other devices"
 // in the language the app shows.
-func ComputerStep2() string { return In(i18n.Locale()).ComputerStep2() }
+func ComputerStep2() string {
+	return i18n.Say(func(l string) string { return In(l).ComputerStep2() })
+}
 
 // ComputerStep2 says "Open it and choose Join my other devices"
 // in the language of msgs.
@@ -396,7 +466,9 @@ func (msgs Messages) ComputerStep2() string {
 
 // ComputerStep3 says "Enter this code there"
 // in the language the app shows.
-func ComputerStep3() string { return In(i18n.Locale()).ComputerStep3() }
+func ComputerStep3() string {
+	return i18n.Say(func(l string) string { return In(l).ComputerStep3() })
+}
 
 // ComputerStep3 says "Enter this code there"
 // in the language of msgs.
@@ -406,7 +478,9 @@ func (msgs Messages) ComputerStep3() string {
 
 // OrLink says "Can't use a code? Paste this pairing link instead."
 // in the language the app shows.
-func OrLink() string { return In(i18n.Locale()).OrLink() }
+func OrLink() string {
+	return i18n.Say(func(l string) string { return In(l).OrLink() })
+}
 
 // OrLink says "Can't use a code? Paste this pairing link instead."
 // in the language of msgs.
@@ -416,7 +490,9 @@ func (msgs Messages) OrLink() string {
 
 // CodeOpening says "Making a code…"
 // in the language the app shows.
-func CodeOpening() string { return In(i18n.Locale()).CodeOpening() }
+func CodeOpening() string {
+	return i18n.Say(func(l string) string { return In(l).CodeOpening() })
+}
 
 // CodeOpening says "Making a code…"
 // in the language of msgs.
@@ -426,7 +502,9 @@ func (msgs Messages) CodeOpening() string {
 
 // CodeFailed says "Can't make a code. Check your connection."
 // in the language the app shows.
-func CodeFailed() string { return In(i18n.Locale()).CodeFailed() }
+func CodeFailed() string {
+	return i18n.Say(func(l string) string { return In(l).CodeFailed() })
+}
 
 // CodeFailed says "Can't make a code. Check your connection."
 // in the language of msgs.
@@ -436,7 +514,9 @@ func (msgs Messages) CodeFailed() string {
 
 // CodeNew says "New code"
 // in the language the app shows.
-func CodeNew() string { return In(i18n.Locale()).CodeNew() }
+func CodeNew() string {
+	return i18n.Say(func(l string) string { return In(l).CodeNew() })
+}
 
 // CodeNew says "New code"
 // in the language of msgs.
@@ -449,7 +529,9 @@ func (msgs Messages) CodeNew() string {
 //
 // About the pairing code: it pairs one device, and expires after 10
 // minutes.
-func CodeOnce() string { return In(i18n.Locale()).CodeOnce() }
+func CodeOnce() string {
+	return i18n.Say(func(l string) string { return In(l).CodeOnce() })
+}
 
 // CodeOnce says "Works once, for 10 minutes."
 // in the language of msgs.
@@ -462,7 +544,9 @@ func (msgs Messages) CodeOnce() string {
 
 // CodeJoined says "A device joined. This new code is for the next one."
 // in the language the app shows.
-func CodeJoined() string { return In(i18n.Locale()).CodeJoined() }
+func CodeJoined() string {
+	return i18n.Say(func(l string) string { return In(l).CodeJoined() })
+}
 
 // CodeJoined says "A device joined. This new code is for the next one."
 // in the language of msgs.
@@ -472,7 +556,9 @@ func (msgs Messages) CodeJoined() string {
 
 // CodeWrong says "Someone entered a wrong code, so it stopped working."
 // in the language the app shows.
-func CodeWrong() string { return In(i18n.Locale()).CodeWrong() }
+func CodeWrong() string {
+	return i18n.Say(func(l string) string { return In(l).CodeWrong() })
+}
 
 // CodeWrong says "Someone entered a wrong code, so it stopped working."
 // in the language of msgs.
@@ -482,7 +568,9 @@ func (msgs Messages) CodeWrong() string {
 
 // CopyDownloadLink says "Copy download link"
 // in the language the app shows.
-func CopyDownloadLink() string { return In(i18n.Locale()).CopyDownloadLink() }
+func CopyDownloadLink() string {
+	return i18n.Say(func(l string) string { return In(l).CopyDownloadLink() })
+}
 
 // CopyDownloadLink says "Copy download link"
 // in the language of msgs.
@@ -492,7 +580,9 @@ func (msgs Messages) CopyDownloadLink() string {
 
 // CopyLink says "Copy link"
 // in the language the app shows.
-func CopyLink() string { return In(i18n.Locale()).CopyLink() }
+func CopyLink() string {
+	return i18n.Say(func(l string) string { return In(l).CopyLink() })
+}
 
 // CopyLink says "Copy link"
 // in the language of msgs.
@@ -502,7 +592,9 @@ func (msgs Messages) CopyLink() string {
 
 // ShowLink says "Show link"
 // in the language the app shows.
-func ShowLink() string { return In(i18n.Locale()).ShowLink() }
+func ShowLink() string {
+	return i18n.Say(func(l string) string { return In(l).ShowLink() })
+}
 
 // ShowLink says "Show link"
 // in the language of msgs.
@@ -512,7 +604,9 @@ func (msgs Messages) ShowLink() string {
 
 // HideLink says "Hide link"
 // in the language the app shows.
-func HideLink() string { return In(i18n.Locale()).HideLink() }
+func HideLink() string {
+	return i18n.Say(func(l string) string { return In(l).HideLink() })
+}
 
 // HideLink says "Hide link"
 // in the language of msgs.
@@ -522,7 +616,9 @@ func (msgs Messages) HideLink() string {
 
 // Copied says "Copied"
 // in the language the app shows.
-func Copied() string { return In(i18n.Locale()).Copied() }
+func Copied() string {
+	return i18n.Say(func(l string) string { return In(l).Copied() })
+}
 
 // Copied says "Copied"
 // in the language of msgs.
@@ -532,7 +628,9 @@ func (msgs Messages) Copied() string {
 
 // SecretWarning says "Anyone with this code or link can join your devices. Share them only with your own devices."
 // in the language the app shows.
-func SecretWarning() string { return In(i18n.Locale()).SecretWarning() }
+func SecretWarning() string {
+	return i18n.Say(func(l string) string { return In(l).SecretWarning() })
+}
 
 // SecretWarning says "Anyone with this code or link can join your devices. Share them only with your own devices."
 // in the language of msgs.
@@ -542,7 +640,9 @@ func (msgs Messages) SecretWarning() string {
 
 // NavDevices says "Devices"
 // in the language the app shows.
-func NavDevices() string { return In(i18n.Locale()).NavDevices() }
+func NavDevices() string {
+	return i18n.Say(func(l string) string { return In(l).NavDevices() })
+}
 
 // NavDevices says "Devices"
 // in the language of msgs.
@@ -552,7 +652,9 @@ func (msgs Messages) NavDevices() string {
 
 // NavSettings says "Settings"
 // in the language the app shows.
-func NavSettings() string { return In(i18n.Locale()).NavSettings() }
+func NavSettings() string {
+	return i18n.Say(func(l string) string { return In(l).NavSettings() })
+}
 
 // NavSettings says "Settings"
 // in the language of msgs.
@@ -562,7 +664,9 @@ func (msgs Messages) NavSettings() string {
 
 // AddDevice says "Add device"
 // in the language the app shows.
-func AddDevice() string { return In(i18n.Locale()).AddDevice() }
+func AddDevice() string {
+	return i18n.Say(func(l string) string { return In(l).AddDevice() })
+}
 
 // AddDevice says "Add device"
 // in the language of msgs.
@@ -572,7 +676,9 @@ func (msgs Messages) AddDevice() string {
 
 // YourDevices says "Your devices"
 // in the language the app shows.
-func YourDevices() string { return In(i18n.Locale()).YourDevices() }
+func YourDevices() string {
+	return i18n.Say(func(l string) string { return In(l).YourDevices() })
+}
 
 // YourDevices says "Your devices"
 // in the language of msgs.
@@ -582,7 +688,9 @@ func (msgs Messages) YourDevices() string {
 
 // ThisDevice says "This device"
 // in the language the app shows.
-func ThisDevice() string { return In(i18n.Locale()).ThisDevice() }
+func ThisDevice() string {
+	return i18n.Say(func(l string) string { return In(l).ThisDevice() })
+}
 
 // ThisDevice says "This device"
 // in the language of msgs.
@@ -592,7 +700,9 @@ func (msgs Messages) ThisDevice() string {
 
 // DeviceOnline says "Online"
 // in the language the app shows.
-func DeviceOnline() string { return In(i18n.Locale()).DeviceOnline() }
+func DeviceOnline() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceOnline() })
+}
 
 // DeviceOnline says "Online"
 // in the language of msgs.
@@ -604,7 +714,9 @@ func (msgs Messages) DeviceOnline() string {
 // in the language the app shows.
 //
 // ago is a relative time, as "5 minutes ago" or "yesterday".
-func DeviceSeen(ago string) string { return In(i18n.Locale()).DeviceSeen(ago) }
+func DeviceSeen(ago string) string {
+	return i18n.Say(func(l string) string { return In(l).DeviceSeen(ago) })
+}
 
 // DeviceSeen says "Last seen {ago}"
 // in the language of msgs.
@@ -616,7 +728,9 @@ func (msgs Messages) DeviceSeen(ago string) string {
 
 // NoOtherDevices says "Your other devices show up here once they connect. Update them if they don't."
 // in the language the app shows.
-func NoOtherDevices() string { return In(i18n.Locale()).NoOtherDevices() }
+func NoOtherDevices() string {
+	return i18n.Say(func(l string) string { return In(l).NoOtherDevices() })
+}
 
 // NoOtherDevices says "Your other devices show up here once they connect. Update them if they don't."
 // in the language of msgs.
@@ -626,7 +740,9 @@ func (msgs Messages) NoOtherDevices() string {
 
 // More says "More"
 // in the language the app shows.
-func More() string { return In(i18n.Locale()).More() }
+func More() string {
+	return i18n.Say(func(l string) string { return In(l).More() })
+}
 
 // More says "More"
 // in the language of msgs.
@@ -636,7 +752,9 @@ func (msgs Messages) More() string {
 
 // RemoveDevice says "Remove…"
 // in the language the app shows.
-func RemoveDevice() string { return In(i18n.Locale()).RemoveDevice() }
+func RemoveDevice() string {
+	return i18n.Say(func(l string) string { return In(l).RemoveDevice() })
+}
 
 // RemoveDevice says "Remove…"
 // in the language of msgs.
@@ -646,7 +764,9 @@ func (msgs Messages) RemoveDevice() string {
 
 // ForgetDevice says "Hide from list"
 // in the language the app shows.
-func ForgetDevice() string { return In(i18n.Locale()).ForgetDevice() }
+func ForgetDevice() string {
+	return i18n.Say(func(l string) string { return In(l).ForgetDevice() })
+}
 
 // ForgetDevice says "Hide from list"
 // in the language of msgs.
@@ -656,7 +776,9 @@ func (msgs Messages) ForgetDevice() string {
 
 // RemoveTitle says "Remove {name}?"
 // in the language the app shows.
-func RemoveTitle(name string) string { return In(i18n.Locale()).RemoveTitle(name) }
+func RemoveTitle(name string) string {
+	return i18n.Say(func(l string) string { return In(l).RemoveTitle(name) })
+}
 
 // RemoveTitle says "Remove {name}?"
 // in the language of msgs.
@@ -666,7 +788,9 @@ func (msgs Messages) RemoveTitle(name string) string {
 
 // RemoveText says "This computer moves to a new pairing that {name} can't join. Then add your other devices again: on each one, unpair i…"
 // in the language the app shows.
-func RemoveText(name string) string { return In(i18n.Locale()).RemoveText(name) }
+func RemoveText(name string) string {
+	return i18n.Say(func(l string) string { return In(l).RemoveText(name) })
+}
 
 // RemoveText says "This computer moves to a new pairing that {name} can't join. Then add your other devices again: on each one, unpair i…"
 // in the language of msgs.
@@ -676,7 +800,9 @@ func (msgs Messages) RemoveText(name string) string {
 
 // RemoveTextRelay says "If your relay lets in only one pairing, first put the new Relay token from Settings on it, then click New code."
 // in the language the app shows.
-func RemoveTextRelay() string { return In(i18n.Locale()).RemoveTextRelay() }
+func RemoveTextRelay() string {
+	return i18n.Say(func(l string) string { return In(l).RemoveTextRelay() })
+}
 
 // RemoveTextRelay says "If your relay lets in only one pairing, first put the new Relay token from Settings on it, then click New code."
 // in the language of msgs.
@@ -686,7 +812,9 @@ func (msgs Messages) RemoveTextRelay() string {
 
 // Remove says "Remove"
 // in the language the app shows.
-func Remove() string { return In(i18n.Locale()).Remove() }
+func Remove() string {
+	return i18n.Say(func(l string) string { return In(l).Remove() })
+}
 
 // Remove says "Remove"
 // in the language of msgs.
@@ -696,7 +824,9 @@ func (msgs Messages) Remove() string {
 
 // Removed says "Removed {name}. Now add your other devices again."
 // in the language the app shows.
-func Removed(name string) string { return In(i18n.Locale()).Removed(name) }
+func Removed(name string) string {
+	return i18n.Say(func(l string) string { return In(l).Removed(name) })
+}
 
 // Removed says "Removed {name}. Now add your other devices again."
 // in the language of msgs.
@@ -706,7 +836,9 @@ func (msgs Messages) Removed(name string) string {
 
 // DevicePending says "Add it again with a code"
 // in the language the app shows.
-func DevicePending() string { return In(i18n.Locale()).DevicePending() }
+func DevicePending() string {
+	return i18n.Say(func(l string) string { return In(l).DevicePending() })
+}
 
 // DevicePending says "Add it again with a code"
 // in the language of msgs.
@@ -716,7 +848,9 @@ func (msgs Messages) DevicePending() string {
 
 // AddMore says "Add another device"
 // in the language the app shows.
-func AddMore() string { return In(i18n.Locale()).AddMore() }
+func AddMore() string {
+	return i18n.Say(func(l string) string { return In(l).AddMore() })
+}
 
 // AddMore says "Add another device"
 // in the language of msgs.
@@ -726,7 +860,9 @@ func (msgs Messages) AddMore() string {
 
 // AddMoreDetail says "Pair a phone or a computer"
 // in the language the app shows.
-func AddMoreDetail() string { return In(i18n.Locale()).AddMoreDetail() }
+func AddMoreDetail() string {
+	return i18n.Say(func(l string) string { return In(l).AddMoreDetail() })
+}
 
 // AddMoreDetail says "Pair a phone or a computer"
 // in the language of msgs.
@@ -736,7 +872,9 @@ func (msgs Messages) AddMoreDetail() string {
 
 // StatusConnecting says "Connecting"
 // in the language the app shows.
-func StatusConnecting() string { return In(i18n.Locale()).StatusConnecting() }
+func StatusConnecting() string {
+	return i18n.Say(func(l string) string { return In(l).StatusConnecting() })
+}
 
 // StatusConnecting says "Connecting"
 // in the language of msgs.
@@ -747,7 +885,7 @@ func (msgs Messages) StatusConnecting() string {
 // StatusConnectingDetail says "Reaching {host}"
 // in the language the app shows.
 func StatusConnectingDetail(host string) string {
-	return In(i18n.Locale()).StatusConnectingDetail(host)
+	return i18n.Say(func(l string) string { return In(l).StatusConnectingDetail(host) })
 }
 
 // StatusConnectingDetail says "Reaching {host}"
@@ -758,7 +896,9 @@ func (msgs Messages) StatusConnectingDetail(host string) string {
 
 // StatusSyncing says "Syncing"
 // in the language the app shows.
-func StatusSyncing() string { return In(i18n.Locale()).StatusSyncing() }
+func StatusSyncing() string {
+	return i18n.Say(func(l string) string { return In(l).StatusSyncing() })
+}
 
 // StatusSyncing says "Syncing"
 // in the language of msgs.
@@ -768,7 +908,9 @@ func (msgs Messages) StatusSyncing() string {
 
 // StatusSyncingDetail says "Connected to {host}. Copy something to send it to your devices."
 // in the language the app shows.
-func StatusSyncingDetail(host string) string { return In(i18n.Locale()).StatusSyncingDetail(host) }
+func StatusSyncingDetail(host string) string {
+	return i18n.Say(func(l string) string { return In(l).StatusSyncingDetail(host) })
+}
 
 // StatusSyncingDetail says "Connected to {host}. Copy something to send it to your devices."
 // in the language of msgs.
@@ -781,7 +923,7 @@ func (msgs Messages) StatusSyncingDetail(host string) string {
 //
 // ago is a relative time, as "2 minutes ago" or "now".
 func StatusLastSync(host string, ago string) string {
-	return In(i18n.Locale()).StatusLastSync(host, ago)
+	return i18n.Say(func(l string) string { return In(l).StatusLastSync(host, ago) })
 }
 
 // StatusLastSync says "Connected to {host}. Last clip {ago}."
@@ -794,7 +936,9 @@ func (msgs Messages) StatusLastSync(host string, ago string) string {
 
 // StatusOffline says "Offline"
 // in the language the app shows.
-func StatusOffline() string { return In(i18n.Locale()).StatusOffline() }
+func StatusOffline() string {
+	return i18n.Say(func(l string) string { return In(l).StatusOffline() })
+}
 
 // StatusOffline says "Offline"
 // in the language of msgs.
@@ -804,7 +948,9 @@ func (msgs Messages) StatusOffline() string {
 
 // StatusOfflineDetail says "Can't reach {host}. Retrying soon."
 // in the language the app shows.
-func StatusOfflineDetail(host string) string { return In(i18n.Locale()).StatusOfflineDetail(host) }
+func StatusOfflineDetail(host string) string {
+	return i18n.Say(func(l string) string { return In(l).StatusOfflineDetail(host) })
+}
 
 // StatusOfflineDetail says "Can't reach {host}. Retrying soon."
 // in the language of msgs.
@@ -814,7 +960,9 @@ func (msgs Messages) StatusOfflineDetail(host string) string {
 
 // StatusRefused says "Not allowed"
 // in the language the app shows.
-func StatusRefused() string { return In(i18n.Locale()).StatusRefused() }
+func StatusRefused() string {
+	return i18n.Say(func(l string) string { return In(l).StatusRefused() })
+}
 
 // StatusRefused says "Not allowed"
 // in the language of msgs.
@@ -824,7 +972,9 @@ func (msgs Messages) StatusRefused() string {
 
 // StatusRefusedDetail says "{host} refused this pairing. Check that the relay knows its token, in Settings."
 // in the language the app shows.
-func StatusRefusedDetail(host string) string { return In(i18n.Locale()).StatusRefusedDetail(host) }
+func StatusRefusedDetail(host string) string {
+	return i18n.Say(func(l string) string { return In(l).StatusRefusedDetail(host) })
+}
 
 // StatusRefusedDetail says "{host} refused this pairing. Check that the relay knows its token, in Settings."
 // in the language of msgs.
@@ -834,7 +984,9 @@ func (msgs Messages) StatusRefusedDetail(host string) string {
 
 // StatusBroken says "Can't sync"
 // in the language the app shows.
-func StatusBroken() string { return In(i18n.Locale()).StatusBroken() }
+func StatusBroken() string {
+	return i18n.Say(func(l string) string { return In(l).StatusBroken() })
+}
 
 // StatusBroken says "Can't sync"
 // in the language of msgs.
@@ -844,7 +996,9 @@ func (msgs Messages) StatusBroken() string {
 
 // StatusBrokenDetail says "clipsync can't use this computer's clipboard. Show the logs in Settings to learn why."
 // in the language the app shows.
-func StatusBrokenDetail() string { return In(i18n.Locale()).StatusBrokenDetail() }
+func StatusBrokenDetail() string {
+	return i18n.Say(func(l string) string { return In(l).StatusBrokenDetail() })
+}
 
 // StatusBrokenDetail says "clipsync can't use this computer's clipboard. Show the logs in Settings to learn why."
 // in the language of msgs.
@@ -854,7 +1008,9 @@ func (msgs Messages) StatusBrokenDetail() string {
 
 // StatusPaused says "Paused"
 // in the language the app shows.
-func StatusPaused() string { return In(i18n.Locale()).StatusPaused() }
+func StatusPaused() string {
+	return i18n.Say(func(l string) string { return In(l).StatusPaused() })
+}
 
 // StatusPaused says "Paused"
 // in the language of msgs.
@@ -864,7 +1020,9 @@ func (msgs Messages) StatusPaused() string {
 
 // StatusPausedDetail says "Nothing is sent or received until you resume."
 // in the language the app shows.
-func StatusPausedDetail() string { return In(i18n.Locale()).StatusPausedDetail() }
+func StatusPausedDetail() string {
+	return i18n.Say(func(l string) string { return In(l).StatusPausedDetail() })
+}
 
 // StatusPausedDetail says "Nothing is sent or received until you resume."
 // in the language of msgs.
@@ -874,7 +1032,9 @@ func (msgs Messages) StatusPausedDetail() string {
 
 // Pause says "Pause"
 // in the language the app shows.
-func Pause() string { return In(i18n.Locale()).Pause() }
+func Pause() string {
+	return i18n.Say(func(l string) string { return In(l).Pause() })
+}
 
 // Pause says "Pause"
 // in the language of msgs.
@@ -884,7 +1044,9 @@ func (msgs Messages) Pause() string {
 
 // Resume says "Resume"
 // in the language the app shows.
-func Resume() string { return In(i18n.Locale()).Resume() }
+func Resume() string {
+	return i18n.Say(func(l string) string { return In(l).Resume() })
+}
 
 // Resume says "Resume"
 // in the language of msgs.
@@ -894,7 +1056,9 @@ func (msgs Messages) Resume() string {
 
 // SettingsGeneral says "General"
 // in the language the app shows.
-func SettingsGeneral() string { return In(i18n.Locale()).SettingsGeneral() }
+func SettingsGeneral() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsGeneral() })
+}
 
 // SettingsGeneral says "General"
 // in the language of msgs.
@@ -904,7 +1068,9 @@ func (msgs Messages) SettingsGeneral() string {
 
 // Language says "Language"
 // in the language the app shows.
-func Language() string { return In(i18n.Locale()).Language() }
+func Language() string {
+	return i18n.Say(func(l string) string { return In(l).Language() })
+}
 
 // Language says "Language"
 // in the language of msgs.
@@ -914,7 +1080,9 @@ func (msgs Messages) Language() string {
 
 // LanguageSystem says "System"
 // in the language the app shows.
-func LanguageSystem() string { return In(i18n.Locale()).LanguageSystem() }
+func LanguageSystem() string {
+	return i18n.Say(func(l string) string { return In(l).LanguageSystem() })
+}
 
 // LanguageSystem says "System"
 // in the language of msgs.
@@ -924,7 +1092,9 @@ func (msgs Messages) LanguageSystem() string {
 
 // OpenAtLogin says "Open at login"
 // in the language the app shows.
-func OpenAtLogin() string { return In(i18n.Locale()).OpenAtLogin() }
+func OpenAtLogin() string {
+	return i18n.Say(func(l string) string { return In(l).OpenAtLogin() })
+}
 
 // OpenAtLogin says "Open at login"
 // in the language of msgs.
@@ -934,7 +1104,9 @@ func (msgs Messages) OpenAtLogin() string {
 
 // OpenAtLoginDetail says "Keeps your clipboards in sync from the moment you log in"
 // in the language the app shows.
-func OpenAtLoginDetail() string { return In(i18n.Locale()).OpenAtLoginDetail() }
+func OpenAtLoginDetail() string {
+	return i18n.Say(func(l string) string { return In(l).OpenAtLoginDetail() })
+}
 
 // OpenAtLoginDetail says "Keeps your clipboards in sync from the moment you log in"
 // in the language of msgs.
@@ -944,7 +1116,9 @@ func (msgs Messages) OpenAtLoginDetail() string {
 
 // ShowInMenuBar says "Show in menu bar"
 // in the language the app shows.
-func ShowInMenuBar() string { return In(i18n.Locale()).ShowInMenuBar() }
+func ShowInMenuBar() string {
+	return i18n.Say(func(l string) string { return In(l).ShowInMenuBar() })
+}
 
 // ShowInMenuBar says "Show in menu bar"
 // in the language of msgs.
@@ -954,7 +1128,9 @@ func (msgs Messages) ShowInMenuBar() string {
 
 // ShowInMenuBarDetail says "When it's off, open clipsync again to see this window"
 // in the language the app shows.
-func ShowInMenuBarDetail() string { return In(i18n.Locale()).ShowInMenuBarDetail() }
+func ShowInMenuBarDetail() string {
+	return i18n.Say(func(l string) string { return In(l).ShowInMenuBarDetail() })
+}
 
 // ShowInMenuBarDetail says "When it's off, open clipsync again to see this window"
 // in the language of msgs.
@@ -964,7 +1140,9 @@ func (msgs Messages) ShowInMenuBarDetail() string {
 
 // ShowInTray says "Show in notification area"
 // in the language the app shows.
-func ShowInTray() string { return In(i18n.Locale()).ShowInTray() }
+func ShowInTray() string {
+	return i18n.Say(func(l string) string { return In(l).ShowInTray() })
+}
 
 // ShowInTray says "Show in notification area"
 // in the language of msgs.
@@ -974,7 +1152,9 @@ func (msgs Messages) ShowInTray() string {
 
 // ShowInTrayDetail says "When it's off, open clipsync again to see this window"
 // in the language the app shows.
-func ShowInTrayDetail() string { return In(i18n.Locale()).ShowInTrayDetail() }
+func ShowInTrayDetail() string {
+	return i18n.Say(func(l string) string { return In(l).ShowInTrayDetail() })
+}
 
 // ShowInTrayDetail says "When it's off, open clipsync again to see this window"
 // in the language of msgs.
@@ -984,7 +1164,9 @@ func (msgs Messages) ShowInTrayDetail() string {
 
 // SettingsUpdates says "Updates"
 // in the language the app shows.
-func SettingsUpdates() string { return In(i18n.Locale()).SettingsUpdates() }
+func SettingsUpdates() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsUpdates() })
+}
 
 // SettingsUpdates says "Updates"
 // in the language of msgs.
@@ -994,7 +1176,9 @@ func (msgs Messages) SettingsUpdates() string {
 
 // AutoUpdate says "Update automatically"
 // in the language the app shows.
-func AutoUpdate() string { return In(i18n.Locale()).AutoUpdate() }
+func AutoUpdate() string {
+	return i18n.Say(func(l string) string { return In(l).AutoUpdate() })
+}
 
 // AutoUpdate says "Update automatically"
 // in the language of msgs.
@@ -1004,7 +1188,9 @@ func (msgs Messages) AutoUpdate() string {
 
 // AutoUpdateDetail says "Installs new versions in the background"
 // in the language the app shows.
-func AutoUpdateDetail() string { return In(i18n.Locale()).AutoUpdateDetail() }
+func AutoUpdateDetail() string {
+	return i18n.Say(func(l string) string { return In(l).AutoUpdateDetail() })
+}
 
 // AutoUpdateDetail says "Installs new versions in the background"
 // in the language of msgs.
@@ -1014,7 +1200,9 @@ func (msgs Messages) AutoUpdateDetail() string {
 
 // Version says "Version {version}"
 // in the language the app shows.
-func Version(version string) string { return In(i18n.Locale()).Version(version) }
+func Version(version string) string {
+	return i18n.Say(func(l string) string { return In(l).Version(version) })
+}
 
 // Version says "Version {version}"
 // in the language of msgs.
@@ -1024,7 +1212,9 @@ func (msgs Messages) Version(version string) string {
 
 // CheckUpdates says "Check for updates"
 // in the language the app shows.
-func CheckUpdates() string { return In(i18n.Locale()).CheckUpdates() }
+func CheckUpdates() string {
+	return i18n.Say(func(l string) string { return In(l).CheckUpdates() })
+}
 
 // CheckUpdates says "Check for updates"
 // in the language of msgs.
@@ -1034,7 +1224,9 @@ func (msgs Messages) CheckUpdates() string {
 
 // UpdateChecking says "Checking for updates…"
 // in the language the app shows.
-func UpdateChecking() string { return In(i18n.Locale()).UpdateChecking() }
+func UpdateChecking() string {
+	return i18n.Say(func(l string) string { return In(l).UpdateChecking() })
+}
 
 // UpdateChecking says "Checking for updates…"
 // in the language of msgs.
@@ -1044,7 +1236,9 @@ func (msgs Messages) UpdateChecking() string {
 
 // UpdateCurrent says "You have the latest version"
 // in the language the app shows.
-func UpdateCurrent() string { return In(i18n.Locale()).UpdateCurrent() }
+func UpdateCurrent() string {
+	return i18n.Say(func(l string) string { return In(l).UpdateCurrent() })
+}
 
 // UpdateCurrent says "You have the latest version"
 // in the language of msgs.
@@ -1054,7 +1248,9 @@ func (msgs Messages) UpdateCurrent() string {
 
 // UpdateAvailable says "Version {version} is available"
 // in the language the app shows.
-func UpdateAvailable(version string) string { return In(i18n.Locale()).UpdateAvailable(version) }
+func UpdateAvailable(version string) string {
+	return i18n.Say(func(l string) string { return In(l).UpdateAvailable(version) })
+}
 
 // UpdateAvailable says "Version {version} is available"
 // in the language of msgs.
@@ -1064,7 +1260,9 @@ func (msgs Messages) UpdateAvailable(version string) string {
 
 // UpdateDownloading says "Downloading version {version}…"
 // in the language the app shows.
-func UpdateDownloading(version string) string { return In(i18n.Locale()).UpdateDownloading(version) }
+func UpdateDownloading(version string) string {
+	return i18n.Say(func(l string) string { return In(l).UpdateDownloading(version) })
+}
 
 // UpdateDownloading says "Downloading version {version}…"
 // in the language of msgs.
@@ -1074,7 +1272,9 @@ func (msgs Messages) UpdateDownloading(version string) string {
 
 // UpdateReady says "Version {version} is ready"
 // in the language the app shows.
-func UpdateReady(version string) string { return In(i18n.Locale()).UpdateReady(version) }
+func UpdateReady(version string) string {
+	return i18n.Say(func(l string) string { return In(l).UpdateReady(version) })
+}
 
 // UpdateReady says "Version {version} is ready"
 // in the language of msgs.
@@ -1084,7 +1284,9 @@ func (msgs Messages) UpdateReady(version string) string {
 
 // UpdateFailed says "Couldn't update. Try again later."
 // in the language the app shows.
-func UpdateFailed() string { return In(i18n.Locale()).UpdateFailed() }
+func UpdateFailed() string {
+	return i18n.Say(func(l string) string { return In(l).UpdateFailed() })
+}
 
 // UpdateFailed says "Couldn't update. Try again later."
 // in the language of msgs.
@@ -1094,7 +1296,9 @@ func (msgs Messages) UpdateFailed() string {
 
 // UpdateInstall says "Install"
 // in the language the app shows.
-func UpdateInstall() string { return In(i18n.Locale()).UpdateInstall() }
+func UpdateInstall() string {
+	return i18n.Say(func(l string) string { return In(l).UpdateInstall() })
+}
 
 // UpdateInstall says "Install"
 // in the language of msgs.
@@ -1104,7 +1308,9 @@ func (msgs Messages) UpdateInstall() string {
 
 // UpdateRestart says "Restart to update"
 // in the language the app shows.
-func UpdateRestart() string { return In(i18n.Locale()).UpdateRestart() }
+func UpdateRestart() string {
+	return i18n.Say(func(l string) string { return In(l).UpdateRestart() })
+}
 
 // UpdateRestart says "Restart to update"
 // in the language of msgs.
@@ -1114,7 +1320,9 @@ func (msgs Messages) UpdateRestart() string {
 
 // SettingsRelay says "Relay"
 // in the language the app shows.
-func SettingsRelay() string { return In(i18n.Locale()).SettingsRelay() }
+func SettingsRelay() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsRelay() })
+}
 
 // SettingsRelay says "Relay"
 // in the language of msgs.
@@ -1124,7 +1332,9 @@ func (msgs Messages) SettingsRelay() string {
 
 // RelayPublic says "The public relay. It only ever sees encrypted text."
 // in the language the app shows.
-func RelayPublic() string { return In(i18n.Locale()).RelayPublic() }
+func RelayPublic() string {
+	return i18n.Say(func(l string) string { return In(l).RelayPublic() })
+}
 
 // RelayPublic says "The public relay. It only ever sees encrypted text."
 // in the language of msgs.
@@ -1134,7 +1344,9 @@ func (msgs Messages) RelayPublic() string {
 
 // RelayOwn says "Your own relay"
 // in the language the app shows.
-func RelayOwn() string { return In(i18n.Locale()).RelayOwn() }
+func RelayOwn() string {
+	return i18n.Say(func(l string) string { return In(l).RelayOwn() })
+}
 
 // RelayOwn says "Your own relay"
 // in the language of msgs.
@@ -1144,7 +1356,9 @@ func (msgs Messages) RelayOwn() string {
 
 // RelayChange says "Change"
 // in the language the app shows.
-func RelayChange() string { return In(i18n.Locale()).RelayChange() }
+func RelayChange() string {
+	return i18n.Say(func(l string) string { return In(l).RelayChange() })
+}
 
 // RelayChange says "Change"
 // in the language of msgs.
@@ -1154,7 +1368,9 @@ func (msgs Messages) RelayChange() string {
 
 // RelayToken says "Relay token"
 // in the language the app shows.
-func RelayToken() string { return In(i18n.Locale()).RelayToken() }
+func RelayToken() string {
+	return i18n.Say(func(l string) string { return In(l).RelayToken() })
+}
 
 // RelayToken says "Relay token"
 // in the language of msgs.
@@ -1164,7 +1380,9 @@ func (msgs Messages) RelayToken() string {
 
 // RelayTokenDetail says "Add it to your relay's CLIPSYNC_TOKEN, so that it lets your devices in"
 // in the language the app shows.
-func RelayTokenDetail() string { return In(i18n.Locale()).RelayTokenDetail() }
+func RelayTokenDetail() string {
+	return i18n.Say(func(l string) string { return In(l).RelayTokenDetail() })
+}
 
 // RelayTokenDetail says "Add it to your relay's CLIPSYNC_TOKEN, so that it lets your devices in"
 // in the language of msgs.
@@ -1174,7 +1392,9 @@ func (msgs Messages) RelayTokenDetail() string {
 
 // Copy says "Copy"
 // in the language the app shows.
-func Copy() string { return In(i18n.Locale()).Copy() }
+func Copy() string {
+	return i18n.Say(func(l string) string { return In(l).Copy() })
+}
 
 // Copy says "Copy"
 // in the language of msgs.
@@ -1184,7 +1404,9 @@ func (msgs Messages) Copy() string {
 
 // SettingsComputer says "This computer"
 // in the language the app shows.
-func SettingsComputer() string { return In(i18n.Locale()).SettingsComputer() }
+func SettingsComputer() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsComputer() })
+}
 
 // SettingsComputer says "This computer"
 // in the language of msgs.
@@ -1194,7 +1416,9 @@ func (msgs Messages) SettingsComputer() string {
 
 // Logs says "Logs"
 // in the language the app shows.
-func Logs() string { return In(i18n.Locale()).Logs() }
+func Logs() string {
+	return i18n.Say(func(l string) string { return In(l).Logs() })
+}
 
 // Logs says "Logs"
 // in the language of msgs.
@@ -1204,7 +1428,9 @@ func (msgs Messages) Logs() string {
 
 // LogsDetail says "Helpful when something goes wrong"
 // in the language the app shows.
-func LogsDetail() string { return In(i18n.Locale()).LogsDetail() }
+func LogsDetail() string {
+	return i18n.Say(func(l string) string { return In(l).LogsDetail() })
+}
 
 // LogsDetail says "Helpful when something goes wrong"
 // in the language of msgs.
@@ -1214,7 +1440,9 @@ func (msgs Messages) LogsDetail() string {
 
 // ShowLogs says "Show logs"
 // in the language the app shows.
-func ShowLogs() string { return In(i18n.Locale()).ShowLogs() }
+func ShowLogs() string {
+	return i18n.Say(func(l string) string { return In(l).ShowLogs() })
+}
 
 // ShowLogs says "Show logs"
 // in the language of msgs.
@@ -1224,7 +1452,9 @@ func (msgs Messages) ShowLogs() string {
 
 // Unpair says "Unpair"
 // in the language the app shows.
-func Unpair() string { return In(i18n.Locale()).Unpair() }
+func Unpair() string {
+	return i18n.Say(func(l string) string { return In(l).Unpair() })
+}
 
 // Unpair says "Unpair"
 // in the language of msgs.
@@ -1234,7 +1464,9 @@ func (msgs Messages) Unpair() string {
 
 // UnpairDetail says "Stops syncing on this computer. Your other devices stay paired."
 // in the language the app shows.
-func UnpairDetail() string { return In(i18n.Locale()).UnpairDetail() }
+func UnpairDetail() string {
+	return i18n.Say(func(l string) string { return In(l).UnpairDetail() })
+}
 
 // UnpairDetail says "Stops syncing on this computer. Your other devices stay paired."
 // in the language of msgs.
@@ -1244,7 +1476,9 @@ func (msgs Messages) UnpairDetail() string {
 
 // UnpairButton says "Unpair…"
 // in the language the app shows.
-func UnpairButton() string { return In(i18n.Locale()).UnpairButton() }
+func UnpairButton() string {
+	return i18n.Say(func(l string) string { return In(l).UnpairButton() })
+}
 
 // UnpairButton says "Unpair…"
 // in the language of msgs.
@@ -1254,7 +1488,9 @@ func (msgs Messages) UnpairButton() string {
 
 // UnpairTitle says "Unpair this computer?"
 // in the language the app shows.
-func UnpairTitle() string { return In(i18n.Locale()).UnpairTitle() }
+func UnpairTitle() string {
+	return i18n.Say(func(l string) string { return In(l).UnpairTitle() })
+}
 
 // UnpairTitle says "Unpair this computer?"
 // in the language of msgs.
@@ -1264,7 +1500,9 @@ func (msgs Messages) UnpairTitle() string {
 
 // UnpairText says "Sync stops here. To pair again, enter a code from another device."
 // in the language the app shows.
-func UnpairText() string { return In(i18n.Locale()).UnpairText() }
+func UnpairText() string {
+	return i18n.Say(func(l string) string { return In(l).UnpairText() })
+}
 
 // UnpairText says "Sync stops here. To pair again, enter a code from another device."
 // in the language of msgs.
@@ -1274,7 +1512,9 @@ func (msgs Messages) UnpairText() string {
 
 // Cancel says "Cancel"
 // in the language the app shows.
-func Cancel() string { return In(i18n.Locale()).Cancel() }
+func Cancel() string {
+	return i18n.Say(func(l string) string { return In(l).Cancel() })
+}
 
 // Cancel says "Cancel"
 // in the language of msgs.
@@ -1284,7 +1524,9 @@ func (msgs Messages) Cancel() string {
 
 // Save says "Save"
 // in the language the app shows.
-func Save() string { return In(i18n.Locale()).Save() }
+func Save() string {
+	return i18n.Say(func(l string) string { return In(l).Save() })
+}
 
 // Save says "Save"
 // in the language of msgs.
@@ -1294,7 +1536,9 @@ func (msgs Messages) Save() string {
 
 // SaveFailed says "Couldn't save your settings"
 // in the language the app shows.
-func SaveFailed() string { return In(i18n.Locale()).SaveFailed() }
+func SaveFailed() string {
+	return i18n.Say(func(l string) string { return In(l).SaveFailed() })
+}
 
 // SaveFailed says "Couldn't save your settings"
 // in the language of msgs.
@@ -1304,7 +1548,9 @@ func (msgs Messages) SaveFailed() string {
 
 // RelayTitle says "Relay"
 // in the language the app shows.
-func RelayTitle() string { return In(i18n.Locale()).RelayTitle() }
+func RelayTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RelayTitle() })
+}
 
 // RelayTitle says "Relay"
 // in the language of msgs.
@@ -1314,7 +1560,9 @@ func (msgs Messages) RelayTitle() string {
 
 // RelayIntro says "The relay passes encrypted text between your devices. Use your own to keep even that on your server."
 // in the language the app shows.
-func RelayIntro() string { return In(i18n.Locale()).RelayIntro() }
+func RelayIntro() string {
+	return i18n.Say(func(l string) string { return In(l).RelayIntro() })
+}
 
 // RelayIntro says "The relay passes encrypted text between your devices. Use your own to keep even that on your server."
 // in the language of msgs.
@@ -1324,7 +1572,9 @@ func (msgs Messages) RelayIntro() string {
 
 // RelayAddress says "Relay address"
 // in the language the app shows.
-func RelayAddress() string { return In(i18n.Locale()).RelayAddress() }
+func RelayAddress() string {
+	return i18n.Say(func(l string) string { return In(l).RelayAddress() })
+}
 
 // RelayAddress says "Relay address"
 // in the language of msgs.
@@ -1334,7 +1584,9 @@ func (msgs Messages) RelayAddress() string {
 
 // RelayInvalid says "Enter an address such as https://clip.example.com"
 // in the language the app shows.
-func RelayInvalid() string { return In(i18n.Locale()).RelayInvalid() }
+func RelayInvalid() string {
+	return i18n.Say(func(l string) string { return In(l).RelayInvalid() })
+}
 
 // RelayInvalid says "Enter an address such as https://clip.example.com"
 // in the language of msgs.
@@ -1344,7 +1596,9 @@ func (msgs Messages) RelayInvalid() string {
 
 // RelayRepair says "Your other devices keep using the old relay. Pair them again afterwards."
 // in the language the app shows.
-func RelayRepair() string { return In(i18n.Locale()).RelayRepair() }
+func RelayRepair() string {
+	return i18n.Say(func(l string) string { return In(l).RelayRepair() })
+}
 
 // RelayRepair says "Your other devices keep using the old relay. Pair them again afterwards."
 // in the language of msgs.
@@ -1354,7 +1608,9 @@ func (msgs Messages) RelayRepair() string {
 
 // RelayGuide says "How to host a relay"
 // in the language the app shows.
-func RelayGuide() string { return In(i18n.Locale()).RelayGuide() }
+func RelayGuide() string {
+	return i18n.Say(func(l string) string { return In(l).RelayGuide() })
+}
 
 // RelayGuide says "How to host a relay"
 // in the language of msgs.
@@ -1364,7 +1620,9 @@ func (msgs Messages) RelayGuide() string {
 
 // RelayUsePublic says "Use the public relay"
 // in the language the app shows.
-func RelayUsePublic() string { return In(i18n.Locale()).RelayUsePublic() }
+func RelayUsePublic() string {
+	return i18n.Say(func(l string) string { return In(l).RelayUsePublic() })
+}
 
 // RelayUsePublic says "Use the public relay"
 // in the language of msgs.
@@ -1374,7 +1632,9 @@ func (msgs Messages) RelayUsePublic() string {
 
 // TrayNotSetUp says "Not set up"
 // in the language the app shows.
-func TrayNotSetUp() string { return In(i18n.Locale()).TrayNotSetUp() }
+func TrayNotSetUp() string {
+	return i18n.Say(func(l string) string { return In(l).TrayNotSetUp() })
+}
 
 // TrayNotSetUp says "Not set up"
 // in the language of msgs.
@@ -1384,7 +1644,9 @@ func (msgs Messages) TrayNotSetUp() string {
 
 // TrayOpen says "Open clipsync"
 // in the language the app shows.
-func TrayOpen() string { return In(i18n.Locale()).TrayOpen() }
+func TrayOpen() string {
+	return i18n.Say(func(l string) string { return In(l).TrayOpen() })
+}
 
 // TrayOpen says "Open clipsync"
 // in the language of msgs.
@@ -1394,7 +1656,9 @@ func (msgs Messages) TrayOpen() string {
 
 // TrayAddDevice says "Add device…"
 // in the language the app shows.
-func TrayAddDevice() string { return In(i18n.Locale()).TrayAddDevice() }
+func TrayAddDevice() string {
+	return i18n.Say(func(l string) string { return In(l).TrayAddDevice() })
+}
 
 // TrayAddDevice says "Add device…"
 // in the language of msgs.
@@ -1404,7 +1668,9 @@ func (msgs Messages) TrayAddDevice() string {
 
 // TrayPause says "Pause syncing"
 // in the language the app shows.
-func TrayPause() string { return In(i18n.Locale()).TrayPause() }
+func TrayPause() string {
+	return i18n.Say(func(l string) string { return In(l).TrayPause() })
+}
 
 // TrayPause says "Pause syncing"
 // in the language of msgs.
@@ -1414,7 +1680,9 @@ func (msgs Messages) TrayPause() string {
 
 // TrayResume says "Resume syncing"
 // in the language the app shows.
-func TrayResume() string { return In(i18n.Locale()).TrayResume() }
+func TrayResume() string {
+	return i18n.Say(func(l string) string { return In(l).TrayResume() })
+}
 
 // TrayResume says "Resume syncing"
 // in the language of msgs.
@@ -1424,7 +1692,9 @@ func (msgs Messages) TrayResume() string {
 
 // MadeBy says "Made by"
 // in the language the app shows.
-func MadeBy() string { return In(i18n.Locale()).MadeBy() }
+func MadeBy() string {
+	return i18n.Say(func(l string) string { return In(l).MadeBy() })
+}
 
 // MadeBy says "Made by"
 // in the language of msgs.
@@ -1434,7 +1704,9 @@ func (msgs Messages) MadeBy() string {
 
 // BuyCoffee says "Buy me a coffee"
 // in the language the app shows.
-func BuyCoffee() string { return In(i18n.Locale()).BuyCoffee() }
+func BuyCoffee() string {
+	return i18n.Say(func(l string) string { return In(l).BuyCoffee() })
+}
 
 // BuyCoffee says "Buy me a coffee"
 // in the language of msgs.
@@ -1444,7 +1716,9 @@ func (msgs Messages) BuyCoffee() string {
 
 // MitLicense says "MIT License"
 // in the language the app shows.
-func MitLicense() string { return In(i18n.Locale()).MitLicense() }
+func MitLicense() string {
+	return i18n.Say(func(l string) string { return In(l).MitLicense() })
+}
 
 // MitLicense says "MIT License"
 // in the language of msgs.
@@ -1454,7 +1728,9 @@ func (msgs Messages) MitLicense() string {
 
 // Notices says "Open-source licenses"
 // in the language the app shows.
-func Notices() string { return In(i18n.Locale()).Notices() }
+func Notices() string {
+	return i18n.Say(func(l string) string { return In(l).Notices() })
+}
 
 // Notices says "Open-source licenses"
 // in the language of msgs.

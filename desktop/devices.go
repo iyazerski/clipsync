@@ -85,6 +85,7 @@ func (a *app) devicesNews(news client.Devices) {
 	}
 	maps.DeleteFunc(a.known, func(_ string, d knownDevice) bool { return !d.Pending && now.Sub(d.Seen) > forgetAfter })
 	saveDevices(a.devicesPath, a.known)
+	a.refreshDevices()
 }
 
 // lostTouch keeps when the devices that were online were last seen, as this
@@ -101,16 +102,23 @@ func (a *app) lostTouch() {
 	}
 	a.online = nil
 	saveDevices(a.devicesPath, a.known)
+	a.refreshDevices()
 }
 
 func (a *app) forgetDevice(id string) {
 	delete(a.known, id)
 	saveDevices(a.devicesPath, a.known)
+	a.refreshDevices()
 }
 
 func (a *app) forgetDevices() {
 	a.known, a.online = map[string]knownDevice{}, nil
 	saveDevices(a.devicesPath, a.known)
+	a.refreshDevices()
+}
+
+func (a *app) refreshDevices() {
+	a.others.Set(a.otherDevices())
 }
 
 // otherDevices lists the online devices first, then the most recently seen.

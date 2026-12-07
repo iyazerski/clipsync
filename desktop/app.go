@@ -5,8 +5,10 @@ import (
 	"log"
 	"maps"
 	"runtime"
+	"slices"
 	"time"
 
+	"github.com/egoist/mygo/ui"
 	"github.com/skip2/go-qrcode"
 
 	"github.com/iyazerski/clipsync/desktop/locales"
@@ -120,60 +122,92 @@ type updates struct {
 	version string
 }
 
+type toastMsg struct {
+	seq  int
+	text string
+}
+
 // app is the state of the window and the tray. It's read and changed on the main thread.
 type app struct {
 	sys      desktop
 	path     string
-	cfg      config
+	cfg      *ui.Signal[config]
 	computer string
-	page     page
+	page     *ui.Signal[page]
 
-	sync     syncState
+	sync     *ui.Signal[syncState]
 	stopSync func()
 	// syncs counts the syncs started, to tell a stopped one's late reports apart.
-	syncs        int
-	lastSent     time.Time
-	lastReceived time.Time
+	syncs    int
+	lastSync *ui.Signal[time.Time]
 
 	devicesPath string
 	known       map[string]knownDevice
 	// online holds the devices that the relay last said were connected.
 	online map[string]bool
+	others *ui.Signal[[]listedDevice]
 
-	link     string
-	joining  bool
+	link     *ui.Signal[string]
+	joining  *ui.Signal[bool]
 	stopJoin func()
-	joinErr  joinError
+	joinErr  *ui.Signal[joinError]
 
 	// code is what other devices can join with, "" while one is being made.
-	code       string
-	codeNotice codeNotice
+	code       *ui.Signal[string]
+	codeNotice *ui.Signal[codeNotice]
 	stopInvite func()
 
-	// toast is a message to show once.
-	toast string
+	toast *ui.Signal[toastMsg]
 
-	relayOpen   bool
-	relayDraft  string
-	relayFailed bool
+	relayOpen   *ui.Signal[bool]
+	relayDraft  *ui.Signal[string]
+	relayFailed *ui.Signal[bool]
 
-	adding   bool
-	addTab   int
-	showLink bool
-	qr       [][]bool
+	adding   *ui.Signal[bool]
+	addTab   *ui.Signal[int]
+	showLink *ui.Signal[bool]
+	qr       *ui.Signal[[][]bool]
 
-	unpairing bool
+	unpairing *ui.Signal[bool]
 	// removing is the device that the user may remove, while asked.
-	removing     listedDevice
-	askingRemove bool
-	updates      updates
+	removing     *ui.Signal[listedDevice]
+	askingRemove *ui.Signal[bool]
+	updates      *ui.Signal[updates]
 }
 
 func newApp(sys desktop, path string, cfg config, paused bool) *app {
-	a := &app{sys: sys, path: path, cfg: cfg, computer: computerName(), page: pageWelcome, devicesPath: devicesPath(path)}
+	a := &app{
+		sys:          sys,
+		path:         path,
+		cfg:          ui.NewSignal(cfg),
+		computer:     computerName(),
+		page:         ui.NewSignal(pageWelcome),
+		sync:         ui.NewSignal(syncPaused),
+		lastSync:     ui.NewSignal(time.Time{}),
+		devicesPath:  devicesPath(path),
+		others:       ui.NewSignalFunc([]listedDevice(nil), slices.Equal),
+		link:         ui.NewSignal(""),
+		joining:      ui.NewSignal(false),
+		joinErr:      ui.NewSignal(joinNoError),
+		code:         ui.NewSignal(""),
+		codeNotice:   ui.NewSignal(codeNoNotice),
+		toast:        ui.NewSignal(toastMsg{}),
+		relayOpen:    ui.NewSignal(false),
+		relayDraft:   ui.NewSignal(""),
+		relayFailed:  ui.NewSignal(false),
+		adding:       ui.NewSignal(false),
+		addTab:       ui.NewSignal(0),
+		showLink:     ui.NewSignal(false),
+		qr:           ui.NewSignalFunc([][]bool(nil), nil),
+		unpairing:    ui.NewSignal(false),
+		removing:     ui.NewSignal(listedDevice{}),
+		askingRemove: ui.NewSignal(false),
+		updates:      ui.NewSignal(updates{}),
+	}
 	a.known = loadDevices(a.devicesPath)
+	a.refreshDevices()
 	if cfg.paired() {
-		a.page = pageDevices
+		a.page.Set(pageDevices)
 		a.pairingChanged()
 		if !paused {
 			a.resume()
@@ -182,8 +216,24 @@ func newApp(sys desktop, path string, cfg config, paused bool) *app {
 	return a
 }
 
+func (a *app) notify(text string) {
+	a.toast.Update(func(t toastMsg) toastMsg { return toastMsg{seq: t.seq + 1, text: text} })
+}
+
+func (a *app) toastIf(err error) {
+	if err != nil {
+		a.notify(locales.SaveFailed())
+	}
+}
+
+func (a *app) setUpdates(fn func(*updates)) {
+	u := a.updates.Peek()
+	fn(&u)
+	a.updates.Set(u)
+}
+
 func (a *app) save() error {
-	if err := saveConfig(a.path, a.cfg); err != nil {
+	if err := saveConfig(a.path, a.cfg.Peek()); err != nil {
 		log.Printf("saving settings: %v", err)
 		return err
 	}
@@ -191,19 +241,21 @@ func (a *app) save() error {
 }
 
 func (a *app) pairingChanged() {
-	a.showLink = false
-	a.qr = nil
-	if q, err := qrcode.New(a.cfg.pairLink(), qrcode.Low); err == nil {
+	a.showLink.Set(false)
+	var bitmap [][]bool
+	if q, err := qrcode.New(a.cfg.Peek().pairLink(), qrcode.Low); err == nil {
 		q.DisableBorder = true
-		a.qr = q.Bitmap()
+		bitmap = q.Bitmap()
 	}
+	a.qr.Set(bitmap)
 }
 
 // pair starts syncing with a new pairing, then shows next.
 func (a *app) pair(relay, secret string, next page) error {
 	syncing := a.stopSync != nil
 	a.pause()
-	cfg := a.cfg
+	previous := a.cfg.Peek()
+	cfg := previous
 	cfg.Relay, cfg.Secret = relay, secret
 	if cfg.Device == "" {
 		prefix := "mac"
@@ -212,10 +264,9 @@ func (a *app) pair(relay, secret string, next page) error {
 		}
 		cfg.Device = prefix + "-" + client.RandomID(9)
 	}
-	previous := a.cfg
-	a.cfg = cfg
+	a.cfg.Set(cfg)
 	if err := a.save(); err != nil {
-		a.cfg = previous
+		a.cfg.Set(previous)
 		if syncing {
 			a.resume()
 		}
@@ -230,22 +281,22 @@ func (a *app) pair(relay, secret string, next page) error {
 	a.pairingChanged()
 	a.closeInvite()
 	a.forgetDevices()
-	a.page = next
+	a.page.Set(next)
 	a.resume()
 	return nil
 }
 
 func (a *app) setUpFirst() error {
-	return a.pair(a.cfg.Relay, client.RandomID(32), pageReady)
+	return a.pair(a.cfg.Peek().Relay, client.RandomID(32), pageReady)
 }
 
 // removeDevice moves this computer to a new pairing, which the device can't
 // join, as it knows the old secret but not the new one. The other devices
 // stay listed, to be added again with a code.
 func (a *app) removeDevice(id string) error {
-	previous, kept := a.cfg, maps.Clone(a.known)
+	previous, kept := a.cfg.Peek(), maps.Clone(a.known)
 	delete(kept, id)
-	if err := a.pair(a.cfg.Relay, client.RandomID(32), pageDevices); err != nil {
+	if err := a.pair(previous.Relay, client.RandomID(32), pageDevices); err != nil {
 		return err
 	}
 	a.sys.leave(previous)
@@ -255,38 +306,41 @@ func (a *app) removeDevice(id string) error {
 	}
 	a.known = kept
 	saveDevices(a.devicesPath, a.known)
-	a.toast = locales.Removed(a.removing.Name)
-	a.adding = true
+	a.refreshDevices()
+	a.notify(locales.Removed(a.removing.Peek().Name))
+	a.adding.Set(true)
 	return nil
 }
 
 // join pairs with what the user entered: a pairing link, at once, or a code,
 // through the relay.
 func (a *app) join() error {
-	a.joinErr = joinNoError
-	if relay, secret, err := parsePairLink(a.link); err == nil {
+	a.joinErr.Set(joinNoError)
+	raw := a.link.Peek()
+	if relay, secret, err := parsePairLink(raw); err == nil {
 		return a.joined(relay, secret)
 	}
-	code, ok := client.ParseCode(a.link)
+	code, ok := client.ParseCode(raw)
 	if !ok {
-		a.joinErr = joinInvalid
+		a.joinErr.Set(joinInvalid)
 		return nil
 	}
-	a.joining = true
-	a.stopJoin = a.sys.joinCode(a.cfg.Relay, code, func(p client.Pairing, err error) {
-		a.joining, a.stopJoin = false, nil
+	a.joining.Set(true)
+	a.stopJoin = a.sys.joinCode(a.cfg.Peek().Relay, code, func(p client.Pairing, err error) {
+		a.joining.Set(false)
+		a.stopJoin = nil
 		switch {
 		case err == nil:
 			if err := a.joined(p.Relay, p.Secret); err != nil {
-				a.toast = locales.SaveFailed()
+				a.notify(locales.SaveFailed())
 			}
 		case errors.Is(err, client.ErrWrongCode):
-			a.joinErr = joinWrongCode
+			a.joinErr.Set(joinWrongCode)
 		case errors.Is(err, client.ErrCodeGone):
-			a.joinErr = joinCodeGone
+			a.joinErr.Set(joinCodeGone)
 		default:
 			log.Printf("joining: %v", err)
-			a.joinErr = joinOffline
+			a.joinErr.Set(joinOffline)
 		}
 	})
 	return nil
@@ -296,45 +350,36 @@ func (a *app) cancelJoin() {
 	if a.stopJoin != nil {
 		a.stopJoin()
 	}
-	a.joining, a.stopJoin = false, nil
+	a.joining.Set(false)
+	a.stopJoin = nil
 }
 
 func (a *app) joined(relay, secret string) error {
 	if err := a.pair(relay, secret, pageDevices); err != nil {
 		return err
 	}
-	a.link, a.toast = "", locales.Joined()
+	a.link.Set("")
+	a.notify(locales.Joined())
 	return nil
-}
-
-// keepInvite keeps a code ready while the app shows how to add a device.
-func (a *app) keepInvite() {
-	want := a.cfg.paired() && (a.adding || a.page == pageReady)
-	stopped := a.codeNotice == codeWrong || a.codeNotice == codeFailed
-	switch {
-	case want && a.stopInvite == nil && !stopped:
-		a.openInvite()
-	case !want && (a.stopInvite != nil || a.codeNotice != codeNoNotice):
-		a.closeInvite()
-	}
 }
 
 // openInvite makes a new code, and another after each device that joins.
 func (a *app) openInvite() {
 	a.closeInvite()
-	a.stopInvite = a.sys.invite(a.cfg, func(e inviteEvent) {
+	a.stopInvite = a.sys.invite(a.cfg.Peek(), func(e inviteEvent) {
 		switch {
 		case e.err != nil:
 			log.Printf("making a code: %v", e.err)
 			a.closeInvite()
-			a.codeNotice = codeFailed
+			a.codeNotice.Set(codeFailed)
 		case e.wrong:
 			a.closeInvite()
-			a.codeNotice = codeWrong
+			a.codeNotice.Set(codeWrong)
 		case e.joined:
-			a.code, a.codeNotice = "", codeJoined
+			a.code.Set("")
+			a.codeNotice.Set(codeJoined)
 		default:
-			a.code = e.code
+			a.code.Set(e.code)
 		}
 	})
 }
@@ -342,7 +387,7 @@ func (a *app) openInvite() {
 // hidden ends what only makes sense while the window shows, so that no code
 // stays open behind it.
 func (a *app) hidden() {
-	a.adding = false
+	a.adding.Set(false)
 	a.closeInvite()
 }
 
@@ -350,19 +395,24 @@ func (a *app) closeInvite() {
 	if a.stopInvite != nil {
 		a.stopInvite()
 	}
-	a.stopInvite, a.code, a.codeNotice = nil, "", codeNoNotice
+	a.stopInvite = nil
+	a.code.Set("")
+	a.codeNotice.Set(codeNoNotice)
 }
 
 func (a *app) unpair() error {
-	cfg := a.cfg
+	previous := a.cfg.Peek()
+	cfg := previous
 	cfg.Secret = ""
 	if err := saveConfig(a.path, cfg); err != nil {
 		log.Printf("saving settings: %v", err)
 		return err
 	}
-	a.sys.leave(a.cfg)
-	a.cfg = cfg
-	a.page, a.adding, a.qr = pageWelcome, false, nil
+	a.sys.leave(previous)
+	a.cfg.Set(cfg)
+	a.page.Set(pageWelcome)
+	a.adding.Set(false)
+	a.qr.Set(nil)
 	a.closeInvite()
 	a.pause()
 	a.forgetDevices()
@@ -373,23 +423,26 @@ func (a *app) unpair() error {
 func (a *app) setRelay(raw string) error {
 	relay, err := client.NormalizeRelay(raw)
 	if err != nil {
-		a.relayFailed = true
+		a.relayFailed.Set(true)
 		return nil
 	}
-	a.relayOpen, a.relayFailed = false, false
-	if relay == a.cfg.Relay {
+	a.relayOpen.Set(false)
+	a.relayFailed.Set(false)
+	previous := a.cfg.Peek()
+	if relay == previous.Relay {
 		return nil
 	}
-	previous := a.cfg.Relay
-	a.cfg.Relay = relay
-	if a.cfg.paired() {
+	cfg := previous
+	cfg.Relay = relay
+	a.cfg.Set(cfg)
+	if cfg.paired() {
 		if err := a.save(); err != nil {
-			a.cfg.Relay = previous
+			a.cfg.Set(previous)
 			return err
 		}
 		a.pairingChanged()
 		a.closeInvite()
-		if a.sync != syncPaused {
+		if a.sync.Peek() != syncPaused {
 			a.pause()
 			a.resume()
 		}
@@ -403,7 +456,7 @@ func (a *app) pause() {
 		a.stopSync = nil
 	}
 	a.lostTouch()
-	a.sync = syncPaused
+	a.sync.Set(syncPaused)
 	a.sys.changed()
 }
 
@@ -414,7 +467,7 @@ func (a *app) resume() {
 	a.syncs++
 	syncs := a.syncs
 	current := func() bool { return a.syncs == syncs && a.stopSync != nil }
-	stop, err := a.sys.startSync(a.cfg, func(e syncer.Event, err error) {
+	stop, err := a.sys.startSync(a.cfg.Peek(), func(e syncer.Event, err error) {
 		if current() {
 			a.report(e, err)
 		}
@@ -425,9 +478,10 @@ func (a *app) resume() {
 	})
 	if err != nil {
 		log.Printf("can't sync: %v", err)
-		a.sync = syncBroken
+		a.sync.Set(syncBroken)
 	} else {
-		a.sync, a.stopSync = syncConnecting, stop
+		a.sync.Set(syncConnecting)
+		a.stopSync = stop
 	}
 	a.sys.changed()
 }
@@ -435,17 +489,16 @@ func (a *app) resume() {
 func (a *app) report(e syncer.Event, err error) {
 	switch e {
 	case syncer.Connected:
-		a.sync = syncConnected
+		a.sync.Set(syncConnected)
 	case syncer.Disconnected:
 		a.lostTouch()
-		a.sync = syncOffline
 		if errors.Is(err, client.ErrRefused) {
-			a.sync = syncRefused
+			a.sync.Set(syncRefused)
+		} else {
+			a.sync.Set(syncOffline)
 		}
-	case syncer.Sent:
-		a.lastSent = time.Now()
-	case syncer.Received:
-		a.lastReceived = time.Now()
+	case syncer.Sent, syncer.Received:
+		a.lastSync.Set(time.Now())
 	}
 	a.sys.changed()
 }
