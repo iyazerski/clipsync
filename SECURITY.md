@@ -44,7 +44,8 @@ Only the latest release gets fixes. Computers update themselves, or from **Check
 - Every desktop update is signed with an Ed25519 key that only the release workflow holds. The app and `install.sh` install an update only if its signature matches the public key built into the app.
 - `SHA256SUMS` in every release lists the checksums of the desktop downloads. `install.ps1` refuses a Windows setup that doesn't match it.
 - Every APK is signed with the same key, so Android installs an update only if it comes from the same source.
-- The Mac and Windows apps aren't signed by Apple or Microsoft, or notarized, yet. Mac apps are signed ad hoc.
+- Every macOS release is signed with Apple Developer ID (`78AKVJ55P3`) and notarized by Apple.
+- Windows installers aren't Authenticode-signed yet.
 
 ## Check a download
 
@@ -57,6 +58,13 @@ gh attestation verify clipsync-0.2.6.dmg --repo iyazerski/clipsync
 This works for the `.dmg`, the Windows setup, the update archives, and `clipsync.apk` from v0.2.6 on. It prints the commit and the workflow run that built the file.
 
 Without the GitHub CLI, compare the file's SHA-256 with the release's `SHA256SUMS` (`shasum -a 256 <file>` on a Mac, `Get-FileHash <file>` in PowerShell).
+
+You can also check that an installed `clipsync.app` on macOS is signed by clipsync's Apple Developer ID and notarized:
+
+```sh
+codesign --verify --strict -R '=identifier "dev.iyazerski.clipsync" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] and certificate leaf[field.1.2.840.113635.100.6.1.13] and certificate leaf[subject.OU] = "78AKVJ55P3"' /Applications/clipsync.app
+spctl --assess --type execute -vv /Applications/clipsync.app
+```
 
 The Android app is signed with this certificate. Android installs updates only from the same certificate, and apps like [AppVerifier](https://github.com/soupslurpr/AppVerifier) can check it before you install:
 

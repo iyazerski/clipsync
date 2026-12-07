@@ -87,7 +87,7 @@ jobs:
           - **Windows:** [clipsync-setup-$VERSION-amd64.exe](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync-setup-$VERSION-amd64.exe) · \`irm https://github.com/$GH_REPO/releases/latest/download/install.ps1 | iex\`
           - **Android (14+):** [clipsync.apk](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync.apk)
 
-          See [install & unsigned-app notes](https://github.com/$GH_REPO#install) and [download verification](https://github.com/$GH_REPO/blob/main/SECURITY.md#check-a-download).
+          See [install notes](https://github.com/$GH_REPO#install) and [download verification](https://github.com/$GH_REPO/blob/main/SECURITY.md#check-a-download).
           EOF
             } | gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "clipsync v$VERSION" --notes-file -
           fi
@@ -140,6 +140,56 @@ jobs:
           EOF
           jq '.windows.installerInclude = "build/installer-version.nsh"' desktop/mygo.json > "$RUNNER_TEMP/mygo.json"
           mv "$RUNNER_TEMP/mygo.json" desktop/mygo.json
+      # Apple Developer ID Application certificate (bundles G2 intermediate CA)
+      # for Gatekeeper-trusted signing and notarization.
+      - name: Import signing certificate and notary credentials
+        if: matrix.name == 'macOS'
+        env:
+          CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          NOTARY_KEY_P8: ${{ secrets.APPLE_NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
+        run: |
+          if [ -z "$CERT_P12" ]; then
+            if [ "$PUBLISH" = true ]; then
+              echo "::error::APPLE_CERT_P12 is required to publish a release"
+              exit 1
+            fi
+            echo "No signing certificate configured; dry run will sign ad hoc."
+            exit 0
+          fi
+          trap 'rm -f "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/notary.p8"' EXIT
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(openssl rand -base64 32)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$keychain" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          identity=$(security find-identity -v -p codesigning "$keychain" | sed -nE 's/.*"([^"]+)"$/\1/p' | head -n 1)
+          if [ -z "$identity" ]; then
+            echo "::error::No valid code-signing identity found in APPLE_CERT_P12"
+            exit 1
+          fi
+          echo "APPLE_SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+          if [ -n "$NOTARY_KEY_P8" ] && [ -n "$NOTARY_KEY_ID" ] && [ -n "$NOTARY_ISSUER_ID" ]; then
+            key_file="$RUNNER_TEMP/notary.p8"
+            printf '%s' "$NOTARY_KEY_P8" | base64 --decode > "$key_file"
+            chmod 600 "$key_file"
+            xcrun notarytool store-credentials notary \
+              --keychain "$keychain" \
+              --key "$key_file" \
+              --key-id "$NOTARY_KEY_ID" \
+              --issuer "$NOTARY_ISSUER_ID"
+            echo "NOTARY_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+          elif [ "$PUBLISH" = true ]; then
+            echo "::error::APPLE_NOTARY_KEY_P8, APPLE_NOTARY_KEY_ID, and APPLE_NOTARY_ISSUER_ID are required to publish a release"
+            exit 1
+          fi
       - name: Build
         env:
           GH_TOKEN: ${{ github.token }}
@@ -152,7 +202,45 @@ jobs:
           fi
           jq --arg version "$VERSION" '.version = $version' desktop/mygo.json > "$RUNNER_TEMP/mygo.json"
           mv "$RUNNER_TEMP/mygo.json" desktop/mygo.json
+          if [ -n "${APPLE_SIGN_IDENTITY:-}" ]; then
+            jq --arg id "$APPLE_SIGN_IDENTITY" '.macos.signingIdentity = $id' desktop/mygo.json > "$RUNNER_TEMP/mygo.json"
+            mv "$RUNNER_TEMP/mygo.json" desktop/mygo.json
+          fi
+          if [ -n "${NOTARY_KEYCHAIN:-}" ]; then
+            jq --arg keychain "$NOTARY_KEYCHAIN" '.macos.notarize = {keychainProfile: "notary", keychain: $keychain}' desktop/mygo.json > "$RUNNER_TEMP/mygo.json"
+            mv "$RUNNER_TEMP/mygo.json" desktop/mygo.json
+          fi
           go tool mygo build -platform "${{ matrix.platform }}" $upload desktop
+      - name: Verify macOS signing and notarization
+        if: matrix.name == 'macOS'
+        run: |
+          app="desktop/build/darwin-universal/clipsync.app"
+          dmg="desktop/build/darwin-universal/clipsync-$VERSION.dmg"
+          tarball="desktop/build/darwin-universal/clipsync-$VERSION-darwin-universal.tar.gz"
+          signer='=identifier "dev.iyazerski.clipsync" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] and certificate leaf[field.1.2.840.113635.100.6.1.13] and certificate leaf[subject.OU] = "78AKVJ55P3"'
+          if [ -n "${APPLE_SIGN_IDENTITY:-}" ]; then
+            codesign --verify --strict --deep -R "$signer" "$app"
+            codesign --verify --strict "$dmg"
+            if [ -n "${NOTARY_KEYCHAIN:-}" ]; then
+              xcrun stapler validate "$app"
+              spctl --assess --type execute -vvv "$app"
+              xcrun stapler validate "$dmg"
+              spctl --assess --type open --context context:primary-signature -vvv "$dmg"
+            fi
+            if [ -f "$tarball" ]; then
+              check_dir="$RUNNER_TEMP/tar-check"
+              rm -rf "$check_dir" && mkdir -p "$check_dir"
+              tar -xzf "$tarball" -C "$check_dir"
+              codesign --verify --strict --deep -R "$signer" "$check_dir/clipsync.app"
+              if [ -n "${NOTARY_KEYCHAIN:-}" ]; then
+                xcrun stapler validate "$check_dir/clipsync.app"
+                spctl --assess --type execute -vvv "$check_dir/clipsync.app"
+              fi
+              rm -rf "$check_dir"
+            fi
+          else
+            codesign --verify --strict "$app"
+          fi
       - uses: actions/upload-artifact@v7
         if: env.PUBLISH != 'true'
         with:
