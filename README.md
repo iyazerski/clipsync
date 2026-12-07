@@ -38,7 +38,7 @@ Download from the [website](https://iyazerski.github.io/clipsync/) or install di
   irm https://github.com/iyazerski/clipsync/releases/latest/download/install.ps1 | iex
   ```
 
-Mac and Windows builds aren't signed yet: on Mac, open clipsync once and allow it under **System Settings → Privacy & Security → Open Anyway**; on Windows, click **More info → Run anyway** in SmartScreen (the PowerShell command skips this). Every release is built by GitHub Actions ([verify a download](SECURITY.md#check-a-download)).
+Windows builds aren't signed yet: click **More info → Run anyway** in SmartScreen (the PowerShell command skips this). Every release is built by GitHub Actions ([verify a download](SECURITY.md#check-a-download)).
 
 <details>
 <summary><b>Windows Defender blocked the install?</b></summary>
