@@ -16,22 +16,21 @@
     --kicker: #656d76;
 
     /* Desktop window */
-    --win-bg: #ffffff;
-    --win-sidebar: #f5f5f4;
-    --win-titlebar: #f0f0ef;
-    --win-border: #e2e3e6;
-    --win-card: #f7f7f6;
-    --win-card-border: #e5e6e8;
-    --win-nav-active: #e7e8eb;
+    --win-bg: #f3f3f5;
+    --win-border: rgba(0, 0, 0, 0.11);
+    --win-card: rgba(255, 255, 255, 0.82);
+    --win-card-border: rgba(0, 0, 0, 0.085);
+    --win-divider: rgba(0, 0, 0, 0.07);
+    --win-seg-bg: rgba(0, 0, 0, 0.06);
+    --win-seg-active: #ffffff;
     --win-text: #16181d;
     --win-muted: #656c78;
-    --win-btn-bg: #f6f6f5;
-    --win-btn-border: #d8dade;
-    --win-shadow: 0 2px 6px rgba(0, 0, 0, 0.04), 0 18px 44px rgba(0, 0, 0, 0.08);
-    --blue: #2563eb;
+    --win-subtle: #8c93a0;
+    --win-shadow: 0 2px 6px rgba(0, 0, 0, 0.04), 0 18px 44px rgba(0, 0, 0, 0.09);
+    --blue: #007aff;
     --blue-tint: #dbeafe;
     --blue-text: #1d4ed8;
-    --green: #16a34a;
+    --green: #28cd41;
     --green-tint: #dcfce7;
     --green-text: #15803d;
     --gray-tint: #ebebee;
@@ -57,22 +56,21 @@
     --kicker: #7d8590;
 
     /* Desktop window */
-    --win-bg: #1e1f22;
-    --win-sidebar: #25262a;
-    --win-titlebar: #2a2b30;
-    --win-border: #35373d;
-    --win-card: #25262b;
-    --win-card-border: #34363c;
-    --win-nav-active: #34363d;
+    --win-bg: #202229;
+    --win-border: rgba(255, 255, 255, 0.13);
+    --win-card: rgba(255, 255, 255, 0.055);
+    --win-card-border: rgba(255, 255, 255, 0.09);
+    --win-divider: rgba(255, 255, 255, 0.075);
+    --win-seg-bg: rgba(255, 255, 255, 0.07);
+    --win-seg-active: rgba(255, 255, 255, 0.15);
     --win-text: #f1f2f5;
     --win-muted: #989da8;
-    --win-btn-bg: #2a2c32;
-    --win-btn-border: #3c3f47;
+    --win-subtle: #6e7482;
     --win-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 22px 52px rgba(0, 0, 0, 0.45);
-    --blue: #3b82f6;
+    --blue: #0a84ff;
     --blue-tint: rgba(59, 130, 246, 0.18);
     --blue-text: #60a5fa;
-    --green: #22c55e;
+    --green: #30d158;
     --green-tint: rgba(34, 197, 94, 0.16);
     --green-text: #4ade80;
     --gray-tint: #32343b;
@@ -111,122 +109,113 @@
     text-transform: uppercase; color: var(--kicker);
   }
   .kicker svg { width: 14px; height: 14px; fill: currentColor; }
-  .k-desk { left: 56px; top: 40px; }
-  .k-phone { right: 56px; top: 26px; }
+  .k-desk { left: 162px; top: 88px; }
+  .k-phone { right: 162px; top: 26px; }
 
-  /* ---------- DESKTOP APP WINDOW ---------- */
+  /* ---------- DESKTOP APP WINDOW (compact native utility) ---------- */
   .desktop {
-    position: absolute; left: 56px; top: 66px; width: 792px; height: 582px;
+    position: absolute; left: 162px; top: 114px; width: 572px; height: 472px;
     background: var(--win-bg); border: 1px solid var(--win-border);
-    border-radius: 13px; box-shadow: var(--win-shadow);
+    border-radius: 14px; box-shadow: var(--win-shadow);
     overflow: hidden; display: flex; flex-direction: column;
   }
-  .titlebar {
-    height: 32px; background: var(--win-titlebar); border-bottom: 1px solid var(--win-border);
-    display: flex; align-items: center; padding: 0 13px; position: relative;
+  .toolbar {
+    height: 60px; padding: 0 18px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
   }
-  .dots { display: flex; gap: 7px; }
-  .dot { width: 11px; height: 11px; border-radius: 50%; }
-  .tb-title {
-    position: absolute; left: 50%; transform: translateX(-50%);
-    font-size: 12px; font-weight: 500; color: var(--win-muted);
+  .dots { display: flex; gap: 8px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .seg {
+    display: inline-flex; padding: 3px; border-radius: 9px;
+    background: var(--win-seg-bg); border: 1px solid var(--win-card-border);
   }
-
-  .desk-body { flex: 1; display: flex; min-height: 0; }
-  .sidebar {
-    width: 210px; background: var(--win-sidebar); border-right: 1px solid var(--win-border);
-    padding: 18px 14px 16px; display: flex; flex-direction: column; justify-content: space-between;
+  .seg-item {
+    padding: 5px 18px; border-radius: 6.5px;
+    font-size: 14.5px; font-weight: 500; color: var(--win-muted);
   }
-  .side-brand {
-    display: flex; align-items: center; gap: 10px; padding: 2px 6px 18px;
-    font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--win-text);
+  .seg-item.active {
+    background: var(--win-seg-active); color: var(--win-text); font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
   }
-  .side-brand img { width: 28px; height: 28px; border-radius: 7px; display: block; }
-  .nav { display: flex; flex-direction: column; gap: 3px; }
-  .nav-item {
-    display: flex; align-items: center; gap: 9px;
-    padding: 8px 11px; border-radius: 8px;
-    font-size: 13.5px; font-weight: 500; color: var(--win-text);
+  .tb-right { display: flex; justify-content: flex-end; }
+  .add-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--win-muted);
   }
-  .nav-item.active { background: var(--win-nav-active); font-weight: 600; }
-  .nav-item svg { width: 17px; height: 17px; fill: var(--blue); }
-  .side-status {
-    display: flex; align-items: center; gap: 8px; padding: 0 6px;
-    font-size: 12.5px; color: var(--win-muted);
-  }
-  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .add-icon svg { width: 21px; height: 21px; fill: currentColor; }
 
   .main {
-    flex: 1; padding: 26px 32px; display: flex; flex-direction: column;
+    flex: 1; padding: 10px 20px 24px; display: flex; flex-direction: column; gap: 20px;
   }
-  .main-head {
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .main-head h2 {
-    font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--win-text);
-  }
-  .add-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 7px 14px; border-radius: 8px;
-    background: var(--blue); color: #ffffff;
-    font-size: 13px; font-weight: 600;
-  }
-  .add-btn svg { width: 15px; height: 15px; fill: currentColor; }
-
   .sync-card {
-    margin-top: 20px; padding: 16px 18px; border-radius: 12px;
+    padding: 15px 18px; border-radius: 12px;
     background: var(--win-card); border: 1px solid var(--win-card-border);
-    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    display: flex; align-items: center; gap: 13px;
   }
-  .sync-left { display: flex; align-items: center; gap: 14px; }
-  .icon-box {
-    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .sync-text { flex: 1; min-width: 0; }
+  .row-title { font-size: 16px; font-weight: 600; color: var(--win-text); letter-spacing: -0.01em; }
+  .row-sub { margin-top: 2px; font-size: 14px; line-height: 1.35; color: var(--win-muted); }
+
+  .switch {
+    width: 44px; height: 25px; border-radius: 999px; flex-shrink: 0;
+    background: var(--blue); position: relative;
   }
-  .icon-box svg { width: 20px; height: 20px; fill: currentColor; }
-  .ib-green { background: var(--green-tint); color: var(--green-text); }
-  .ib-blue { background: var(--blue-tint); color: var(--blue-text); }
-  .ib-gray { background: var(--gray-tint); color: var(--gray-icon); }
-
-  .row-title { font-size: 14.5px; font-weight: 650; color: var(--win-text); }
-  .row-sub { margin-top: 2px; font-size: 12.5px; line-height: 1.38; color: var(--win-muted); }
-
-  .pause-btn {
-    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
-    padding: 6px 13px; border-radius: 8px;
-    background: var(--win-btn-bg); border: 1px solid var(--win-btn-border);
-    font-size: 12.5px; font-weight: 600; color: var(--win-text);
+  .switch::after {
+    content: ""; position: absolute; top: 3px; right: 3px;
+    width: 19px; height: 19px; border-radius: 50%; background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
   }
-  .pause-btn svg { width: 14px; height: 14px; fill: currentColor; }
 
+  .sec-group { display: flex; flex-direction: column; gap: 8px; }
   .sec-label {
-    margin-top: 22px; margin-bottom: 10px;
-    font-size: 12.5px; font-weight: 600; color: var(--win-muted);
+    padding-left: 5px;
+    font-size: 14px; font-weight: 600; color: var(--win-muted);
   }
   .dev-list {
     border-radius: 12px; background: var(--win-card); border: 1px solid var(--win-card-border);
     overflow: hidden;
   }
   .dev-row {
-    padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px 14px 18px; display: flex; align-items: center; gap: 13px;
+    position: relative;
   }
-  .dev-row + .dev-row { border-top: 1px solid var(--win-card-border); }
-  .dev-left { display: flex; align-items: center; gap: 13px; }
-  .this-pill {
-    padding: 3px 9px; border-radius: 999px;
-    background: var(--blue-tint); color: var(--blue-text);
-    font-size: 11px; font-weight: 600;
+  .dev-row + .dev-row::before {
+    content: ""; position: absolute; top: 0; left: 52px; right: 0;
+    height: 1px; background: var(--win-divider);
   }
+  .dev-ic {
+    width: 22px; height: 22px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--win-text);
+  }
+  .dev-ic.muted { color: var(--win-muted); }
+  .dev-ic svg { width: 21px; height: 21px; fill: currentColor; }
+  .dev-info { flex: 1; min-width: 0; }
+  .dev-name { font-size: 16px; font-weight: 500; color: var(--win-text); }
+  .dev-os { margin-top: 2px; font-size: 13.5px; color: var(--win-muted); }
+  .dev-end { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .dev-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 14px; color: var(--win-muted);
+  }
+  .dev-status .gdot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .dev-more {
+    width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+    color: var(--win-muted);
+  }
+  .dev-more svg { width: 19px; height: 19px; fill: currentColor; }
+  .dev-more-spacer { width: 28px; }
 
-  .add-dashed {
-    margin-top: 14px; padding: 14px 18px; border-radius: 12px;
-    border: 1.5px dashed var(--win-card-border);
-    display: flex; align-items: center; gap: 13px;
-  }
+  /* Phone uses tinted icon boxes on Android */
+  .ib-green { background: var(--green-tint); color: var(--green-text); }
+  .ib-blue { background: var(--blue-tint); color: var(--blue-text); }
+  .ib-gray { background: var(--gray-tint); color: var(--gray-icon); }
 
   /* ---------- ANDROID PHONE ---------- */
   .phone {
-    position: absolute; right: 56px; top: 52px; width: 312px; height: 604px;
+    position: absolute; right: 162px; top: 52px; width: 312px; height: 604px;
     background: var(--bezel); border-radius: 40px; padding: 9px;
     box-shadow: var(--phone-shadow);
   }
@@ -331,102 +320,76 @@
 
   <!-- Desktop app -->
   <div class="desktop">
-    <div class="titlebar">
+    <div class="toolbar">
       <div class="dots">
         <span class="dot" style="background:#ff5f57"></span>
         <span class="dot" style="background:#febc2e"></span>
         <span class="dot" style="background:#28c840"></span>
       </div>
-      <span class="tb-title">clipsync</span>
+      <div class="seg">
+        <span class="seg-item active">Devices</span>
+        <span class="seg-item">Settings</span>
+      </div>
+      <div class="tb-right">
+        <span class="add-icon">
+          <svg viewBox="0 -960 960 960"><path d="M440-440H240q-17 0-28.5-11.5T200-480q0-17 11.5-28.5T240-520h200v-200q0-17 11.5-28.5T480-760q17 0 28.5 11.5T520-720v200h200q17 0 28.5 11.5T760-480q0 17-11.5 28.5T720-440H520v200q0 17-11.5 28.5T480-200q-17 0-28.5-11.5T440-240v-200Z"/></svg>
+        </span>
+      </div>
     </div>
-    <div class="desk-body">
-      <div class="sidebar">
-        <div>
-          <div class="side-brand"><img src="../docs/icon.svg" alt="">clipsync</div>
-          <div class="nav">
-            <div class="nav-item active">
-              <svg viewBox="0 -960 960 960"><path d="M140-160q-25 0-42.5-17.5T80-220q0-25 17.5-42.5T140-280h20v-440q0-33 23.5-56.5T240-800h560q17 0 28.5 11.5T840-760q0 17-11.5 28.5T800-720H240v440h180q25 0 42.5 17.5T480-220q0 25-17.5 42.5T420-160H140Zm460 0q-17 0-28.5-11.5T560-200v-400q0-17 11.5-28.5T600-640h240q17 0 28.5 11.5T880-600v400q0 17-11.5 28.5T840-160H600Zm40-120h160v-280H640v280Z"/></svg>
-              Devices
-            </div>
-            <div class="nav-item">
-              <svg viewBox="0 -960 960 960"><path d="M433-80q-27 0-46.5-18T363-142l-9-66q-13-5-24.5-12T307-235l-62 26q-25 11-50 2t-39-32l-47-82q-14-23-8-49t27-43l53-40q-1-7-1-13.5v-27q0-6.5 1-13.5l-53-40q-21-17-27-43t8-49l47-82q14-23 39-32t50 2l62 26q11-8 23-15t24-12l9-66q4-26 23.5-44t46.5-18h94q27 0 46.5 18t23.5 44l9 66q13 5 24.5 12t22.5 15l62-26q25-11 50-2t39 32l47 82q14 23 8 49t-27 43l-53 40q1 7 1 13.5v27q0 6.5-2 13.5l53 40q21 17 27 43t-8 49l-48 82q-14 23-39 32t-50-2l-60-26q-11 8-23 15t-24 12l-9 66q-4 26-23.5 44T527-80h-94Zm49-260q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Z"/></svg>
-              Settings
-            </div>
-          </div>
+
+    <div class="main">
+      <div class="sync-card">
+        <span class="status-dot"></span>
+        <div class="sync-text">
+          <div class="row-title">Syncing</div>
+          <div class="row-sub">Connected to clip.iyazerski.dev. Last clip 2 minutes ago.</div>
         </div>
-        <div class="side-status"><span class="status-dot"></span>Syncing</div>
+        <span class="switch"></span>
       </div>
 
-      <div class="main">
-        <div class="main-head">
-          <h2>Devices</h2>
-          <div class="add-btn">
-            <svg viewBox="0 -960 960 960"><path d="M440-440H240q-17 0-28.5-11.5T200-480q0-17 11.5-28.5T240-520h200v-200q0-17 11.5-28.5T480-760q17 0 28.5 11.5T520-720v200h200q17 0 28.5 11.5T760-480q0 17-11.5 28.5T720-440H520v200q0 17-11.5 28.5T480-200q-17 0-28.5-11.5T440-240v-200Z"/></svg>
-            Add device
-          </div>
-        </div>
-
-        <div class="sync-card">
-          <div class="sync-left">
-            <div class="icon-box ib-green">
-              <svg viewBox="0 -960 960 960"><path d="M240-478q0 45 17 87.5t53 78.5l10 10v-58q0-17 11.5-28.5T360-400q17 0 28.5 11.5T400-360v160q0 17-11.5 28.5T360-160H200q-17 0-28.5-11.5T160-200q0-17 11.5-28.5T200-240h70l-16-14q-52-46-73-105t-21-119q0-94 48-170.5T337-766q14-8 29.5-1t20.5 23q5 15-.5 30T367-691q-58 32-92.5 88.5T240-478Zm480-4q0-45-17-87.5T650-648l-10-10v58q0 17-11.5 28.5T600-560q-17 0-28.5-11.5T560-600v-160q0-17 11.5-28.5T600-800h160q17 0 28.5 11.5T800-760q0 17-11.5 28.5T760-720h-70l16 14q49 49 71.5 106.5T800-482q0 94-48 170.5T623-194q-14 8-29.5 1T573-216q-5-15 .5-30t19.5-23q58-32 92.5-88.5T720-482Z"/></svg>
-            </div>
-            <div>
-              <div class="row-title">Syncing</div>
-              <div class="row-sub">Connected to clip.iyazerski.dev. Last clip 2 minutes ago.</div>
-            </div>
-          </div>
-          <div class="pause-btn">
-            <svg viewBox="0 -960 960 960"><path d="M600-200q-33 0-56.5-23.5T520-280v-400q0-33 23.5-56.5T600-760h80q33 0 56.5 23.5T760-680v400q0 33-23.5 56.5T680-200h-80Zm-320 0q-33 0-56.5-23.5T200-280v-400q0-33 23.5-56.5T280-760h80q33 0 56.5 23.5T440-680v400q0 33-23.5 56.5T360-200h-80Z"/></svg>
-            Pause
-          </div>
-        </div>
-
+      <div class="sec-group">
         <div class="sec-label">Your devices</div>
         <div class="dev-list">
           <div class="dev-row">
-            <div class="dev-left">
-              <div class="icon-box ib-blue">
-                <svg viewBox="0 -960 960 960"><path d="M80-160q-33 0-56.5-23.5T0-240h160q-33 0-56.5-23.5T80-320v-440q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v440q0 33-23.5 56.5T800-240h160q0 33-23.5 56.5T880-160H80Zm80-160h640v-440H160v440Z"/></svg>
-              </div>
-              <div>
-                <div class="row-title">MacBook Air</div>
-                <div class="row-sub">macOS</div>
-              </div>
+            <span class="dev-ic">
+              <svg viewBox="0 -960 960 960"><path d="M80-160q-33 0-56.5-23.5T0-240h160q-33 0-56.5-23.5T80-320v-440q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v440q0 33-23.5 56.5T800-240h160q0 33-23.5 56.5T880-160H80Zm80-160h640v-440H160v440Z"/></svg>
+            </span>
+            <div class="dev-info">
+              <div class="dev-name">MacBook Air</div>
+              <div class="dev-os">macOS</div>
             </div>
-            <span class="this-pill">This device</span>
-          </div>
-          <div class="dev-row">
-            <div class="dev-left">
-              <div class="icon-box ib-green">
-                <svg viewBox="0 -960 960 960"><path d="M280-40q-33 0-56.5-23.5T200-120v-720q0-33 23.5-56.5T280-920h400q33 0 56.5 23.5T760-840v720q0 33-23.5 56.5T680-40H280Zm0-200v120h400v-120H280Zm0-80h400v-400H280v400Zm0-480h400v-40H280v40Z"/></svg>
-              </div>
-              <div>
-                <div class="row-title">Pixel 9</div>
-                <div class="row-sub">Android · Online</div>
-              </div>
+            <div class="dev-end">
+              <span class="dev-status">This device</span>
+              <span class="dev-more-spacer"></span>
             </div>
           </div>
-          <div class="dev-row">
-            <div class="dev-left">
-              <div class="icon-box ib-gray">
-                <svg viewBox="0 -960 960 960"><path d="M400-200v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h40q17 0 28.5 11.5T640-160q0 17-11.5 28.5T600-120H360q-17 0-28.5-11.5T320-160q0-17 11.5-28.5T360-200h40ZM160-360h640v-400H160v400Z"/></svg>
-              </div>
-              <div>
-                <div class="row-title">Office PC</div>
-                <div class="row-sub">Windows · Last seen yesterday</div>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        <div class="add-dashed">
-          <div class="icon-box ib-gray">
-            <svg viewBox="0 -960 960 960"><path d="M440-440H240q-17 0-28.5-11.5T200-480q0-17 11.5-28.5T240-520h200v-200q0-17 11.5-28.5T480-760q17 0 28.5 11.5T520-720v200h200q17 0 28.5 11.5T760-480q0 17-11.5 28.5T720-440H520v200q0 17-11.5 28.5T480-200q-17 0-28.5-11.5T440-240v-200Z"/></svg>
+          <div class="dev-row">
+            <span class="dev-ic">
+              <svg viewBox="0 -960 960 960"><path d="M280-40q-33 0-56.5-23.5T200-120v-720q0-33 23.5-56.5T280-920h400q33 0 56.5 23.5T760-840v720q0 33-23.5 56.5T680-40H280Zm0-200v120h400v-120H280Zm0-80h400v-400H280v400Zm0-480h400v-40H280v40Z"/></svg>
+            </span>
+            <div class="dev-info">
+              <div class="dev-name">Pixel 9</div>
+              <div class="dev-os">Android</div>
+            </div>
+            <div class="dev-end">
+              <span class="dev-status"><span class="gdot"></span>Online</span>
+              <span class="dev-more"><svg viewBox="0 -960 960 960"><path d="M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z"/></svg></span>
+            </div>
           </div>
-          <div>
-            <div class="row-title">Add another device</div>
-            <div class="row-sub">Pair a phone or a computer</div>
+
+          <div class="dev-row">
+            <span class="dev-ic muted">
+              <svg viewBox="0 -960 960 960"><path d="M400-200v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h40q17 0 28.5 11.5T640-160q0 17-11.5 28.5T600-120H360q-17 0-28.5-11.5T320-160q0-17 11.5-28.5T360-200h40ZM160-360h640v-400H160v400Z"/></svg>
+            </span>
+            <div class="dev-info">
+              <div class="dev-name">Office PC</div>
+              <div class="dev-os">Windows</div>
+            </div>
+            <div class="dev-end">
+              <span class="dev-status">Last seen yesterday</span>
+              <span class="dev-more"><svg viewBox="0 -960 960 960"><path d="M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z"/></svg></span>
+            </div>
           </div>
         </div>
       </div>
