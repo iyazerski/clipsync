@@ -151,8 +151,7 @@ func (a *app) view() {
 	})
 
 	c.Root().Style(s.Dynamic(func() s.Attr {
-		p := a.page.Get()
-		if (p == pageDevices || p == pageSettings) && vibrant.Get() {
+		if vibrant.Get() {
 			return s.Background(s.Transparent)
 		}
 		return s.Attr{}
@@ -237,6 +236,7 @@ func titleBar() {
 // onboarding lays out a page of the first launch, centered, with footer's
 // buttons, when there's one, always in sight below it.
 func onboarding(build, footer func()) {
+	vibrant := ui.Current().Vibrancy()
 	ui.Column().Style(fillBox).Children(func() {
 		ui.ScrollView().Style(s.Grow(1), s.Shrink(1), s.Width(s.Fill)).Children(func() {
 			ui.Column().Style(
@@ -250,7 +250,13 @@ func onboarding(build, footer func()) {
 		if footer != nil {
 			ui.Row().Style(
 				s.Width(s.Fill), s.Padding(10, 16), s.Gap(8), s.Justify(s.End),
-				s.BorderWidth(1, 0, 0, 0), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface),
+				s.BorderWidth(1, 0, 0, 0), s.BorderColor(s.Palette.Border),
+				s.Dynamic(func() s.Attr {
+					if vibrant.Get() {
+						return s.Background(s.Transparent)
+					}
+					return s.Background(s.Palette.Surface)
+				}),
 			).Children(footer)
 		}
 	})
@@ -287,7 +293,13 @@ func (a *app) welcome() {
 
 // choice is a clean button with a monochrome icon, a title and a detail line.
 func choice(svg *ui.SVG, title, detail string, onClick func()) {
-	ui.ButtonBase().Label(title).Style(choiceStyle).OnClick(onClick).Children(func() {
+	vibrant := ui.Current().Vibrancy()
+	ui.ButtonBase().Label(title).Style(choiceStyle, s.Dynamic(func() s.Attr {
+		if vibrant.Get() {
+			return s.Background(s.Palette.Surface.Alpha(0.55))
+		}
+		return s.Attr{}
+	})).OnClick(onClick).Children(func() {
 		ui.Icon(svg).Style(s.FontSize(20), s.TextColor(s.Palette.Text), s.NoShrink(true))
 		ui.Column().Style(s.Grow(1), s.Shrink(1), s.Gap(2)).Children(func() {
 			ui.Text(title).Style(s.FontSize(13.5), s.FontWeight(s.Semibold))
@@ -673,7 +685,12 @@ func (a *app) dashboard() {
 	bar := c.TitleBar()
 	vibrant := c.Vibrancy()
 
-	ui.Column().Style(fillBox).Children(func() {
+	ui.Column().Style(fillBox, s.Dynamic(func() s.Attr {
+		if vibrant.Get() {
+			return s.Background(s.Transparent)
+		}
+		return s.Background(s.Palette.Background)
+	})).Children(func() {
 		// Unified toolbar: traffic lights on the left, segmented control centered,
 		// and add-device button on the right.
 		ui.Row().DragWindow().Style(
@@ -681,14 +698,7 @@ func (a *app) dashboard() {
 			s.Height(func() s.Length { return s.Px(max(bar.Get().Height, 48)) }),
 			s.Padding(0, 14),
 			s.Align(s.Center),
-			s.BorderWidth(0, 0, 1, 0),
-			s.BorderColor(s.Palette.Border),
-			s.Dynamic(func() s.Attr {
-				if vibrant.Get() {
-					return s.Background(s.Transparent)
-				}
-				return s.Background(s.Palette.Surface)
-			}),
+			s.Background(s.Transparent),
 		).Children(func() {
 			ui.Box().Style(
 				s.Grow(1), s.Shrink(1),
@@ -724,11 +734,11 @@ func (a *app) dashboard() {
 			})
 		})
 
-		ui.Column().Style(s.Grow(1), s.Shrink(1), s.Width(s.Fill), s.Background(s.Palette.Background)).Children(func() {
+		ui.Column().Style(s.Grow(1), s.Shrink(1), s.Width(s.Fill), s.Background(s.Transparent)).Children(func() {
 			ui.DynamicOn(a.page.Get, func(p page) {
 				ui.ScrollView().Key(p).Style(fillBox).Children(func() {
 					ui.Column().Style(
-						s.Width(s.Fill), s.Padding(16, 16, 20, 16), s.Gap(16),
+						s.Width(s.Fill), s.Padding(8, 16, 20, 16), s.Gap(16),
 					).Children(func() {
 						if p == pageSettings {
 							a.settings()
@@ -831,7 +841,13 @@ func formatSince(locale string, now, t time.Time) string {
 }
 
 func card() ui.Element {
-	return ui.Column().Style(cardStyle)
+	vibrant := ui.Current().Vibrancy()
+	return ui.Column().Style(cardStyle, s.Dynamic(func() s.Attr {
+		if vibrant.Get() {
+			return s.Background(s.Palette.Surface.Alpha(0.55))
+		}
+		return s.Attr{}
+	}))
 }
 
 func (a *app) devices() {

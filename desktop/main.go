@@ -485,7 +485,7 @@ func main() {
 		if runtime.GOOS == "darwin" {
 			opts.TitleBarStyle = mygo.TitleBarHidden
 			opts.TrafficLightPosition = &mygo.Point{X: 16, Y: 18}
-			opts.Vibrancy = mygo.VibrancyTitlebar
+			opts.Vibrancy = mygo.VibrancySidebar
 			if !hidden {
 				mygo.App.SetActivationPolicy(mygo.ActivationPolicyRegular)
 			}
