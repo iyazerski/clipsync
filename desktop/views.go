@@ -237,7 +237,12 @@ func titleBar() {
 // buttons, when there's one, always in sight below it.
 func onboarding(build, footer func()) {
 	vibrant := ui.Current().Vibrancy()
-	ui.Column().Style(fillBox).Children(func() {
+	ui.Column().Style(fillBox, s.Dynamic(func() s.Attr {
+		if vibrant.Get() {
+			return s.Background(s.Palette.Background.Alpha(0.35))
+		}
+		return s.Background(s.Palette.Background)
+	})).Children(func() {
 		ui.ScrollView().Style(s.Grow(1), s.Shrink(1), s.Width(s.Fill)).Children(func() {
 			ui.Column().Style(
 				s.Width(s.Fill), s.MinHeight(s.Percent(100)),
@@ -296,7 +301,7 @@ func choice(svg *ui.SVG, title, detail string, onClick func()) {
 	vibrant := ui.Current().Vibrancy()
 	ui.ButtonBase().Label(title).Style(choiceStyle, s.Dynamic(func() s.Attr {
 		if vibrant.Get() {
-			return s.Background(s.Palette.Surface.Alpha(0.55))
+			return s.Background(s.Palette.Surface.Alpha(0.72))
 		}
 		return s.Attr{}
 	})).OnClick(onClick).Children(func() {
@@ -687,7 +692,7 @@ func (a *app) dashboard() {
 
 	ui.Column().Style(fillBox, s.Dynamic(func() s.Attr {
 		if vibrant.Get() {
-			return s.Background(s.Transparent)
+			return s.Background(s.Palette.Background.Alpha(0.35))
 		}
 		return s.Background(s.Palette.Background)
 	})).Children(func() {
@@ -844,7 +849,7 @@ func card() ui.Element {
 	vibrant := ui.Current().Vibrancy()
 	return ui.Column().Style(cardStyle, s.Dynamic(func() s.Attr {
 		if vibrant.Get() {
-			return s.Background(s.Palette.Surface.Alpha(0.55))
+			return s.Background(s.Palette.Surface.Alpha(0.72))
 		}
 		return s.Attr{}
 	}))
