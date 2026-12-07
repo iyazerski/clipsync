@@ -501,6 +501,11 @@ func main() {
 		s.showTray(!s.a.cfg.HideTray)
 		go s.watchUpdates()
 	})
+	if runtime.GOOS == "darwin" {
+		// Start as an accessory so login and --background launches don't flash
+		// a Dock icon or take focus; showing the window switches to regular.
+		mygo.App.SetActivationPolicy(mygo.ActivationPolicyAccessory)
+	}
 	if err := mygo.App.Run(); err != nil {
 		log.Fatal(err)
 	}
