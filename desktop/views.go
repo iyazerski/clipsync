@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"embed"
 	"math"
 	"net/url"
@@ -186,9 +187,7 @@ func (a *app) view() {
 	ui.Dialog(a.adding, func(panel ui.Element) {
 		panel.Label(locales.AddTitle()).Style(s.MaxWidth(420))
 		ui.Column().Style(s.Width(380), s.Gap(12)).Children(func() {
-			ui.Row().Style(s.Align(s.Center)).Children(func() {
-				ui.Text(locales.AddTitle()).Style(s.FontSize(16), s.FontWeight(s.Semibold), s.Grow(1))
-			})
+			ui.Text(locales.AddTitle()).Style(s.FontSize(16), s.FontWeight(s.Semibold))
 			a.addDevice()
 			ui.Row().Style(s.Justify(s.End)).Children(func() {
 				ui.PrimaryButton(locales.Done()).OnClick(func() {
@@ -954,16 +953,14 @@ func (a *app) devices() {
 	})
 }
 
-func deviceRow[D ui.StringValue](svg *ui.SVG, color s.Color, name string, detail D, end func()) {
+func deviceRow(svg *ui.SVG, color s.Color, name, detail string, end func()) {
 	ui.Row().Style(s.Padding(10, 12, 10, 14), s.Gap(10), s.Align(s.Center)).Children(func() {
 		ui.Icon(svg).Style(s.FontSize(18), s.TextColor(color), s.NoShrink(true))
 		ui.Column().Style(s.Grow(1), s.Shrink(1), s.Gap(1)).Children(func() {
 			ui.Text(name).Style(s.FontSize(13.5), s.FontWeight(s.Medium), singleLineEl)
 			ui.Text(detail).Style(s.FontSize(11.5), mutedText, singleLineEl)
 		})
-		if end != nil {
-			end()
-		}
+		end()
 	})
 }
 
@@ -1133,7 +1130,7 @@ func (a *app) settings() {
 				ui.Switch(on, "").Label(locales.AutoUpdate())
 			})
 		})
-		settingRow(func() string { return locales.Version(versionText()) }, a.updateDetail, func() {
+		settingRow(func() string { return locales.Version(cmp.Or(appVersion(), "dev")) }, a.updateDetail, func() {
 			ui.DynamicOn(func() updateStage {
 				u := a.updates.Get()
 				if !u.enabled {
@@ -1212,13 +1209,6 @@ func credits() {
 		sep()
 		link("GitHub", repoURL)
 	})
-}
-
-func versionText() string {
-	if v := appVersion(); v != "" {
-		return v
-	}
-	return "dev"
 }
 
 func (a *app) updateDetail() string {
