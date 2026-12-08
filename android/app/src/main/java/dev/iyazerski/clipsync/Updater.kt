@@ -15,13 +15,6 @@ import java.util.concurrent.Executors
 import org.json.JSONException
 import org.json.JSONObject
 
-/**
- * Updates the app from the latest GitHub release: CI publishes one per push to main, as
- * `v<versionName>` with `clipsync.apk`.
- *
- * The APK goes straight into a PackageInstaller session; Android shows its own confirmation and
- * installs it only if it's signed with the same key as this app.
- */
 /** The numbers of a version such as 0.2.3, or null. */
 private fun parseVersion(version: String): List<Int>? =
     version.split('.').map { it.toIntOrNull() ?: return null }
@@ -33,12 +26,17 @@ internal fun isNewer(version: String, installed: String): Boolean {
     return a.zip(b).firstOrNull { (x, y) -> x != y }?.let { (x, y) -> x > y } ?: (a.size > b.size)
 }
 
+/**
+ * Updates the app from the latest GitHub release (`v<versionName>` with `clipsync.apk`).
+ * The APK streams into a PackageInstaller session; Android checks the signature and confirms.
+ */
 object Updater {
     private const val LATEST = "https://api.github.com/repos/iyazerski/clipsync/releases/latest"
     private const val APK = "clipsync.apk"
     private const val TIMEOUT_MS = 30_000
     private val executor = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
+    private var busy = false
 
     /** A release's version and APK address. */
     private class Release(val version: String, val apk: String)
@@ -48,31 +46,32 @@ object Updater {
      * thread, and `null` when the work is done.
      */
     fun update(context: Context, onState: (String?) -> Unit) {
+        if (busy) return
+        busy = true
         val app = context.applicationContext
         val installed = app.packageManager.getPackageInfo(app.packageName, 0).versionName.orEmpty()
         onState(app.getString(R.string.update_checking))
         executor.execute {
+            var message: String? = null
             try {
                 val release = latest()
                 if (!isNewer(release.version, installed)) {
-                    done(onState) { toast(app, app.getString(R.string.update_current)) }
-                    return@execute
+                    message = app.getString(R.string.update_current)
+                } else {
+                    main.post { onState(app.getString(R.string.update_downloading, release.version)) }
+                    install(app, release)
                 }
-                main.post { onState(app.getString(R.string.update_downloading, release.version)) }
-                install(app, release)
-                done(onState) {}
             } catch (e: IOException) {
-                done(onState) { toast(app, app.getString(R.string.couldnt_update, app.reason(e))) }
+                message = app.getString(R.string.couldnt_update, app.reason(e))
             } catch (e: JSONException) {
-                done(onState) { toast(app, app.getString(R.string.update_bad_answer)) }
+                message = app.getString(R.string.update_bad_answer)
+            } finally {
+                main.post {
+                    busy = false
+                    onState(null)
+                    message?.let { toast(app, it) }
+                }
             }
-        }
-    }
-
-    private fun done(onState: (String?) -> Unit, then: () -> Unit) {
-        main.post {
-            onState(null)
-            then()
         }
     }
 
@@ -105,6 +104,7 @@ object Updater {
             setAppPackageName(context.packageName)
         }
         val id = installer.createSession(params)
+        var committed = false
         try {
             installer.openSession(id).use { session ->
                 // GitHub redirects the download to its file host, which HttpURLConnection follows (both https).
@@ -125,10 +125,10 @@ object Updater {
                     context, 0, Intent(context, InstallResult::class.java), PendingIntent.FLAG_MUTABLE,
                 )
                 session.commit(result.intentSender)
+                committed = true
             }
-        } catch (e: IOException) {
-            installer.abandonSession(id)
-            throw e
+        } finally {
+            if (!committed) installer.abandonSession(id)
         }
     }
 

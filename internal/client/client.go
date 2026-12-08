@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -79,9 +80,7 @@ func (c *Client) request(ctx context.Context, method, path, text string, header 
 	if err != nil {
 		return nil, err
 	}
-	for name, values := range header {
-		req.Header[name] = values
-	}
+	maps.Copy(req.Header, header)
 	req.Header.Set("Authorization", "Bearer "+c.keys.token)
 	req.Header.Set(protocol.DeviceHeader, c.device)
 	resp, err := httpClient.Do(req)
@@ -96,24 +95,6 @@ func (c *Client) request(ctx context.Context, method, path, text string, header 
 		return nil, ErrRefused
 	}
 	return nil, fmt.Errorf("the relay answered %d", resp.StatusCode)
-}
-
-func (c *Client) Check(ctx context.Context) error {
-	ctx, cancel := context.WithTimeout(ctx, requestTimeout)
-	defer cancel()
-	resp, err := c.request(ctx, http.MethodGet, protocol.EventsPath, "", eventsHeader(uint64(time.Now().UnixMilli()), ""))
-	if err != nil {
-		return err
-	}
-	return resp.Body.Close()
-}
-
-func eventsHeader(seen uint64, profile string) http.Header {
-	header := http.Header{"Accept": {"text/event-stream"}, "Last-Event-Id": {strconv.FormatUint(seen, 10)}}
-	if profile != "" {
-		header.Set(protocol.ProfileHeader, profile)
-	}
-	return header
 }
 
 // Leave tells the relay that this device unpaired, so the others forget it.
@@ -209,7 +190,11 @@ func (b streamBody) Read(p []byte) (int, error) {
 func (c *Client) Stream(ctx context.Context, receiver *Receiver, seen uint64, connected func(), receive func(uint64, string, error), devices func(Devices)) error {
 	ctx, cancel := context.WithCancelCause(ctx)
 	defer cancel(nil)
-	resp, err := c.request(ctx, http.MethodGet, protocol.EventsPath, "", eventsHeader(seen, c.profile))
+	header := http.Header{"Accept": {"text/event-stream"}, "Last-Event-Id": {strconv.FormatUint(seen, 10)}}
+	if c.profile != "" {
+		header.Set(protocol.ProfileHeader, c.profile)
+	}
+	resp, err := c.request(ctx, http.MethodGet, protocol.EventsPath, "", header)
 	if err != nil {
 		return err
 	}
@@ -247,10 +232,10 @@ func (c *Client) Stream(ctx context.Context, receiver *Receiver, seen uint64, co
 		if line == "" {
 			switch {
 			case sealed.Len() == 0:
-			case event == protocol.DevicesEvent:
+			case event == protocol.DevicesEvent && devices != nil:
 				if news, err := c.openDevices(sealed.String()); err != nil {
 					log.Printf("skipped news of the devices: %v", err)
-				} else if devices != nil {
+				} else {
 					devices(news)
 				}
 			case event == "":

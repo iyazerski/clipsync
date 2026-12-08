@@ -138,8 +138,8 @@ func (k keys) open(sealed string, now time.Time, opened map[[nonceSize]byte]uint
 		return "", errors.New("can't open the clip: the devices may use different secrets")
 	}
 	stamp := binary.BigEndian.Uint64(plain)
+	current := uint64(now.UnixMilli())
 	fresh := func(at uint64) bool {
-		current := uint64(now.UnixMilli())
 		return max(current, at)-min(current, at) <= uint64(maxAge.Milliseconds())
 	}
 	if !fresh(stamp) {

@@ -98,6 +98,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -128,6 +129,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -239,7 +241,6 @@ class MainActivity : ComponentActivity() {
                     Relay.leave(relay, secret, device)
                 } catch (e: IOException) {
                     // The others list this phone as offline until their list forgets it.
-                } catch (e: Failed) {
                 }
             }
         }
@@ -868,6 +869,7 @@ class JoinModel : ViewModel() {
     var joined by mutableStateOf<CodePairing.Pairing?>(null)
 
     fun join(relay: String, code: String) {
+        if (busy) return
         busy = true
         error = null
         viewModelScope.launch {
@@ -946,7 +948,9 @@ private fun CodeEntry(joining: Boolean, error: Message?, onEdit: () -> Unit, onJ
         }
         val code = rememberTextFieldState()
         val relay = rememberTextFieldState("https://clip.iyazerski.dev")
-        LaunchedEffect(code.text) { onEdit() }
+        LaunchedEffect(Unit) {
+            snapshotFlow { code.text.toString() to relay.text.toString() }.drop(1).collect { onEdit() }
+        }
         val focus = remember { FocusRequester() }
         LaunchedEffect(Unit) { focus.requestFocus() }
         val ready = !joining && relay.text.isNotBlank() && code.text.isNotBlank()
@@ -1031,13 +1035,12 @@ private fun rowShapes(index: Int, count: Int) = ListItemDefaults.segmentedShapes
 
 /** Row [index] of [count] in a [Section], which only explains. */
 @Composable
-private fun InfoRow(index: Int, count: Int, icon: Int, title: String, detail: String, trailing: (@Composable () -> Unit)? = null) {
+private fun InfoRow(index: Int, count: Int, icon: Int, title: String, detail: String) {
     val colors = MaterialTheme.colorScheme
     SegmentedListItem(
         shapes = rowShapes(index, count),
         colors = rowColors(),
         leadingContent = { IconBadge(icon, colors.surfaceContainerHigh, colors.onSurfaceVariant) },
-        trailingContent = trailing,
         supportingContent = { Text(detail) },
     ) { Text(title, fontWeight = FontWeight.Bold) }
 }

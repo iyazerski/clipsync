@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/base64"
@@ -52,7 +53,7 @@ func (r *relay) pairingRoutes(mux *http.ServeMux) {
 
 func readMessage(w http.ResponseWriter, req *http.Request) (string, bool) {
 	body, err := io.ReadAll(http.MaxBytesReader(w, req.Body, maxPairingMessage))
-	if err != nil || len(body) == 0 || strings.IndexFunc(string(body), notBase64URL) >= 0 {
+	if err != nil || len(body) == 0 || bytes.IndexFunc(body, notBase64URL) >= 0 {
 		w.WriteHeader(http.StatusBadRequest)
 		return "", false
 	}
@@ -66,9 +67,9 @@ func (r *relay) openPairing(w http.ResponseWriter, req *http.Request, _ roomKey,
 	if !ok {
 		return
 	}
-	owner := make([]byte, 32)
-	rand.Read(owner)
-	p := &pairing{owner: base64.RawURLEncoding.EncodeToString(owner), slots: map[string]string{"a": share}, changed: make(chan struct{})}
+	var owner [32]byte
+	rand.Read(owner[:])
+	p := &pairing{owner: base64.RawURLEncoding.EncodeToString(owner[:]), slots: map[string]string{"a": share}, changed: make(chan struct{})}
 
 	r.mu.Lock()
 	nameplate := r.freeNameplate()
@@ -99,8 +100,9 @@ func (r *relay) freeNameplate() string {
 		return ""
 	}
 	for low := int64(10); low < 10000; low *= 10 {
+		span := big.NewInt(low * 9)
 		for range 8 {
-			n, _ := rand.Int(rand.Reader, big.NewInt(low*9))
+			n, _ := rand.Int(rand.Reader, span)
 			nameplate := strconv.FormatInt(low+n.Int64(), 10)
 			if r.pairings[nameplate] == nil {
 				return nameplate
@@ -119,40 +121,40 @@ func (r *relay) dropPairing(nameplate string, p *pairing) {
 	}
 }
 
-func validSlot(name string) bool { return name == "a" || name == "b" || name == "c" }
-
 // readSlot answers a slot's message, waiting a little for it. 204 asks the
 // client to try again; 404 means the pairing ended or never was.
 func (r *relay) readSlot(w http.ResponseWriter, req *http.Request) {
 	nameplate, slot := req.PathValue("nameplate"), req.PathValue("slot")
-	if !validSlot(slot) {
+	if slot != "a" && slot != "b" && slot != "c" {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
-	timer := time.NewTimer(pairingWait)
-	defer timer.Stop()
-	r.mu.Lock()
-	p := r.pairings[nameplate]
-	r.mu.Unlock()
+	var (
+		timer *time.Timer
+		p     *pairing
+	)
 	for {
 		r.mu.Lock()
-		// A new pairing may take the nameplate of one that ended while this waited.
-		current := r.pairings[nameplate] == p
-		var value string
-		var changed chan struct{}
-		if p != nil {
-			value, changed = p.slots[slot], p.changed
+		if p == nil {
+			p = r.pairings[nameplate]
 		}
-		r.mu.Unlock()
-		switch {
-		case p == nil || !current:
+		// A new pairing may take the nameplate of one that ended while this waited.
+		if p == nil || r.pairings[nameplate] != p {
+			r.mu.Unlock()
 			w.WriteHeader(http.StatusNotFound)
 			return
-		case value != "":
+		}
+		value, changed := p.slots[slot], p.changed
+		r.mu.Unlock()
+		if value != "" {
 			w.Header().Set("Content-Type", "text/plain")
 			w.Header().Set("Cache-Control", "no-store")
 			io.WriteString(w, value)
 			return
+		}
+		if timer == nil {
+			timer = time.NewTimer(pairingWait)
+			defer timer.Stop()
 		}
 		select {
 		case <-changed:

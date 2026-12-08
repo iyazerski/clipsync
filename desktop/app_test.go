@@ -183,8 +183,8 @@ func TestDeviceList(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	sys.devices(client.Devices{List: []client.Device{
-		{ID: "phone-1", Profile: client.Profile{Name: "Pixel", Kind: "android"}, Online: true},
-		{ID: "win-1", Profile: client.Profile{Name: "Desk", Kind: "windows"}, Seen: time.Now().Add(-75 * time.Hour)},
+		{ID: "phone-1", Name: "Pixel", Kind: "android", Online: true},
+		{ID: "win-1", Name: "Desk", Kind: "windows", Seen: time.Now().Add(-75 * time.Hour)},
 	}})
 	tt.Frame()
 	if !tt.HasText("Android") || !tt.HasText("Online") || !tt.HasText("Windows") || !tt.HasText("Last seen 3 days ago") {
@@ -220,8 +220,8 @@ func TestRemoveDevice(t *testing.T) {
 	cfg := config{Relay: publicRelay, Secret: client.RandomID(32), Device: "mac-1"}
 	a, sys, tt := start(t, cfg)
 	sys.devices(client.Devices{List: []client.Device{
-		{ID: "phone-1", Profile: client.Profile{Name: "Pixel", Kind: "android"}, Online: true},
-		{ID: "win-1", Profile: client.Profile{Name: "Desk", Kind: "windows"}, Seen: time.Now()},
+		{ID: "phone-1", Name: "Pixel", Kind: "android", Online: true},
+		{ID: "win-1", Name: "Desk", Kind: "windows", Seen: time.Now()},
 	}})
 	tt.Frame()
 	click(t, tt, "More")
@@ -241,7 +241,7 @@ func TestRemoveDevice(t *testing.T) {
 	}
 
 	// A device that joins the new pairing is back to normal.
-	sys.devices(client.Devices{List: []client.Device{{ID: "win-1", Profile: client.Profile{Name: "Desk", Kind: "windows"}, Online: true}}})
+	sys.devices(client.Devices{List: []client.Device{{ID: "win-1", Name: "Desk", Kind: "windows", Online: true}}})
 	tt.Frame()
 	if !tt.HasText("Windows") || !tt.HasText("Online") {
 		t.Errorf("texts %q", tt.Texts())

@@ -7,7 +7,6 @@ import (
 	"maps"
 	"net/http"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/iyazerski/clipsync/internal/protocol"
@@ -37,10 +36,6 @@ type idleEntry struct {
 	key    roomKey
 	device string
 	at     time.Time
-}
-
-func validProfile(profile string) bool {
-	return profile != "" && len(profile) <= protocol.MaxProfile && strings.IndexFunc(profile, notBase64URL) < 0
 }
 
 // join counts a stream of device, which announced profile, and returns the
@@ -107,6 +102,7 @@ func (r *relay) makeRoom(rm *room) bool {
 			return false
 		}
 		if key, other := r.drop(front); other != rm {
+			other.devicesChanged()
 			r.prune(key, other)
 		}
 	}
@@ -140,7 +136,9 @@ func (r *relay) forget(now time.Time) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	for el := r.idle.Front(); el != nil && now.Sub(el.Value.(*idleEntry).at) > memberTTL; el = r.idle.Front() {
-		r.prune(r.drop(el))
+		key, rm := r.drop(el)
+		rm.devicesChanged()
+		r.prune(key, rm)
 	}
 }
 
@@ -171,7 +169,7 @@ func (rm *room) devicesChanged() {
 
 // devicesEvent is rm's devices as event data. The caller holds r.mu.
 func (rm *room) devicesEvent() string {
-	list := protocol.Devices{Devices: []protocol.Device{}}
+	list := protocol.Devices{Devices: make([]protocol.Device, 0, len(rm.members))}
 	for _, id := range slices.Sorted(maps.Keys(rm.members)) {
 		m := rm.members[id]
 		d := protocol.Device{ID: id, Profile: m.profile, Online: m.streams > 0}

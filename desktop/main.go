@@ -355,7 +355,8 @@ func (s *system) checkUpdates(manual bool) {
 
 func (s *system) installUpdate() {
 	up := s.update
-	if up == nil {
+	u := s.a.updates.Peek()
+	if up == nil || u.stage == updateInstalling || u.stage == updateReady {
 		return
 	}
 	s.a.setUpdates(func(u *updates) { u.stage = updateInstalling })

@@ -30,26 +30,27 @@ internal object CPace {
     // DER headers of X25519 keys, in front of their 32 raw bytes.
     private val PKCS8 = hex("302e020100300506032b656e04220420")
     private val X509 = hex("302a300506032b656e032100")
+    private val RANDOM = SecureRandom()
 
-    fun prependLen(data: ByteArray): ByteArray {
+    fun lvCat(vararg parts: ByteArray): ByteArray {
         val out = java.io.ByteArrayOutputStream()
-        var n = data.size
-        while (true) {
-            out.write(if (n < 128) n else (n and 0x7f) or 0x80)
-            n = n shr 7
-            if (n == 0) break
+        for (p in parts) {
+            var n = p.size
+            while (true) {
+                out.write(if (n < 128) n else (n and 0x7f) or 0x80)
+                n = n shr 7
+                if (n == 0) break
+            }
+            out.write(p)
         }
-        out.write(data)
         return out.toByteArray()
     }
 
-    fun lvCat(vararg parts: ByteArray): ByteArray = parts.fold(ByteArray(0)) { out, p -> out + prependLen(p) }
-
     /** A point from the code [prs], channel identifier [ci] and session id [sid]: nobody knows its discrete log. */
     fun generator(prs: ByteArray, ci: ByteArray, sid: ByteArray): ByteArray {
-        val dsi = DSI.toByteArray()
-        val zpad = maxOf(0, 128 - 1 - prependLen(prs).size - prependLen(dsi).size)
-        return elligator2(sha512(lvCat(dsi, prs, ByteArray(zpad), ci, sid)).copyOf(32))
+        val prefix = lvCat(DSI.toByteArray(), prs)
+        val zpad = maxOf(0, 128 - 1 - prefix.size)
+        return elligator2(sha512(prefix + lvCat(ByteArray(zpad), ci, sid)).copyOf(32))
     }
 
     /** Maps a little-endian field element to the u-coordinate of a point on Curve25519. */
@@ -87,7 +88,7 @@ internal object CPace {
 
     fun sha512(data: ByteArray): ByteArray = MessageDigest.getInstance("SHA-512").digest(data)
 
-    fun random(size: Int) = ByteArray(size).also(SecureRandom()::nextBytes)
+    fun random(size: Int) = ByteArray(size).also(RANDOM::nextBytes)
 
     private fun hex(s: String) = ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
 }
@@ -136,7 +137,7 @@ object CodePairing {
         val link = runCatching { URI(text.trim()) }.getOrNull() ?: return null
         val secret = link.rawFragment?.takeIf { it.isNotEmpty() } ?: return null
         val path = link.rawPath.orEmpty()
-        if (link.scheme == null || link.rawAuthority == null || !path.endsWith("/pair")) return null
+        if (link.scheme == null || link.rawAuthority == null || link.rawQuery != null || !path.endsWith("/pair")) return null
         return Pairing("${link.scheme}://${link.rawAuthority}${path.removeSuffix("/pair")}", secret)
     }
 
@@ -205,7 +206,7 @@ object CodePairing {
     private fun read(address: String, nameplate: String, slot: String): ByteArray {
         // The computer answers within its 10 minutes, or the relay forgets the code.
         val deadline = System.currentTimeMillis() + 11 * 60 * 1000L
-        while (System.currentTimeMillis() < deadline) {
+        while (System.currentTimeMillis() < deadline && !Thread.currentThread().isInterrupted) {
             val connection = open(address, nameplate, slot)
             try {
                 when (val status = connection.responseCode) {
