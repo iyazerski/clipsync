@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -79,9 +80,7 @@ func (c *Client) request(ctx context.Context, method, path, text string, header 
 	if err != nil {
 		return nil, err
 	}
-	for name, values := range header {
-		req.Header[name] = values
-	}
+	maps.Copy(req.Header, header)
 	req.Header.Set("Authorization", "Bearer "+c.keys.token)
 	req.Header.Set(protocol.DeviceHeader, c.device)
 	resp, err := httpClient.Do(req)
