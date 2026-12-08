@@ -172,6 +172,9 @@ func send(ctx context.Context, relay *client.Client, c *clipboard, pending <-cha
 				report(Sent, nil)
 				break
 			}
+			if !c.holds(id) {
+				break
+			}
 			if time.Now().UnixMilli() > deadline {
 				log.Printf("gave up sending a copy after %s", sendFor)
 				break

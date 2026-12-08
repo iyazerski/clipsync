@@ -3,6 +3,7 @@ package client
 import (
 	"crypto/ecdh"
 	"crypto/sha512"
+	"encoding/binary"
 	"errors"
 	"math/big"
 	"slices"
@@ -19,25 +20,11 @@ var (
 	montgomeryA = big.NewInt(486662)
 )
 
-func prependLen(data []byte) []byte {
-	var out []byte
-	for n := len(data); ; n >>= 7 {
-		if n < 128 {
-			out = append(out, byte(n))
-		} else {
-			out = append(out, byte(n&0x7f|0x80))
-		}
-		if n>>7 == 0 {
-			break
-		}
-	}
-	return append(out, data...)
-}
-
 func lvCat(parts ...[]byte) []byte {
 	var out []byte
 	for _, p := range parts {
-		out = append(out, prependLen(p)...)
+		out = binary.AppendUvarint(out, uint64(len(p)))
+		out = append(out, p...)
 	}
 	return out
 }
@@ -45,8 +32,9 @@ func lvCat(parts ...[]byte) []byte {
 // cpaceGenerator maps the code (prs), channel identifier and session id to a
 // point that nobody knows a discrete logarithm of.
 func cpaceGenerator(prs, ci, sid []byte) []byte {
-	zpad := max(0, sha512.BlockSize-1-len(prependLen(prs))-len(prependLen([]byte(cpaceDSI))))
-	sum := sha512.Sum512(lvCat([]byte(cpaceDSI), prs, make([]byte, zpad), ci, sid))
+	prefix := lvCat([]byte(cpaceDSI), prs)
+	zpad := max(0, sha512.BlockSize-1-len(prefix))
+	sum := sha512.Sum512(slices.Concat(prefix, lvCat(make([]byte, zpad), ci, sid)))
 	return elligator2(sum[:32])
 }
 

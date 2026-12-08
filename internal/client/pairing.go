@@ -190,7 +190,7 @@ func (c *Client) Invite(ctx context.Context) (*Invitation, error) {
 	}
 	defer resp.Body.Close()
 	var opened struct{ Nameplate, Owner string }
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 1024)).Decode(&opened); err != nil || opened.Nameplate == "" {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1024)).Decode(&opened); err != nil || opened.Nameplate == "" || opened.Owner == "" {
 		return nil, errors.New("the relay answered with no pairing")
 	}
 	inv.nameplate, inv.owner = opened.Nameplate, opened.Owner
