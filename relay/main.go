@@ -235,7 +235,7 @@ func (r *relay) events(w http.ResponseWriter, req *http.Request, key roomKey, de
 		seen = id
 	}
 	profile := req.Header.Get(protocol.ProfileHeader)
-	if profile != "" && !validProfile(profile) {
+	if len(profile) > protocol.MaxProfile || strings.IndexFunc(profile, notBase64URL) >= 0 {
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
@@ -379,8 +379,13 @@ func serve(ctx context.Context, args []string) error {
 		IdleTimeout:       2 * time.Minute,
 		BaseContext:       func(net.Listener) context.Context { return ctx },
 	}
+	bgCtx, bgCancel := context.WithCancel(ctx)
+	var wg sync.WaitGroup
+	defer wg.Wait()
+	defer bgCancel()
+	wg.Go(func() { rl.forgetOldMembers(bgCtx) })
+
 	shutdownDone := make(chan struct{})
-	go rl.forgetOldMembers(ctx)
 	stopped := context.AfterFunc(ctx, func() {
 		defer close(shutdownDone)
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
