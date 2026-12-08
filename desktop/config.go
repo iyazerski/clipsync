@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -35,21 +34,21 @@ func (c config) pairLink() string { return c.Relay + "/pair#" + c.Secret }
 var errNotLink = errors.New("not a pairing link")
 
 func parsePairLink(link string) (relay, secret string, err error) {
-	u, err := url.Parse(strings.TrimSpace(link))
-	if err != nil || u.Fragment == "" {
+	before, secret, ok := strings.Cut(strings.TrimSpace(link), "#")
+	if !ok || secret == "" {
 		return "", "", errNotLink
 	}
-	base, ok := strings.CutSuffix(u.Scheme+"://"+u.Host+u.Path, "/pair")
+	base, ok := strings.CutSuffix(before, "/pair")
 	if !ok {
 		return "", "", errNotLink
 	}
 	if relay, err = client.NormalizeRelay(base); err != nil {
 		return "", "", err
 	}
-	if _, err := client.Token(u.Fragment); err != nil {
+	if _, err := client.Token(secret); err != nil {
 		return "", "", err
 	}
-	return relay, u.Fragment, nil
+	return relay, secret, nil
 }
 
 func configPath() (string, error) {

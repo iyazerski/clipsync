@@ -278,6 +278,7 @@ func (a *app) pair(relay, secret string, next page) error {
 			log.Printf("opening at login: %v", err)
 		}
 	}
+	a.lastSync.Set(time.Time{})
 	a.pairingChanged()
 	a.closeInvite()
 	a.forgetDevices()
@@ -315,6 +316,9 @@ func (a *app) removeDevice(id string) error {
 // join pairs with what the user entered: a pairing link, at once, or a code,
 // through the relay.
 func (a *app) join() error {
+	if a.stopJoin != nil {
+		return nil
+	}
 	a.joinErr.Set(joinNoError)
 	raw := a.link.Peek()
 	if relay, secret, err := parsePairLink(raw); err == nil {
@@ -410,6 +414,7 @@ func (a *app) unpair() error {
 	}
 	a.sys.leave(previous)
 	a.cfg.Set(cfg)
+	a.lastSync.Set(time.Time{})
 	a.page.Set(pageWelcome)
 	a.adding.Set(false)
 	a.qr.Set(nil)

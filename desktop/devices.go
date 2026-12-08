@@ -53,6 +53,9 @@ func loadDevices(path string) map[string]knownDevice {
 	if err != nil {
 		log.Printf("reading the device list: %v", err)
 	}
+	if known == nil {
+		known = map[string]knownDevice{}
+	}
 	return known
 }
 
@@ -96,9 +99,10 @@ func (a *app) lostTouch() {
 	}
 	now := time.Now()
 	for id := range a.online {
-		d := a.known[id]
-		d.Seen = now
-		a.known[id] = d
+		if d, ok := a.known[id]; ok {
+			d.Seen = now
+			a.known[id] = d
+		}
 	}
 	a.online = nil
 	saveDevices(a.devicesPath, a.known)
