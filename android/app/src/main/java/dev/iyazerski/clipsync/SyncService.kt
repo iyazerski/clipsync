@@ -23,6 +23,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.text.DateFormat
 import java.util.Date
+import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 
 /**
@@ -104,6 +105,11 @@ class SyncService : Service() {
         running = false
         getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network)
         reconnectNow()
+        val offline = Devices.lostTouch(settings.devices, System.currentTimeMillis())
+        if (offline != settings.devices) {
+            settings.devices = offline
+            onDevices?.invoke()
+        }
         updateState(SyncState.Stopped, notify = false)
         super.onDestroy()
     }
@@ -125,7 +131,7 @@ class SyncService : Service() {
             lock.notifyAll()
             connection
         }
-        active?.disconnect()
+        if (active != null) disconnectExecutor.execute { active.disconnect() }
     }
 
     private fun listen() {
@@ -209,7 +215,11 @@ class SyncService : Service() {
                         }
                         line.startsWith("event:") -> event = line.substring(6).trim()
                         line.startsWith("id:") -> id = line.substring(3).trim().toLongOrNull()
-                        line.startsWith("data:") -> data.append(line.substring(5).trim())
+                        line.startsWith("data:") -> {
+                            val part = line.substring(5).trim()
+                            if (data.length + part.length > MAX_SEALED) throw IOException("relay event is too large")
+                            data.append(part)
+                        }
                     }
                 }
             }
@@ -237,7 +247,7 @@ class SyncService : Service() {
      */
     private fun changeDevices(secret: String, update: (List<KnownDevice>) -> List<KnownDevice>) {
         main.post {
-            if (settings.secret != secret) return@post
+            if (!running || settings.secret != secret) return@post
             val devices = update(settings.devices)
             if (devices == settings.devices) return@post
             settings.devices = devices
@@ -315,6 +325,8 @@ class SyncService : Service() {
         private const val STABLE_AFTER_MS = 60_000L
         /** Reconnect if nothing came from the relay for this long. */
         private const val SILENCE_LIMIT_MS = 100_000
+        private const val MAX_SEALED = (Relay.MAX_TEXT + 64) * 4 / 3 + 4
+        private val disconnectExecutor = Executors.newSingleThreadExecutor()
 
         /** The service's state, for the main screen. Main thread only. */
         var state: SyncState = SyncState.Connecting

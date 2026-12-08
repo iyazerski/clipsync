@@ -24,11 +24,13 @@ class Settings(context: Context) {
 
     /** This phone's id, so the relay doesn't send its own clips back. Made on first use. */
     val device: String
-        get() = prefs.getString(DEVICE, null) ?: run {
-            val id = "phone-" + Base64.getUrlEncoder().withoutPadding()
-                .encodeToString(ByteArray(9).also(SecureRandom()::nextBytes))
-            prefs.edit { putString(DEVICE, id) }
-            id
+        get() = prefs.getString(DEVICE, null) ?: synchronized(Settings::class.java) {
+            prefs.getString(DEVICE, null) ?: run {
+                val id = "phone-" + Base64.getUrlEncoder().withoutPadding()
+                    .encodeToString(ByteArray(9).also(SecureRandom()::nextBytes))
+                prefs.edit { putString(DEVICE, id) }
+                id
+            }
         }
 
     /** The id of the last clip from the relay, so a reconnect brings only what was missed. */
