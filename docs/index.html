@@ -728,7 +728,7 @@
     <symbol id="icon-globe" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="M2.3 8h11.4M8 2c1.7 1.7 2.5 3.7 2.5 6S9.7 12.3 8 14c-1.7-1.7-2.5-3.7-2.5-6S6.3 3.7 8 2z" fill="none" stroke="currentColor" stroke-width="1.35"/></symbol>
     <symbol id="icon-lock" viewBox="0 0 16 16"><rect x="3.2" y="7.2" width="9.6" height="6.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="M5.3 7.2V5.3a2.7 2.7 0 0 1 5.4 0v1.9" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></symbol>
     <symbol id="icon-eye-off" viewBox="0 0 16 16"><path d="M2.2 2.2l11.6 11.6M6.5 6.6a2 2 0 0 0 2.9 2.9M4.1 4.9C2.8 5.9 2 7.2 1.7 8c.9 2.1 3.3 4 6.3 4 1.1 0 2.1-.3 3-.7M7 4.1c.3-.1.7-.1 1-.1 3 0 5.4 1.9 6.3 4-.3.8-.9 1.6-1.7 2.3" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="icon-server" viewBox="0 0 16 16"><rect x="2.2" y="2.6" width="11.6" height="4.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.35"/><rect x="2.2" y="9" width="11.6" height="4.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.35"/><circle cx="4.8" cy="4.8" r=".7" fill="currentColor"/><circle cx="4.8" cy="11.2" r=".7" fill="currentColor"/></symbol>
+    <symbol id="icon-arrows" viewBox="0 0 16 16"><path d="M2.5 5.5h10M10 3l2.5 2.5L10 8M13.5 10.5h-10M6 8l-2.5 2.5L6 13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
   <header>
@@ -781,10 +781,17 @@
       <div class="wrap">
         <ul class="pillars-list">
           <li>
+            <svg class="pillar-icon" aria-hidden="true"><use href="#icon-arrows"/></svg>
+            <div>
+              <h3>Syncs in every direction</h3>
+              <p>Mac to Mac, Windows to Windows, or any mix with your Android phone. Copy on one device and paste on all the others.</p>
+            </div>
+          </li>
+          <li>
             <svg class="pillar-icon" aria-hidden="true"><use href="#icon-globe"/></svg>
             <div>
               <h3>Works over any network</h3>
-              <p>Syncs text across Mac, Windows, and Android over home Wi-Fi, office networks, or mobile data.</p>
+              <p>Home Wi-Fi, office networks, or mobile data. Your devices don't need to be on the same network.</p>
             </div>
           </li>
           <li>
@@ -799,13 +806,6 @@
             <div>
               <h3>Skips password managers</h3>
               <p>Desktop apps automatically ignore clipboard entries marked private or concealed by password managers.</p>
-            </div>
-          </li>
-          <li>
-            <svg class="pillar-icon" aria-hidden="true"><use href="#icon-server"/></svg>
-            <div>
-              <h3>No account, self-hostable</h3>
-              <p>No sign-up or tracking, MIT licensed (<a href="https://github.com/iyazerski/clipsync/blob/main/PRIVACY.md">privacy</a>). Use the free public relay or <a href="https://github.com/iyazerski/clipsync/blob/main/docs/self-hosting.md">host your own</a>.</p>
             </div>
           </li>
         </ul>
@@ -826,7 +826,7 @@
             <img src="assets/resources-light.png" width="1200" height="418" alt="Background RAM and CPU: clipsync 50 MB and 0.2%, KDE Connect 42 MB and under 0.1%, ClipCascade 131 MB and 0.4%, SyncClipboard 318 MB and 0.9%, CrossPaste 614 MB and 1.0%">
           </picture>
         </div>
-        <p class="chart-note">Measured over three 10-minute runs on an M1 Pro with each app idle in the menu bar. clipsync was paired and connected to its relay. The others were fresh installs with nothing paired, no account, and no server, so they had nothing to sync. Memory adds up all of an app's processes, like Activity Monitor does.</p>
+        <p class="chart-note">Average of three 10-minute idle runs on an M1 Pro. clipsync was paired and connected. The others had nothing paired, so they had nothing to sync.</p>
 
         <h3 class="compare-title">Side by side</h3>
         <div class="compare-scroll">
@@ -959,7 +959,6 @@
                 <span>Copy</span>
               </button>
             </div>
-            <p class="install-caption">macOS 13+ on Apple silicon &amp; Intel.</p>
           </div>
         </div>
 
