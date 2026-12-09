@@ -1,6 +1,5 @@
 // Command demo renders the landing page's demo video with MyGo's render
-// plugin. The phone, the Mac and the Windows PC are mockups. The words on
-// clipsync's tile and toast are the Android app's own.
+// plugin. The Macs, the Windows PC and the phone are mockups.
 //
 //	go run ./scripts/demo                              # docs/assets/demo-{light,dark}[-mobile].mp4 and posters
 //	go run ./scripts/demo -stills 4.8,14 -o /tmp/demo  # PNGs of frames at those seconds
@@ -31,8 +30,8 @@ const (
 	fps            = 60
 )
 
-// posterAt is the frame for posters: the code is in and verified.
-var posterAt = T.verified + 0.8
+// posterAt is the frame for posters: the link has opened on the Pro.
+var posterAt = T.loaded + 1.2
 
 func main() {
 	out := flag.String("o", "docs/assets", "directory for the videos and posters, or for the stills")

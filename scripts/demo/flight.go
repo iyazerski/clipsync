@@ -17,12 +17,12 @@ type hop struct {
 }
 
 var hops = []hop{
-	{T.fly1, code,
-		func(t float64) (float64, float64) { return onPhone(t, screenW/2, tileY) },
-		func(float64) (float64, float64) { return macX + macW/2, macY + 132 }},
+	{T.fly1, link,
+		func(float64) (float64, float64) { return linkX + 0.5*linkW, linkY + linkH/2 },
+		func(float64) (float64, float64) { return fieldCX, fieldCY + 4 }},
 	{T.fly2, "ERROR 502: gateway timeout…",
-		func(float64) (float64, float64) { return pcX + termPadX + 34*charW, termTop + 3.5*termFont*termLH },
-		func(t float64) (float64, float64) { return onPhone(t, screenW/2, screenH*0.42) }},
+		func(float64) (float64, float64) { return termLeft + 34*charW, termTop + 3.5*termFont*termLH },
+		func(float64) (float64, float64) { return onPhone(screenW/2, screenH*0.42) }},
 }
 
 // charW is the width of one Menlo character in the terminal.
