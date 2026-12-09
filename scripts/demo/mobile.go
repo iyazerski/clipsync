@@ -40,17 +40,21 @@ func (v *vid) stageMobile() {
 // the view's center.
 type shot func(t float64) (scale, cx, cy float64)
 
-func phoneShot(t float64) (float64, float64, float64) {
-	return (viewH - 28) / phoneH, phoneX(t) + phoneW/2, phoneY + phoneH/2
+// fit is a shot that fills the view with a w by h box at x, y, with
+// room for its label above.
+func fit(x, y, w, h float64) shot {
+	return func(float64) (float64, float64, float64) {
+		scale := math.Min((viewW-32)/w, (viewH-24)/(h+28))
+		return scale, x + w/2, y - 14 + h/2
+	}
 }
 
-func macShot(float64) (float64, float64, float64) {
-	return (viewW - 32) / macW, macX + macW/2, macY + macH/2
-}
-
-func pcShot(float64) (float64, float64, float64) {
-	return (viewW - 32) / pcW, pcX + pcW/2, pcY + pcH/2
-}
+var (
+	airShot   = fit(airX-baseOver, airY, lidW(macSW)+2*baseOver, lidH(macSH)+baseH)
+	proShot   = fit(proX-baseOver, proY, lidW(macSW)+2*baseOver, lidH(macSH)+baseH)
+	pcShot    = fit(pcX-baseOver, pcY, lidW(pcSW)+2*baseOver, lidH(pcSH)+baseH)
+	phoneShot = fit(phoneX, phoneY, phoneW, phoneH)
+)
 
 // cuts are the camera's moves: at, how long, where to, and how far it
 // pulls back on the way.
@@ -59,13 +63,14 @@ var cuts = []struct {
 	to    shot
 	back  float64
 }{
-	{T.fly1, flight, macShot, 0.38},
+	{T.fly1, flight, proShot, 0.38},
 	{T.s2[0] - 0.5, 0.8, pcShot, 0.15},
 	{T.fly2, flight, phoneShot, 0.38},
+	{T.end - T.swap, T.swap, airShot, 0.1},
 }
 
 func camera(t float64) (scale, cx, cy float64) {
-	scale, cx, cy = phoneShot(t)
+	scale, cx, cy = airShot(t)
 	for _, c := range cuts {
 		if t < c.at {
 			break
