@@ -299,33 +299,85 @@
       line-height: 1.55;
     }
 
-    /* How it works */
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 28px 36px;
-      margin: 36px 0 0;
-      padding: 0;
-      list-style: none;
-      counter-reset: step;
+    /* Compare */
+    .section-intro {
+      max-width: 60ch;
+      color: var(--muted);
+      font-size: 16.5px;
+      line-height: 1.55;
     }
-    .steps li {
-      counter-increment: step;
-      padding-top: 20px;
+    .chart-shot {
+      margin-top: 28px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .chart-shot picture,
+    .chart-shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .chart-note {
+      margin-top: 12px;
+      max-width: 80ch;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .compare-title {
+      margin: 44px 0 14px;
+    }
+    .compare-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .compare {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .compare th,
+    .compare td {
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: top;
       border-top: 1px solid var(--line);
     }
-    .step-num {
-      display: inline-block;
-      margin-bottom: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13px;
+    .compare thead th {
+      border-top: 0;
       font-weight: 600;
+    }
+    .compare tbody th {
+      width: 15%;
+      font-weight: 600;
+    }
+    .compare td {
+      width: 17%;
       color: var(--muted);
     }
-    .steps p {
+    .compare .is-clipsync {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .compare thead .is-clipsync {
+      color: var(--accent);
+    }
+    .compare-note {
+      margin-top: 10px;
       color: var(--muted);
-      font-size: 15px;
-      line-height: 1.55;
+      font-size: 13px;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
 
     /* Install band */
@@ -619,11 +671,39 @@
     @media (max-width: 820px) {
       .pillars-list { grid-template-columns: minmax(0, 1fr); }
       .pillars-list li + li { border-top: 1px solid var(--line); }
-      .steps { grid-template-columns: minmax(0, 1fr); gap: 24px; }
       .install-group { grid-template-columns: minmax(0, 1fr); gap: 12px; }
       .install-group-label { padding-top: 0; }
       .cmd-code { white-space: pre-wrap; overflow-wrap: anywhere; }
       .faq-wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    }
+
+    @media (max-width: 640px) {
+      .shot video { aspect-ratio: 580 / 640; }
+
+      /* The table becomes a card per row, each app on its own line. */
+      .compare-scroll { overflow: visible; border: 0; border-radius: 0; }
+      .compare { min-width: 0; }
+      .compare thead { display: none; }
+      .compare tbody, .compare tr, .compare th, .compare td { display: block; width: auto; }
+      .compare tr {
+        margin-bottom: 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .compare tbody th { width: auto; padding: 12px 14px 8px; border-top: 0; }
+      .compare td {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+        gap: 12px;
+        padding: 8px 14px;
+      }
+      .compare td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--text);
+      }
+      .compare td.is-clipsync::before { color: var(--accent); }
     }
 
     @media (max-width: 560px) {
@@ -658,7 +738,7 @@
         clipsync
       </a>
       <nav>
-        <a class="nav-section" href="#how-it-works">How it works</a>
+        <a class="nav-section" href="#compare">Compare</a>
         <a class="nav-section" href="#install">Install</a>
         <a class="nav-section" href="#faq">FAQ</a>
         <a href="https://github.com/iyazerski/clipsync">
@@ -694,7 +774,7 @@
     </div>
 
     <div class="shot">
-      <video id="hero-demo" width="1600" height="800" autoplay loop muted playsinline preload="auto" poster="assets/demo-light-poster.jpg" aria-label="clipsync syncing a 2FA code from Android to Mac and an error log from Windows to Android"></video>
+      <video id="hero-demo" width="2400" height="1200" autoplay loop muted playsinline preload="auto" poster="assets/demo-light-poster.jpg" aria-label="clipsync syncing a 2FA code from Android to Mac and an error log from Windows to Android"></video>
     </div>
 
     <section class="section pillars-section" aria-label="Highlights">
@@ -732,26 +812,94 @@
       </div>
     </section>
 
-    <section id="how-it-works" class="section">
+    <section id="compare" class="section">
       <div class="wrap">
-        <h2>Pair in under a minute</h2>
-        <ol class="steps">
-          <li>
-            <span class="step-num">01</span>
-            <h3>Start on one computer</h3>
-            <p>Install clipsync on your Mac or Windows PC and click <strong>Set up my first device</strong>.</p>
-          </li>
-          <li>
-            <span class="step-num">02</span>
-            <h3>Add your other devices</h3>
-            <p>Click <strong>Add device</strong>, then enter the code on another computer or scan the QR code on Android.</p>
-          </li>
-          <li>
-            <span class="step-num">03</span>
-            <h3>Copy and paste as usual</h3>
-            <p>Desktop copies sync automatically. On Android, tap the <strong>Send clipboard</strong> Quick Settings tile, share text to clipsync, or pick <strong>Send to computer</strong>.</p>
-          </li>
-        </ol>
+        <h2>How clipsync compares</h2>
+        <p class="section-intro">
+          clipsync works over any network with no account and no server to run. It's also a small native app. In the background it uses about as much memory as KDE Connect, and a fraction of what CrossPaste and SyncClipboard use.
+        </p>
+        <div class="chart-shot">
+          <picture>
+            <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/resources-dark-mobile.png" width="440" height="796">
+            <source media="(max-width: 640px)" srcset="assets/resources-light-mobile.png" width="440" height="796">
+            <source media="(prefers-color-scheme: dark)" srcset="assets/resources-dark.png" width="1200" height="418">
+            <img src="assets/resources-light.png" width="1200" height="418" alt="Background RAM and CPU: clipsync 50 MB and 0.2%, KDE Connect 42 MB and under 0.1%, ClipCascade 131 MB and 0.4%, SyncClipboard 318 MB and 0.9%, CrossPaste 614 MB and 1.0%">
+          </picture>
+        </div>
+        <p class="chart-note">Measured over three 10-minute runs on an M1 Pro with each app idle in the menu bar. clipsync was paired and connected to its relay. The others were fresh installs with nothing paired, no account, and no server, so they had nothing to sync. Memory adds up all of an app's processes, like Activity Monitor does.</p>
+
+        <h3 class="compare-title">Side by side</h3>
+        <div class="compare-scroll">
+          <table class="compare">
+            <thead>
+              <tr>
+                <th scope="col"><span class="sr-only">Feature</span></th>
+                <th scope="col" class="is-clipsync">clipsync</th>
+                <th scope="col">KDE Connect</th>
+                <th scope="col">CrossPaste</th>
+                <th scope="col">SyncClipboard</th>
+                <th scope="col">ClipCascade</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Price</th>
+                <td class="is-clipsync" data-label="clipsync">Free</td>
+                <td data-label="KDE Connect">Free</td>
+                <td data-label="CrossPaste">Free. Some Android features need a Pro subscription</td>
+                <td data-label="SyncClipboard">Free</td>
+                <td data-label="ClipCascade">Free</td>
+              </tr>
+              <tr>
+                <th scope="row">Account</th>
+                <td class="is-clipsync" data-label="clipsync">Not needed</td>
+                <td data-label="KDE Connect">Not needed</td>
+                <td data-label="CrossPaste">Not needed</td>
+                <td data-label="SyncClipboard">A login on your server</td>
+                <td data-label="ClipCascade">An account on a server</td>
+              </tr>
+              <tr>
+                <th scope="row">Away from home</th>
+                <td class="is-clipsync" data-label="clipsync">Works over any network</td>
+                <td data-label="KDE Connect">Same network, or a VPN</td>
+                <td data-label="CrossPaste">Same network only</td>
+                <td data-label="SyncClipboard">Wherever your server is reachable</td>
+                <td data-label="ClipCascade">Through its server</td>
+              </tr>
+              <tr>
+                <th scope="row">Server</th>
+                <td class="is-clipsync" data-label="clipsync">Free public relay, or host your own</td>
+                <td data-label="KDE Connect">None</td>
+                <td data-label="CrossPaste">None</td>
+                <td data-label="SyncClipboard">You run one, or use WebDAV or S3</td>
+                <td data-label="ClipCascade">A free community server, or your own</td>
+              </tr>
+              <tr>
+                <th scope="row">Encryption</th>
+                <td class="is-clipsync" data-label="clipsync">End-to-end (AES-256-GCM)</td>
+                <td data-label="KDE Connect">TLS between devices</td>
+                <td data-label="CrossPaste">End-to-end. On Android, Pro only</td>
+                <td data-label="SyncClipboard">HTTPS to your server, if you set it up</td>
+                <td data-label="ClipCascade">Optional end-to-end</td>
+              </tr>
+              <tr>
+                <th scope="row">Mac app size</th>
+                <td class="is-clipsync" data-label="clipsync">28 MB</td>
+                <td data-label="KDE Connect">382 MB</td>
+                <td data-label="CrossPaste">238 MB</td>
+                <td data-label="SyncClipboard">267 MB</td>
+                <td data-label="ClipCascade">48 MB</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- Sources, checked December 2026: kdeconnect.kde.org and userbase.kde.org/KDEConnect (same network or a VPN,
+             TLS), crosspaste.com (LAN-only, serverless) and crosspaste.com/en/mobile-tutorial/android-pro (end-to-end
+             encryption is Pro on Android), syncclipboard.top/en/getting-started.html (a server, WebDAV, or S3; its
+             server docs cover HTTPS only), and the ClipCascade README and desktop login (account on a server, community
+             server, optional encryption). App sizes are the installed Mac apps: clipsync 0.3.0 (universal), KDE Connect 26.08.2, CrossPaste
+             2.3.2, SyncClipboard 3.3.5, and ClipCascade 3.5.1 (Apple silicon builds). -->
+        <p class="compare-note">From each project's site, docs, and Mac app, checked in December 2026.</p>
       </div>
     </section>
 
@@ -908,7 +1056,7 @@
         <a href="https://github.com/iyazerski/clipsync/blob/main/SECURITY.md">Security</a>
         <a href="https://buymeacoffee.com/iyazerski">Buy me a coffee</a>
       </nav>
-      <p class="trademark">clipsync isn't affiliated with Apple, Microsoft, or Google. Mac, Windows, and Android are trademarks of their owners.</p>
+      <p class="trademark">clipsync isn't affiliated with Apple, Microsoft, Google, or the makers of the other apps named on this page. Mac, Windows, and Android are trademarks of their owners.</p>
     </div>
   </footer>
 
@@ -983,16 +1131,17 @@
       var demo = document.getElementById('hero-demo');
       if (demo) {
         var darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+        var phoneMq = window.matchMedia('(max-width: 640px)');
         var reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-        var currentTheme = null;
+        var current = null;
 
         function syncDemo() {
-          var theme = darkMq.matches ? 'dark' : 'light';
-          if (theme !== currentTheme) {
+          var name = (darkMq.matches ? 'dark' : 'light') + (phoneMq.matches ? '-mobile' : '');
+          if (name !== current) {
             var resumeAt = demo.currentTime || 0;
-            currentTheme = theme;
-            demo.poster = 'assets/demo-' + theme + '-poster.jpg';
-            demo.src = 'assets/demo-' + theme + '.mp4';
+            current = name;
+            demo.poster = 'assets/demo-' + name + '-poster.jpg';
+            demo.src = 'assets/demo-' + name + '.mp4';
             if (resumeAt > 0 && !reducedMq.matches) {
               demo.addEventListener('loadedmetadata', function onMeta() {
                 demo.removeEventListener('loadedmetadata', onMeta);
@@ -1011,6 +1160,7 @@
 
         syncDemo();
         darkMq.addEventListener('change', syncDemo);
+        phoneMq.addEventListener('change', syncDemo);
         reducedMq.addEventListener('change', syncDemo);
       }
 
