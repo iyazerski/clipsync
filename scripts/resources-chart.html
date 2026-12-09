@@ -1,0 +1,169 @@
+<!doctype html>
+<!-- Source of docs/assets/resources-{light,dark}[-mobile].png. Render from the repo root with:
+  for theme in light dark; do
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+      --force-device-scale-factor=2 --window-size=1200,418 --screenshot=docs/assets/resources-$theme.png \
+      "file://$PWD/scripts/resources-chart.html?theme=$theme"
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+      --force-device-scale-factor=2 --window-size=440,796 --screenshot=docs/assets/resources-$theme-mobile.png \
+      "file://$PWD/scripts/resources-chart.html?theme=$theme&layout=mobile"
+  done
+
+Measured on an M1 Pro, macOS 27.2, over three 10-minute runs with every app in the background. RAM
+sums ri_phys_footprint (Activity Monitor's Memory column) over each app's processes, including the
+system helpers it is responsible for (responsibility_get_pid_responsible_for_pid). CPU is the change
+in user + system time over each run. clipsync 0.3.0 was paired and connected to its relay. KDE
+Connect 26.08.2, CrossPaste 2.3.2, SyncClipboard 3.3.5, and ClipCascade 3.5.1 were fresh installs
+with nothing paired, no account, and no server set up. The landing page states these conditions
+under the image.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #14171d;
+    --sub: #575f6d;
+    --muted: #6b7280;
+    --grid: #e5e7eb;
+    --axis: #9ca3af;
+    --bar: #c4cbd6;
+    --accent: #2563eb;
+    --val: #374151;
+  }
+  html.dark {
+    --bg: #0f1115;
+    --text: #eceef2;
+    --sub: #98a0ae;
+    --muted: #7c8596;
+    --grid: #222733;
+    --axis: #475063;
+    --bar: #3d4658;
+    --accent: #60a5fa;
+    --val: #c9d0dc;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  html, body { overflow: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 36px 48px;
+  }
+  html.mobile body { padding: 28px 24px; }
+
+  .head h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .head p {
+    margin-top: 5px;
+    font-size: 14px;
+    color: var(--sub);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 22px;
+  }
+  .panel-title { font-size: 13px; font-weight: 600; fill: var(--text); }
+  .panel-unit { font-size: 12px; fill: var(--muted); }
+  .y-label { font-size: 13.5px; font-weight: 500; fill: var(--text); text-anchor: end; }
+  .y-label.hero { font-weight: 700; fill: var(--accent); }
+  .y-sub { font-size: 11px; fill: var(--muted); text-anchor: end; }
+  .tick { font-size: 11.5px; fill: var(--muted); font-variant-numeric: tabular-nums; text-anchor: middle; }
+  .val {
+    font-size: 12.5px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-weight: 500;
+    fill: var(--val);
+  }
+  .val.hero { font-weight: 700; fill: var(--accent); }
+  .grid-line { stroke: var(--grid); stroke-width: 1; }
+  .axis-line { stroke: var(--axis); stroke-width: 1.25; }
+  .bar { fill: var(--bar); }
+  .bar.hero { fill: var(--accent); }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>Memory and CPU in the background</h1>
+    <p>Lower is better.</p>
+  </div>
+  <svg id="chart" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (params.get("theme") === "dark") document.documentElement.classList.add("dark");
+    const mobile = params.get("layout") === "mobile";
+    if (mobile) document.documentElement.classList.add("mobile");
+
+    const rows = [
+      { name: "clipsync",      sub: "2 processes", ram: 50,  ramText: "50 MB",  cpu: 0.21, cpuText: "0.2%", hero: true },
+      { name: "KDE Connect",   sub: "5 processes", ram: 42,  ramText: "42 MB",  cpu: 0.03, cpuText: "<0.1%" },
+      { name: "ClipCascade",   sub: "6 processes", ram: 131, ramText: "131 MB", cpu: 0.44, cpuText: "0.4%" },
+      { name: "SyncClipboard", sub: "6 processes", ram: 318, ramText: "318 MB", cpu: 0.93, cpuText: "0.9%" },
+      { name: "CrossPaste",    sub: "6 processes", ram: 614, ramText: "614 MB", cpu: 0.98, cpuText: "1.0%" },
+    ];
+
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.getElementById("chart");
+    const el = (tag, attrs = {}, text) => {
+      const n = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+      if (text !== undefined) n.textContent = text;
+      svg.appendChild(n);
+      return n;
+    };
+
+    const rowStep = 44, barH = 24;
+    const panelH = 34 + rows.length * rowStep + 4 + 26;
+
+    // One panel: a title, gridlines with ticks, and a bar per row. The
+    // row names sit left of x0 when labels is set.
+    function panel({ x0, y0, w, max, ticks, fmt, title, unit, value, text, labels }) {
+      const top = y0 + 34, bottom = top + rows.length * rowStep + 4;
+      const t = el("text", { x: x0, y: y0 + 15, class: "panel-title" }, title);
+      el("text", { x: x0 + t.getComputedTextLength() + 6, y: y0 + 15, class: "panel-unit" }, unit);
+      for (const t of ticks) {
+        const x = x0 + (t / max) * w;
+        el("line", { x1: x, y1: top - 4, x2: x, y2: bottom, class: t === 0 ? "axis-line" : "grid-line" });
+        el("text", { x, y: bottom + 18, class: "tick" }, fmt(t));
+      }
+      el("line", { x1: x0, y1: bottom, x2: x0 + w, y2: bottom, class: "axis-line" });
+      rows.forEach((r, i) => {
+        const y = top + i * rowStep + 8, cy = y + barH / 2, hero = r.hero ? " hero" : "";
+        if (labels) {
+          el("text", { x: x0 - 14, y: cy - 1, class: "y-label" + hero }, r.name);
+          el("text", { x: x0 - 14, y: cy + 12, class: "y-sub" }, r.sub);
+        }
+        // Flat left edge on the axis, crisp 2px right radius.
+        const bw = Math.max(4, (value(r) / max) * w);
+        el("path", {
+          d: `M${x0},${y} H${x0 + bw - 2} Q${x0 + bw},${y} ${x0 + bw},${y + 2} V${y + barH - 2} Q${x0 + bw},${y + barH} ${x0 + bw - 2},${y + barH} H${x0} Z`,
+          class: "bar" + hero,
+        });
+        el("text", { x: x0 + bw + 8, y: cy + 4, class: "val" + hero }, text(r));
+      });
+    }
+
+    const ram = { max: 800, ticks: [0, 200, 400, 600, 800], fmt: String, title: "Memory (RAM)", unit: "MB", value: r => r.ram, text: r => r.ramText, labels: true };
+    const cpu = { max: 1.5, ticks: [0, 0.5, 1, 1.5], fmt: t => t + "%", title: "Idle CPU", unit: "% of one core", value: r => r.cpu, text: r => r.cpuText, labels: true };
+    if (mobile) {
+      svg.setAttribute("viewBox", `0 0 392 ${panelH * 2 + 20}`);
+      panel({ ...ram, x0: 112, y0: 0, w: 210 });
+      panel({ ...cpu, x0: 112, y0: panelH + 20, w: 210 });
+    } else {
+      svg.setAttribute("viewBox", `0 0 1104 ${panelH}`);
+      panel({ ...ram, x0: 190, y0: 0, w: 350 });
+      panel({ ...cpu, x0: 680, y0: 0, w: 320, labels: false });
+    }
+  </script>
+</body>
+</html>
