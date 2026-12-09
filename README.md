@@ -108,7 +108,7 @@ By default, clipsync uses the free public relay at `clip.iyazerski.dev` (no upti
 
 ## Build from source
 
-Requires [Go](https://go.dev/dl/) 1.27.4+ (desktop built with [MyGo](https://mygo.run)) and, for Android, JDK 21 + Android SDK (`ANDROID_HOME`).
+Requires [Go](https://go.dev/dl/) 1.27.5+ (desktop built with [MyGo](https://mygo.run)) and, for Android, JDK 21 + Android SDK (`ANDROID_HOME`).
 
 ```sh
 make dev                                  # run desktop app with reload

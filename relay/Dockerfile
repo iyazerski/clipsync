@@ -1,5 +1,5 @@
 # Build from the repo root: docker build -f relay/Dockerfile .
-FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS build
 ARG TARGETOS
 ARG TARGETARCH
 WORKDIR /src
