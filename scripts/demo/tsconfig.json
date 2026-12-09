@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "jsxImportSource": "motionscript",
+    "strict": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "motionscript": ["./.motionscript/motionscript.d.ts"],
+      "motionscript/*": ["./.motionscript/*.d.ts"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".motionscript/**/*.d.ts"]
+}
