@@ -1,47 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_NAME="$(basename "$0")"
-STATE_FILE="${RUNNER_TEMP:-/tmp}/previous-release"
+STATE_FILE="${RUNNER_TEMP:?}/previous-release"
+workload=deployment/clipsync-relay
 
-usage() {
-  cat <<EOF
-Guard a CD deploy: remember the running release, smoke-check the public site, and restore on failure.
-
-Usage:
-  ${SCRIPT_NAME} record WORKLOAD...        Remember deployments and cronjobs, e.g. deployment/app cronjob/worker
-  ${SCRIPT_NAME} smoke CODE URL [CODE URL]...  Expect each URL to answer with its HTTP status code
-  ${SCRIPT_NAME} restore                    Put back the release saved by record
-
-Requires NAMESPACE and a configured kubectl.
-EOF
+revision() {
+  kubectl -n "${NAMESPACE:?}" get "$workload" "$@" \
+    -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}'
 }
 
-# Save the deployment revision or the cronjob container images that run before this deploy.
-record() {
-  : >"${STATE_FILE}"
-  local ref value
-  for ref in "$@"; do
-    case "${ref%%/*}" in
-      deployment)
-        value="$(kubectl -n "${NAMESPACE}" get "${ref}" --ignore-not-found \
-          -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}')"
-        ;;
-      cronjob)
-        value="$(kubectl -n "${NAMESPACE}" get "${ref}" --ignore-not-found \
-          -o jsonpath='{range .spec.jobTemplate.spec.template.spec.containers[*]}{.name}={.image} {end}')"
-        ;;
-      *)
-        echo "Unsupported workload: ${ref}" >&2
-        exit 2
-        ;;
-    esac
-    echo "${ref} ${value}" >>"${STATE_FILE}"
-    echo "Recorded ${ref}: ${value:-not deployed yet}"
-  done
-}
-
-# Retry each URL briefly, since Traefik can route to the old pods for a few seconds after a rollout.
 smoke() {
   local failed=0 expected url code attempt
   while [ "$#" -ge 2 ]; do
@@ -64,45 +31,25 @@ smoke() {
 }
 
 # Roll workloads back to the recorded release, skipping those that were new or unchanged.
-restore() {
-  if [ ! -s "${STATE_FILE}" ]; then
-    echo "No recorded release, nothing to restore."
-    return 0
-  fi
-  local ref value current
-  while read -r ref value; do
-    if [ -z "${value}" ]; then
-      echo "Skip ${ref}: it did not exist before this deploy."
-      continue
-    fi
-    case "${ref%%/*}" in
-      deployment)
-        current="$(kubectl -n "${NAMESPACE}" get "${ref}" \
-          -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}')"
-        if [ "${current}" = "${value}" ]; then
-          echo "Skip ${ref}: still on revision ${value}."
-          continue
-        fi
-        kubectl -n "${NAMESPACE}" rollout undo "${ref}" --to-revision="${value}"
-        kubectl -n "${NAMESPACE}" rollout status "${ref}" --timeout=300s
-        ;;
-      cronjob)
-        # shellcheck disable=SC2086 # value holds space-separated container=image pairs.
-        kubectl -n "${NAMESPACE}" set image "${ref}" ${value}
-        ;;
-    esac
-  done <"${STATE_FILE}"
-}
-
-: "${NAMESPACE:?NAMESPACE is required}"
-command="${1:-}"
-shift || true
-case "${command}" in
-  record) record "$@" ;;
-  smoke) smoke "$@" ;;
-  restore) restore ;;
+case "${1:-}" in
+  record)
+    revision --ignore-not-found > "$STATE_FILE"
+    ;;
+  smoke)
+    shift
+    (( $# > 0 && $# % 2 == 0 )) || exit 2
+    smoke "$@"
+    ;;
+  restore)
+    [[ -s "$STATE_FILE" ]] || exit 0
+    previous=$(<"$STATE_FILE")
+    current=$(revision)
+    [[ "$current" != "$previous" ]] || exit 0
+    kubectl -n "$NAMESPACE" rollout undo "$workload" --to-revision="$previous"
+    kubectl -n "$NAMESPACE" rollout status "$workload" --timeout=300s
+    ;;
   *)
-    usage >&2
+    echo "Usage: $0 record | smoke CODE URL [CODE URL]... | restore" >&2
     exit 2
     ;;
 esac

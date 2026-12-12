@@ -32,8 +32,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       APP_IMAGE: ghcr.io/${{ github.repository }}/relay:${{ github.sha }}
-      KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
-      KUBE_CONFIG_B64: ${{ secrets.KUBE_CONFIG_B64 }}
       NAMESPACE: ${{ vars.KUBE_NAMESPACE || 'default' }}
       PUBLIC_HOST: ${{ vars.RELAY_PUBLIC_HOST || 'clip.iyazerski.dev' }}
     steps:
@@ -66,23 +64,17 @@ jobs:
           version: v1.37.4
 
       - name: Configure kubeconfig
+        env:
+          KUBE_CONFIG_B64: ${{ secrets.KUBE_CONFIG_B64 }}
         run: |
-          if [ -z "${KUBE_CONFIG}" ] && [ -z "${KUBE_CONFIG_B64}" ]; then
-            echo "KUBE_CONFIG or KUBE_CONFIG_B64 is required." >&2
-            exit 1
-          fi
+          umask 077
           mkdir -p ~/.kube
-          if [ -n "${KUBE_CONFIG}" ]; then
-            echo "${KUBE_CONFIG}" > ~/.kube/config
-          else
-            echo "${KUBE_CONFIG_B64}" | base64 -d > ~/.kube/config
-          fi
-          chmod 600 ~/.kube/config
+          printf '%s' "${KUBE_CONFIG_B64:?KUBE_CONFIG_B64 is required}" | base64 -d > ~/.kube/config
 
       # The cluster already has ghcr-pull-secret and the letsencrypt-prod
       # ClusterIssuer (shared with the other apps).
       - name: Record running release
-        run: scripts/release_guard.sh record deployment/clipsync-relay
+        run: scripts/release_guard.sh record
 
       - name: Deploy
         run: |
