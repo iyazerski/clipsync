@@ -105,8 +105,9 @@ class SyncService : Service() {
         running = false
         getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network)
         reconnectNow()
-        val offline = Devices.lostTouch(settings.devices, System.currentTimeMillis())
-        if (offline != settings.devices) {
+        val devices = settings.devices
+        val offline = Devices.lostTouch(devices, System.currentTimeMillis())
+        if (offline != devices) {
             settings.devices = offline
             onDevices?.invoke()
         }
@@ -175,9 +176,10 @@ class SyncService : Service() {
 
     /** Follow the relay's event stream until it ends or fails. */
     private fun stream() {
-        val secret = settings.secret ?: throw Failed(R.string.pair_first)
+        val pairing = settings.pairing ?: throw Failed(R.string.pair_first)
+        val secret = pairing.secret
         val seal = Seal(secret)
-        val conn = Relay.connect(settings, seal, Relay.EVENTS_PATH).apply {
+        val conn = Relay.connect(pairing.relay, settings.device, seal, Relay.EVENTS_PATH).apply {
             // The relay sends a comment every 45 s on an idle stream.
             readTimeout = SILENCE_LIMIT_MS
             setRequestProperty("Accept", "text/event-stream")
@@ -207,7 +209,7 @@ class SyncService : Service() {
                             when {
                                 data.isEmpty() -> {}
                                 event == Devices.EVENT -> devicesNews(secret, seal, data.toString())
-                                event == null -> received(seal, id, data.toString())
+                                event == null -> received(secret, seal, id, data.toString())
                             }
                             id = null
                             event = null
@@ -248,29 +250,31 @@ class SyncService : Service() {
     private fun changeDevices(secret: String, update: (List<KnownDevice>) -> List<KnownDevice>) {
         main.post {
             if (!running || settings.secret != secret) return@post
-            val devices = update(settings.devices)
-            if (devices == settings.devices) return@post
+            val previous = settings.devices
+            val devices = update(previous)
+            if (devices == previous) return@post
             settings.devices = devices
             onDevices?.invoke()
         }
     }
 
-    /** Open a clip and put it on the clipboard. */
-    private fun received(seal: Seal, id: Long?, sealed: String) {
-        if (id != null && id > settings.seen) settings.seen = id
+    private fun received(secret: String, seal: Seal, id: Long?, sealed: String) {
+        var warning: Message? = null
         val text = try {
             seal.open(sealed, opened)
         } catch (e: Invalid) {
-            setState(SyncState.Connected(lastClipAt, warning = e.reason))
-            return
+            warning = e.reason
+            null
         }
         main.post {
-            if (!running) return@post
-            getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("clipsync", text))
+            if (!running || settings.secret != secret) return@post
+            if (id != null && id > settings.seen) settings.seen = id
+            if (text != null) {
+                getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("clipsync", text))
+                lastClipAt = System.currentTimeMillis()
+            }
+            updateState(SyncState.Connected(lastClipAt, warning), notify = true)
         }
-        val receivedAt = System.currentTimeMillis()
-        lastClipAt = receivedAt
-        setState(SyncState.Connected(receivedAt))
     }
 
     private fun setState(next: SyncState) {
