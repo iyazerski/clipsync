@@ -28,8 +28,8 @@ internal object CPace {
     private val P: BigInteger = BigInteger.ONE.shiftLeft(255) - BigInteger.valueOf(19)
     private val A = BigInteger.valueOf(486662)
     // DER headers of X25519 keys, in front of their 32 raw bytes.
-    private val PKCS8 = hex("302e020100300506032b656e04220420")
-    private val X509 = hex("302a300506032b656e032100")
+    private val PKCS8 = "302e020100300506032b656e04220420".hexToByteArray()
+    private val X509 = "302a300506032b656e032100".hexToByteArray()
     private val RANDOM = SecureRandom()
 
     fun lvCat(vararg parts: ByteArray): ByteArray {
@@ -55,25 +55,24 @@ internal object CPace {
 
     /** Maps a little-endian field element to the u-coordinate of a point on Curve25519. */
     private fun elligator2(r: ByteArray): ByteArray {
-        val le = r.copyOf().also { it[31] = (it[31].toInt() and 0x7f).toByte() }
-        val u = BigInteger(1, le.reversedArray())
+        r[31] = (r[31].toInt() and 0x7f).toByte()
+        val u = BigInteger(1, r.reversedArray())
         // v = -A / (1 + 2u²), where 2 is the non-square that RFC 9380 picks for Curve25519.
         val v = A.negate().multiply((BigInteger.ONE + u * u * BigInteger.TWO).modInverse(P)).mod(P)
         // ε = (v³ + Av² + v)^((p-1)/2) is 1 when v is a point's u-coordinate, else -1 (or 0).
         val eps = (v * v * v + A * v * v + v).mod(P).modPow((P - BigInteger.ONE).shiftRight(1), P)
         // x = εv - (1-ε)A/2
         val x = (eps * v - (BigInteger.ONE - eps).mod(P) * A * BigInteger.TWO.modInverse(P)).mod(P)
-        val be = x.toByteArray().takeLast(32).toByteArray()
-        return (ByteArray(32 - be.size) + be).reversedArray()
+        return x.toByteArray().apply { reverse() }.copyOf(32)
     }
 
     /** One side's secret scalar and the share it sends: the generator times the scalar. */
-    class Share(generator: ByteArray, private val scalar: ByteArray = random(32)) {
+    class Share(generator: ByteArray, private val scalar: ByteArray = ByteArray(32).also(RANDOM::nextBytes)) {
         val public: ByteArray = x25519(scalar, generator)
 
         /** The intermediate session key, from the other side's share and both in the initiator's order. */
         fun isk(sid: ByteArray, peer: ByteArray, ya: ByteArray, ada: ByteArray, yb: ByteArray, adb: ByteArray): ByteArray =
-            sha512(lvCat("${DSI}_ISK".toByteArray(), sid, x25519(scalar, peer)) + lvCat(ya, ada) + lvCat(yb, adb))
+            sha512(lvCat("${DSI}_ISK".toByteArray(), sid, x25519(scalar, peer), ya, ada, yb, adb))
     }
 
     /** Throws [GeneralSecurityException] for low-order points, whose product is the identity. */
@@ -87,10 +86,6 @@ internal object CPace {
     }
 
     fun sha512(data: ByteArray): ByteArray = MessageDigest.getInstance("SHA-512").digest(data)
-
-    fun random(size: Int) = ByteArray(size).also(RANDOM::nextBytes)
-
-    private fun hex(s: String) = ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
 }
 
 /**
