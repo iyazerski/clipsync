@@ -205,14 +205,11 @@ func (s *system) show() {
 }
 
 func (s *system) showTray(on bool) {
-	if !on {
-		if s.tray != nil {
-			s.tray.Destroy()
-			s.tray = nil
-		}
+	if s.tray != nil {
+		s.tray.SetVisible(on)
 		return
 	}
-	if s.tray != nil {
+	if !on {
 		return
 	}
 	icon, template := trayIcon(false)
@@ -221,7 +218,7 @@ func (s *system) showTray(on bool) {
 		log.Printf("tray: %v", err)
 		return
 	}
-	s.tray, s.trayKey = tray, ""
+	s.tray = tray
 	if runtime.GOOS == "windows" {
 		// A click on a notification area icon opens the app there; its menu is a right-click.
 		tray.OnClick(s.show)
@@ -232,6 +229,8 @@ func (s *system) showTray(on bool) {
 		})
 	}
 	s.refreshTray()
+	// macOS can restore a hidden status item by ID across launches.
+	tray.SetVisible(true)
 }
 
 func (s *system) refreshTray() {
@@ -464,6 +463,9 @@ func main() {
 		if err != nil {
 			log.Printf("stopping the clipsync CLI: %v", err)
 		}
+		if version := mygo.Updater.RolledBack(); version != "" {
+			log.Printf("rolled back update %s after startup failed", version)
+		}
 		s.a = newApp(s, path, cfg, slices.Contains(os.Args[1:], pausedArg))
 		s.a.setUpdates(func(u *updates) { u.enabled = mygo.Updater.Enabled() })
 		if replaced {
@@ -511,6 +513,10 @@ func main() {
 		})
 		s.showTray(!s.a.cfg.Peek().HideTray)
 		go s.watchUpdates()
+		if hidden {
+			// Background launches may never show a window to confirm the update.
+			mygo.Updater.ConfirmStart()
+		}
 	})
 	if runtime.GOOS == "darwin" {
 		// Start as an accessory so login and --background launches don't flash
