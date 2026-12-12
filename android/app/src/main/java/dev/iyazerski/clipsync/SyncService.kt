@@ -37,7 +37,7 @@ import kotlin.concurrent.thread
 class SyncService : Service() {
     private lateinit var settings: Settings
     private val main = Handler(Looper.getMainLooper())
-    private var listener: Thread? = null
+    private var activePairing: CodePairing.Pairing? = null
     @Volatile private var running = false
     @Volatile private var lastClipAt: Long? = null
     /** Coordinates [connection], backoff waits, [wake], and [reconnectNow]. */
@@ -79,14 +79,17 @@ class SyncService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!settings.paired) {
+        val pairing = settings.pairing
+        if (pairing == null) {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (listener == null) {
+        val previous = activePairing
+        activePairing = pairing
+        if (previous == null) {
             running = true
-            listener = thread(name = "clipsync-listen") { listen() }
-        } else if (intent?.action == ACTION_RECONNECT) {
+            thread(name = "clipsync-listen") { listen() }
+        } else if (!settings.matches(previous)) {
             lastClipAt = null
             updateState(SyncState.Connecting, notify = true)
             reconnectNow()
@@ -177,8 +180,7 @@ class SyncService : Service() {
     /** Follow the relay's event stream until it ends or fails. */
     private fun stream() {
         val pairing = settings.pairing ?: throw Failed(R.string.pair_first)
-        val secret = pairing.secret
-        val seal = Seal(secret)
+        val seal = Seal(pairing.secret)
         val conn = Relay.connect(pairing.relay, settings.device, seal, Relay.EVENTS_PATH).apply {
             // The relay sends a comment every 45 s on an idle stream.
             readTimeout = SILENCE_LIMIT_MS
@@ -208,8 +210,8 @@ class SyncService : Service() {
                         line.isEmpty() -> {
                             when {
                                 data.isEmpty() -> {}
-                                event == Devices.EVENT -> devicesNews(secret, seal, data.toString())
-                                event == null -> received(secret, seal, id, data.toString())
+                                event == Devices.EVENT -> devicesNews(pairing, seal, data.toString())
+                                event == null -> received(pairing, seal, id, data.toString())
                             }
                             id = null
                             event = null
@@ -230,26 +232,26 @@ class SyncService : Service() {
                 if (connection === conn) connection = null
             }
             conn.disconnect()
-            if (!abort) changeDevices(secret) { Devices.lostTouch(it, System.currentTimeMillis()) }
+            if (!abort) changeDevices(pairing) { Devices.lostTouch(it, System.currentTimeMillis()) }
         }
     }
 
-    private fun devicesNews(secret: String, seal: Seal, data: String) {
+    private fun devicesNews(pairing: CodePairing.Pairing, seal: Seal, data: String) {
         val news = try {
             Devices.parse(seal, settings.device, data, System.currentTimeMillis())
         } catch (e: JSONException) {
             return
         }
-        changeDevices(secret) { Devices.merge(it, news, System.currentTimeMillis()) }
+        changeDevices(pairing) { Devices.merge(it, news, System.currentTimeMillis()) }
     }
 
     /**
      * Update the device list on the main thread, where the app pairs and unpairs, unless the pairing
-     * changed since the stream with [secret] began.
+     * changed since the stream with [pairing] began.
      */
-    private fun changeDevices(secret: String, update: (List<KnownDevice>) -> List<KnownDevice>) {
+    private fun changeDevices(pairing: CodePairing.Pairing, update: (List<KnownDevice>) -> List<KnownDevice>) {
         main.post {
-            if (!running || settings.secret != secret) return@post
+            if (!running || !settings.matches(pairing)) return@post
             val previous = settings.devices
             val devices = update(previous)
             if (devices == previous) return@post
@@ -258,7 +260,7 @@ class SyncService : Service() {
         }
     }
 
-    private fun received(secret: String, seal: Seal, id: Long?, sealed: String) {
+    private fun received(pairing: CodePairing.Pairing, seal: Seal, id: Long?, sealed: String) {
         var warning: Message? = null
         val text = try {
             seal.open(sealed, opened)
@@ -267,7 +269,7 @@ class SyncService : Service() {
             null
         }
         main.post {
-            if (!running || settings.secret != secret) return@post
+            if (!running || !settings.matches(pairing)) return@post
             if (id != null && id > settings.seen) settings.seen = id
             if (text != null) {
                 getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("clipsync", text))
@@ -322,7 +324,6 @@ class SyncService : Service() {
     companion object {
         private const val CHANNEL = "sync"
         private const val NOTIFICATION = 1
-        private const val ACTION_RECONNECT = "dev.iyazerski.clipsync.RECONNECT"
         private const val MIN_BACKOFF_MS = 1_000L
         private const val MAX_BACKOFF_MS = 30_000L
         /** A stream that lasted this long worked, so the next reconnect starts fast again. */
@@ -342,10 +343,6 @@ class SyncService : Service() {
 
         fun start(context: Context) {
             context.startForegroundService(Intent(context, SyncService::class.java))
-        }
-
-        fun reconnect(context: Context) {
-            context.startForegroundService(Intent(context, SyncService::class.java).setAction(ACTION_RECONNECT))
         }
 
         fun stop(context: Context) {

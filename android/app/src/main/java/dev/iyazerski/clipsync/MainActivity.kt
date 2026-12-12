@@ -216,7 +216,7 @@ class MainActivity : ComponentActivity() {
         devices = settings.devices
         notify(getString(R.string.paired))
         // Android lets only a visible app start the service; onResume starts it otherwise.
-        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) SyncService.reconnect(this)
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) SyncService.start(this)
         setup = readSetup()
     }
 

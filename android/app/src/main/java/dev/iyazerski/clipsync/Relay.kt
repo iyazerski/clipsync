@@ -29,6 +29,8 @@ class Settings(context: Context) {
             return CodePairing.Pairing(relay, secret)
         }
 
+    fun matches(pairing: CodePairing.Pairing) = secret == pairing.secret && relay == pairing.relay
+
     val paired: Boolean get() = relay != null && secret != null
 
     /** This phone's id, so the relay doesn't send its own clips back. Made on first use. */
@@ -169,7 +171,7 @@ object Sender {
             text.toByteArray(Charsets.UTF_8).size > Relay.MAX_TEXT -> toast(app, app.getString(R.string.too_long))
             else -> executor.execute {
                 try {
-                    if (settings.secret != pairing.secret || settings.relay != pairing.relay) return@execute
+                    if (!settings.matches(pairing)) return@execute
                     Relay.publish(pairing, settings.device, text)
                     toast(app, app.getString(R.string.sent))
                 } catch (e: IOException) {
