@@ -108,7 +108,6 @@ func (c *Client) Leave(ctx context.Context) error {
 	return resp.Body.Close()
 }
 
-// Device is another device of the pairing, as the relay last knew it.
 type Device struct {
 	ID string
 	Profile
@@ -117,11 +116,9 @@ type Device struct {
 	Seen time.Time
 }
 
-// Devices is the relay's news of the pairing's devices. Left lists the devices
-// that unpaired.
 type Devices struct {
 	List []Device
-	Left []string
+	Left []string // IDs of devices that unpaired.
 }
 
 func (c *Client) openDevices(data string) (Devices, error) {
@@ -136,7 +133,7 @@ func (c *Client) openDevices(data string) (Devices, error) {
 		}
 		p, err := c.keys.openProfile(d.ID, d.Profile)
 		if err != nil {
-			log.Printf("skipped device %s: %v", d.ID, err)
+			log.Printf("skipped device %q: %v", d.ID, err)
 			continue
 		}
 		device := Device{ID: d.ID, Profile: p, Online: d.Online}
