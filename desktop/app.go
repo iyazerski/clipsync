@@ -232,10 +232,6 @@ func (a *app) setUpdates(fn func(*updates)) {
 	a.updates.Set(u)
 }
 
-func (a *app) save() error {
-	return saveConfig(a.path, a.cfg.Peek())
-}
-
 func (a *app) pairingChanged() {
 	a.showLink.Set(false)
 	var bitmap [][]bool

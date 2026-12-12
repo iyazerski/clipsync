@@ -1032,6 +1032,16 @@ func section(title string, rows func()) {
 	})
 }
 
+func (a *app) saveSwitch(cfg config, on *ui.Signal[bool]) bool {
+	if err := saveConfig(a.path, cfg); err != nil {
+		on.Set(!on.Peek())
+		a.notify(locales.SaveFailed())
+		return false
+	}
+	a.cfg.Set(cfg)
+	return true
+}
+
 func (a *app) settings() {
 	c := ui.Current()
 
@@ -1094,18 +1104,15 @@ func (a *app) settings() {
 		}
 		settingRow(tray, trayDetail, func() {
 			on := ui.NewSignal(!a.cfg.Peek().HideTray)
-			ui.Watch(func() bool { return !a.cfg.Get().HideTray }, func(v, _ bool) {
-				on.Set(v)
-			})
 			ui.Watch(on.Get, func(v, _ bool) {
 				cfg := a.cfg.Peek()
 				if !cfg.HideTray == v {
 					return
 				}
 				cfg.HideTray = !v
-				a.cfg.Set(cfg)
-				a.toastIf(a.save())
-				a.sys.showTray(v)
+				if a.saveSwitch(cfg, on) {
+					a.sys.showTray(v)
+				}
 			})
 			ui.Switch(on, "").Label(tray)
 		})
@@ -1115,17 +1122,13 @@ func (a *app) settings() {
 		ui.Show(func() bool { return a.updates.Get().enabled }, func() {
 			settingRow(locales.AutoUpdate(), locales.AutoUpdateDetail(), func() {
 				on := ui.NewSignal(!a.cfg.Peek().ManualUpdates)
-				ui.Watch(func() bool { return !a.cfg.Get().ManualUpdates }, func(v, _ bool) {
-					on.Set(v)
-				})
 				ui.Watch(on.Get, func(v, _ bool) {
 					cfg := a.cfg.Peek()
 					if !cfg.ManualUpdates == v {
 						return
 					}
 					cfg.ManualUpdates = !v
-					a.cfg.Set(cfg)
-					a.toastIf(a.save())
+					a.saveSwitch(cfg, on)
 				})
 				ui.Switch(on, "").Label(locales.AutoUpdate())
 			})

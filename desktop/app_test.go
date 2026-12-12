@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -18,6 +19,7 @@ type fakeDesktop struct {
 	left    config
 	copied  string
 	login   bool
+	tray    bool
 
 	inviting bool
 	invited  func(inviteEvent)
@@ -33,7 +35,7 @@ func (f *fakeDesktop) leave(cfg config)             { f.left = cfg }
 func (f *fakeDesktop) copySecret(text string)       { f.copied = text }
 func (f *fakeDesktop) openAtLogin() bool            { return f.login }
 func (f *fakeDesktop) setOpenAtLogin(on bool) error { f.login = on; return nil }
-func (f *fakeDesktop) showTray(bool)                {}
+func (f *fakeDesktop) showTray(on bool)             { f.tray = on }
 func (f *fakeDesktop) language() string             { return "" }
 func (f *fakeDesktop) languages() []string          { return []string{"en"} }
 func (f *fakeDesktop) setLanguage(string)           {}
@@ -245,6 +247,22 @@ func TestRemoveDevice(t *testing.T) {
 	tt.Frame()
 	if !tt.HasText("Windows") || !tt.HasText("Online") {
 		t.Errorf("texts %q", tt.Texts())
+	}
+}
+
+func TestTraySwitchOnSaveFailure(t *testing.T) {
+	cfg := config{Relay: publicRelay, Secret: client.RandomID(32), Device: "mac-1"}
+	sys := &fakeDesktop{tray: true}
+	a := newApp(sys, t.TempDir(), cfg, false)
+	tt := newTester(t, a)
+	click(t, tt, "Settings")
+	label := "Show in menu bar"
+	if runtime.GOOS == "windows" {
+		label = "Show in notification area"
+	}
+	click(t, tt, label)
+	if !sys.tray || a.cfg.Peek().HideTray {
+		t.Error("tray disabled despite failing to save settings")
 	}
 }
 
