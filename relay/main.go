@@ -309,9 +309,10 @@ func (r *relay) events(w http.ResponseWriter, req *http.Request, key roomKey, de
 			}
 		case <-l.devices:
 			r.mu.Lock()
-			data := rm.devicesEvent()
+			snapshot := rm.devicesSnapshot()
 			r.mu.Unlock()
-			if !send("event: ", protocol.DevicesEvent, "\ndata: ", data, "\n\n") {
+			data, _ := json.Marshal(snapshot)
+			if !send("event: ", protocol.DevicesEvent, "\ndata: ", string(data), "\n\n") {
 				return
 			}
 		case item := <-l.clips:

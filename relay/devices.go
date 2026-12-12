@@ -3,7 +3,6 @@ package main
 import (
 	"container/list"
 	"context"
-	"encoding/json"
 	"maps"
 	"net/http"
 	"slices"
@@ -26,7 +25,6 @@ const (
 type member struct {
 	profile string
 	streams int
-	seen    time.Time
 	// idle is the member's place in relay.idle while it's offline.
 	idle *list.Element
 }
@@ -70,7 +68,6 @@ func (r *relay) part(key roomKey, rm *room, device string, m *member, now time.T
 	}
 	m.streams--
 	if m.streams == 0 {
-		m.seen = now
 		m.idle = r.idle.PushBack(&idleEntry{key: key, device: device, at: now})
 		rm.devicesChanged()
 	}
@@ -158,35 +155,30 @@ func (r *relay) forgetOldMembers(ctx context.Context) {
 // devicesChanged wakes the streams that follow rm's devices. The caller holds r.mu.
 func (rm *room) devicesChanged() {
 	for l := range rm.listeners {
-		if l.devices != nil {
-			select {
-			case l.devices <- struct{}{}:
-			default:
-			}
+		select {
+		case l.devices <- struct{}{}:
+		default:
 		}
 	}
 }
 
-// devicesEvent is rm's devices as event data. The caller holds r.mu.
-func (rm *room) devicesEvent() string {
+func (rm *room) devicesSnapshot() protocol.Devices {
 	list := protocol.Devices{Devices: make([]protocol.Device, 0, len(rm.members))}
 	for _, id := range slices.Sorted(maps.Keys(rm.members)) {
 		m := rm.members[id]
 		d := protocol.Device{ID: id, Profile: m.profile, Online: m.streams > 0}
-		if !d.Online {
-			d.Seen = m.seen.UnixMilli()
+		if m.idle != nil {
+			d.Seen = m.idle.Value.(*idleEntry).at.UnixMilli()
 		}
 		list.Devices = append(list.Devices, d)
 	}
 	list.Left = slices.Sorted(maps.Keys(rm.left))
-	data, _ := json.Marshal(list)
-	return string(data)
+	return list
 }
 
 // leave forgets the device, which unpaired, and tells the others.
 func (r *relay) leave(w http.ResponseWriter, _ *http.Request, key roomKey, device string) {
 	r.mu.Lock()
-	defer r.mu.Unlock()
 	rm := r.room(key)
 	if m := rm.members[device]; m != nil {
 		if m.idle != nil {
@@ -201,5 +193,6 @@ func (r *relay) leave(w http.ResponseWriter, _ *http.Request, key roomKey, devic
 	}
 	rm.devicesChanged()
 	r.prune(key, rm)
+	r.mu.Unlock()
 	w.WriteHeader(http.StatusNoContent)
 }
