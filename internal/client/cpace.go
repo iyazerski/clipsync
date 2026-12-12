@@ -102,6 +102,6 @@ func (s cpaceShare) isk(sid, peer, ya, ada, yb, adb []byte) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	sum := sha512.Sum512(slices.Concat(lvCat([]byte(cpaceDSI+"_ISK"), sid, k), lvCat(ya, ada), lvCat(yb, adb)))
+	sum := sha512.Sum512(lvCat([]byte(cpaceDSI+"_ISK"), sid, k, ya, ada, yb, adb))
 	return sum[:], nil
 }
