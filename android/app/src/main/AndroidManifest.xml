@@ -37,8 +37,14 @@
             </intent-filter>
         </activity>
 
-        <!-- Invisible: reads the clipboard while it has focus (Android only allows that to the focused
-             app), or takes text from the selection menu or Share, sends it, and closes. -->
+        <activity
+            android:name=".ClipboardActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Clipsync.Invisible" />
+
         <activity
             android:name=".SendActivity"
             android:excludeFromRecents="true"

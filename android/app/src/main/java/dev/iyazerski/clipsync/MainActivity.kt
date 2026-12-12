@@ -4,7 +4,6 @@ package dev.iyazerski.clipsync
 
 import android.Manifest
 import android.app.StatusBarManager
-import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -250,11 +249,6 @@ class MainActivity : ComponentActivity() {
 
     private fun notify(message: String) {
         lifecycleScope.launch { snackbar.showSnackbar(message) }
-    }
-
-    private fun sendClipboard() {
-        val clip = getSystemService(ClipboardManager::class.java).primaryClip
-        Sender.send(this, clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString())
     }
 
     private fun addTile() {

@@ -32,7 +32,7 @@ import kotlin.concurrent.thread
  * A foreground service, so Android keeps it and its network access while the phone sleeps. It
  * reconnects when the stream drops, goes silent, or the phone switches networks. Writing the
  * clipboard works from the background; reading it doesn't (Android 10+), so sending goes through
- * [SendActivity].
+ * [ClipboardActivity].
  */
 class SyncService : Service() {
     private lateinit var settings: Settings
@@ -307,7 +307,7 @@ class SyncService : Service() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
         val send = Notification.Action.Builder(
-            Icon.createWithResource(this, R.drawable.ic_tile), getString(R.string.send_clipboard), SendActivity.clipboardIntent(this),
+            Icon.createWithResource(this, R.drawable.ic_tile), getString(R.string.send_clipboard), ClipboardActivity.clipboardIntent(this),
         ).build()
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_tile)
