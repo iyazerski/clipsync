@@ -17,8 +17,7 @@ poster=474
 [ $# -gt 0 ] || set -- light dark light-mobile dark-mobile
 for n in "$@"; do
   case $n in
-    light) comp=light ;;
-    dark) comp=dark ;;
+    light|dark) comp=$n ;;
     light-mobile) comp=lightMobile ;;
     dark-mobile) comp=darkMobile ;;
     *) echo "unknown video: $n" >&2; exit 1 ;;
@@ -30,6 +29,8 @@ for n in "$@"; do
   ffmpeg -y -loglevel error -i "$master/$n.mov" \
     -c:v libx264 -preset veryslow -crf 18 \
     -x264-params aq-mode=3:deblock=-1,-1:colorprim=bt709:transfer=bt709:colormatrix=bt709 \
-    -pix_fmt yuv420p -movflags +faststart -an "$out/demo-$n.mp4"
-  mos still video.tsx --export "$comp" --frame $poster --quality 88 -o "$out/demo-$n-poster.jpg" -q
+    -pix_fmt yuv420p -movflags +faststart -an "$master/demo-$n.mp4"
+  rm "$master/$n.mov"
+  mos still video.tsx --export "$comp" --frame $poster --quality 88 -o "$master/demo-$n-poster.jpg" -q
+  mv "$master/demo-$n.mp4" "$master/demo-$n-poster.jpg" "$out/"
 done
