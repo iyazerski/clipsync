@@ -104,7 +104,7 @@ func newRelay(token string, ttl time.Duration) *relay {
 		pairings:       make(map[string]*pairing),
 	}
 	if token != "" {
-		key := roomKey(sha256.Sum256([]byte(token)))
+		key := sha256.Sum256([]byte(token))
 		r.private = &key
 	}
 	return r
@@ -153,7 +153,7 @@ func (r *relay) routes() http.Handler {
 func (r *relay) authorize(next func(http.ResponseWriter, *http.Request, roomKey, string)) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		token, ok := strings.CutPrefix(req.Header.Get("Authorization"), "Bearer ")
-		key := roomKey(sha256.Sum256([]byte(token)))
+		key := sha256.Sum256([]byte(token))
 		if !ok || !validToken(token) || r.private != nil && subtle.ConstantTimeCompare(key[:], r.private[:]) != 1 {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
@@ -182,10 +182,11 @@ func (r *relay) publish(w http.ResponseWriter, req *http.Request, key roomKey, d
 		return
 	}
 
+	item := &clip{device: device, sealed: string(body)}
 	r.mu.Lock()
 	rm := r.room(key)
 	r.id = max(r.id+1, uint64(time.Now().UnixMilli()))
-	item := &clip{id: r.id, device: device, sealed: string(body)}
+	item.id = r.id
 	if rm.latest != nil {
 		r.stored -= len(rm.latest.sealed)
 		rm.expiry.Stop()
@@ -285,7 +286,12 @@ func (r *relay) events(w http.ResponseWriter, req *http.Request, key roomKey, de
 				return false
 			}
 		}
-		return controller.Flush() == nil
+		if controller.Flush() != nil {
+			return false
+		}
+		// The idle interval between heartbeats exceeds the write timeout.
+		_ = controller.SetWriteDeadline(time.Time{})
+		return true
 	}
 	if !send() {
 		return
@@ -375,6 +381,7 @@ func serve(ctx context.Context, args []string) error {
 	server := &http.Server{
 		Handler:           rl.routes(),
 		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
 		MaxHeaderBytes:    8 << 10,
 		IdleTimeout:       2 * time.Minute,
 		BaseContext:       func(net.Listener) context.Context { return ctx },
