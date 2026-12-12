@@ -32,8 +32,8 @@ object Devices {
         val devices = (0 until list.length()).mapNotNull { i ->
             val d = list.getJSONObject(i)
             val id = d.getString("id")
-            val profile = seal.openProfile(id, d.getString("profile"))
-            if (id == self || profile == null) return@mapNotNull null
+            if (id == self) return@mapNotNull null
+            val profile = seal.openProfile(id, d.getString("profile")) ?: return@mapNotNull null
             val online = d.optBoolean("online")
             KnownDevice(id, profile.name, profile.kind, if (online) now else d.optLong("seen"), online)
         }

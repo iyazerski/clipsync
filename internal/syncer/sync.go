@@ -20,7 +20,6 @@ const (
 	sendFor      = 120 * time.Second
 )
 
-// Event is what the syncer tells the app about, for its status.
 type Event int
 
 const (
@@ -48,32 +47,40 @@ type clipboard struct {
 	hasText bool
 }
 
-func (c *clipboard) copied() string {
+type outgoing struct {
+	text            string
+	id              [sha256.Size]byte
+	expiresAtMillis int64
+}
+
+func (c *clipboard) copied() *outgoing {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	count := c.board.ChangeCount()
 	if count == c.count {
-		return ""
+		return nil
 	}
 	text, err := c.board.Read()
 	if err != nil {
 		log.Print(err)
-		return ""
+		return nil
 	}
 	c.count = count
 	if len(text) > protocol.MaxText {
 		log.Printf("not sending a copy of %d KB: the limit is %d KB", len(text)/1024, protocol.MaxText/1024)
-	}
-	if len(text) > protocol.MaxText || strings.TrimSpace(text) == "" {
 		c.hasText = false
-		return ""
+		return nil
+	}
+	if strings.TrimSpace(text) == "" {
+		c.hasText = false
+		return nil
 	}
 	id := sha256.Sum256([]byte(text))
 	if c.hasText && c.text == id {
-		return ""
+		return nil
 	}
 	c.text, c.hasText = id, true
-	return text
+	return &outgoing{text: text, id: id, expiresAtMillis: time.Now().UnixMilli() + sendFor.Milliseconds()}
 }
 
 func (c *clipboard) holds(id [sha256.Size]byte) bool {
@@ -83,14 +90,10 @@ func (c *clipboard) holds(id [sha256.Size]byte) bool {
 }
 
 func (c *clipboard) receive(ctx context.Context, text string) bool {
+	id := sha256.Sum256([]byte(text))
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	// A clip that arrives as the sync stops must not land after it stopped.
-	if ctx.Err() != nil {
-		return false
-	}
-	id := sha256.Sum256([]byte(text))
-	if c.hasText && c.text == id {
+	if ctx.Err() != nil || (c.hasText && c.text == id) {
 		return false
 	}
 	count, err := c.board.Write(text)
@@ -103,11 +106,9 @@ func (c *clipboard) receive(ctx context.Context, text string) bool {
 	return true
 }
 
-// Run syncs board through relay until ctx ends. devices, if not nil, gets the
-// news of the other devices, for a relay client that announced itself.
 func Run(ctx context.Context, relay *client.Client, board Board, report Report, devices func(client.Devices)) {
 	c := &clipboard{board: board, count: board.ChangeCount()}
-	pending := make(chan string, 1)
+	pending := make(chan *outgoing, 1)
 	woke := make(chan struct{}, 1)
 	var workers sync.WaitGroup
 	workers.Go(func() { poll(ctx, c, pending, woke) })
@@ -116,7 +117,7 @@ func Run(ctx context.Context, relay *client.Client, board Board, report Report, 
 	workers.Wait()
 }
 
-func poll(ctx context.Context, c *clipboard, pending chan string, woke chan<- struct{}) {
+func poll(ctx context.Context, c *clipboard, pending chan *outgoing, woke chan<- struct{}) {
 	wall := time.Now().UnixMilli()
 	ticker := time.NewTicker(pollInterval)
 	defer ticker.Stop()
@@ -135,63 +136,54 @@ func poll(ctx context.Context, c *clipboard, pending chan string, woke chan<- st
 			}
 		}
 		wall = now
-		if text := c.copied(); text != "" {
+		if clip := c.copied(); clip != nil {
 			select {
 			case <-pending:
 			default:
 			}
-			pending <- text
+			pending <- clip
 		}
 	}
 }
 
-func send(ctx context.Context, relay *client.Client, c *clipboard, pending <-chan string, report Report) {
-	var text string
+func send(ctx context.Context, relay *client.Client, c *clipboard, pending <-chan *outgoing, report Report) {
 	for ctx.Err() == nil {
-		if text == "" {
-			select {
-			case <-ctx.Done():
-				return
-			case text = <-pending:
-			}
+		var clip *outgoing
+		select {
+		case <-ctx.Done():
+			return
+		case clip = <-pending:
 		}
 
-		id := sha256.Sum256([]byte(text))
-		deadline := time.Now().UnixMilli() + sendFor.Milliseconds()
 		backoff := client.MinBackoff
-		var next string
-		for ctx.Err() == nil && c.holds(id) {
-			// Let an in-flight POST finish: canceling it could let an older clip arrive after a newer one.
-			if err := relay.Publish(ctx, text); err != nil {
-				if ctx.Err() != nil {
-					return
-				}
-				log.Printf("sending failed: %v", err)
-			} else {
-				log.Printf("sent %d characters", utf8.RuneCountInString(text))
-				report(Sent, nil)
-				break
-			}
-			if !c.holds(id) {
-				break
-			}
-			if time.Now().UnixMilli() > deadline {
+		for ctx.Err() == nil && c.holds(clip.id) {
+			if time.Now().UnixMilli() >= clip.expiresAtMillis {
 				log.Printf("gave up sending a copy after %s", sendFor)
 				break
 			}
-			wait := time.NewTimer(backoff)
-			select {
-			case <-ctx.Done():
-			case next = <-pending:
-			case <-wait.C:
-			}
-			wait.Stop()
-			if next != "" {
+			// Canceling an in-flight POST could let an older clip arrive after a newer one.
+			err := relay.Publish(ctx, clip.text)
+			if err == nil {
+				log.Printf("sent %d characters", utf8.RuneCountInString(clip.text))
+				report(Sent, nil)
 				break
 			}
-			backoff = min(backoff*2, client.MaxBackoff)
+			if ctx.Err() != nil {
+				return
+			}
+			log.Printf("sending failed: %v", err)
+			if !c.holds(clip.id) {
+				break
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case clip = <-pending:
+				backoff = client.MinBackoff
+			case <-time.After(backoff):
+				backoff = min(backoff*2, client.MaxBackoff)
+			}
 		}
-		text = next
 	}
 }
 
@@ -235,15 +227,13 @@ func listen(ctx context.Context, relay *client.Client, c *clipboard, woke <-chan
 			if time.Since(started) > client.StableAfter {
 				backoff = client.MinBackoff
 			}
-			wait := time.NewTimer(backoff)
 			select {
 			case <-ctx.Done():
 			case <-woke:
 				backoff = client.MinBackoff
-			case <-wait.C:
+			case <-time.After(backoff):
 				backoff = min(backoff*2, client.MaxBackoff)
 			}
-			wait.Stop()
 		}
 	}
 }

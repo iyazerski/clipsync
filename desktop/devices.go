@@ -59,7 +59,8 @@ func loadDevices(path string) map[string]knownDevice {
 	return known
 }
 
-func saveDevices(path string, known map[string]knownDevice) {
+func (a *app) saveDevices() {
+	path, known := a.devicesPath, a.known
 	var err error
 	if len(known) == 0 {
 		err = os.Remove(path)
@@ -69,6 +70,7 @@ func saveDevices(path string, known map[string]knownDevice) {
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		log.Printf("saving the device list: %v", err)
 	}
+	a.refreshDevices()
 }
 
 // devicesNews takes in what the relay knows of the other devices.
@@ -87,8 +89,7 @@ func (a *app) devicesNews(news client.Devices) {
 		a.known[d.ID] = knownDevice{Name: d.Name, Kind: d.Kind, Seen: seen}
 	}
 	maps.DeleteFunc(a.known, func(_ string, d knownDevice) bool { return !d.Pending && now.Sub(d.Seen) > forgetAfter })
-	saveDevices(a.devicesPath, a.known)
-	a.refreshDevices()
+	a.saveDevices()
 }
 
 // lostTouch keeps when the devices that were online were last seen, as this
@@ -105,28 +106,20 @@ func (a *app) lostTouch() {
 		}
 	}
 	a.online = nil
-	saveDevices(a.devicesPath, a.known)
-	a.refreshDevices()
+	a.saveDevices()
 }
 
 func (a *app) forgetDevice(id string) {
 	delete(a.known, id)
-	saveDevices(a.devicesPath, a.known)
-	a.refreshDevices()
+	a.saveDevices()
 }
 
 func (a *app) forgetDevices() {
 	a.known, a.online = map[string]knownDevice{}, nil
-	saveDevices(a.devicesPath, a.known)
-	a.refreshDevices()
+	a.saveDevices()
 }
 
 func (a *app) refreshDevices() {
-	a.others.Set(a.otherDevices())
-}
-
-// otherDevices lists the online devices first, then the most recently seen.
-func (a *app) otherDevices() []listedDevice {
 	list := make([]listedDevice, 0, len(a.known))
 	for id, d := range a.known {
 		list = append(list, listedDevice{knownDevice: d, id: id, online: a.online[id]})
@@ -140,5 +133,5 @@ func (a *app) otherDevices() []listedDevice {
 		}
 		return cmp.Or(y.Seen.Compare(x.Seen), cmp.Compare(x.Name, y.Name), cmp.Compare(x.id, y.id))
 	})
-	return list
+	a.others.Set(list)
 }

@@ -30,6 +30,6 @@ class SendTile : TileService() {
 
     override fun onClick() {
         super.onClick()
-        startActivityAndCollapse(SendActivity.clipboardIntent(this))
+        startActivityAndCollapse(ClipboardActivity.clipboardIntent(this))
     }
 }

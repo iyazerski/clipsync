@@ -48,7 +48,6 @@ var (
 	ErrCodeGone = errors.New("no pairing has this code")
 )
 
-// Pairing is what a device needs to join the others.
 type Pairing struct {
 	Relay  string `json:"relay"`
 	Secret string `json:"secret"`
@@ -77,13 +76,13 @@ func ParseCode(s string) (string, bool) {
 		switch {
 		case r == ' ' || r == '-' || r == '\u00a0':
 		case unicode.IsDigit(r):
-			// Digits come in runs of ten, from zero.
+			// Some scripts have adjacent sets of ten digits.
 			v := 0
-			for v < 9 && unicode.IsDigit(r-1) {
+			for unicode.IsDigit(r - 1) {
 				r--
 				v++
 			}
-			b.WriteByte(byte('0' + v))
+			b.WriteByte(byte('0' + v%10))
 		default:
 			return "", false
 		}
@@ -132,7 +131,6 @@ func slotURL(address, nameplate, slot string) string {
 	return address + protocol.PairingPath + "/" + nameplate + "/" + slot
 }
 
-// readSlot waits for a slot's message.
 func readSlot(ctx context.Context, address, nameplate, slot string) ([]byte, error) {
 	for {
 		resp, err := pairingRequest(ctx, http.MethodGet, slotURL(address, nameplate, slot), "", "")
@@ -190,7 +188,8 @@ func (c *Client) Invite(ctx context.Context) (*Invitation, error) {
 	}
 	defer resp.Body.Close()
 	var opened struct{ Nameplate, Owner string }
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 1024)).Decode(&opened); err != nil || opened.Nameplate == "" || opened.Owner == "" {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1024)).Decode(&opened); err != nil || len(opened.Nameplate) < 2 || len(opened.Nameplate) > 4 ||
+		strings.Trim(opened.Nameplate, "0123456789") != "" || opened.Owner == "" {
 		return nil, errors.New("the relay answered with no pairing")
 	}
 	inv.nameplate, inv.owner = opened.Nameplate, opened.Owner

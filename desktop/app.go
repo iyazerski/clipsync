@@ -232,14 +232,6 @@ func (a *app) setUpdates(fn func(*updates)) {
 	a.updates.Set(u)
 }
 
-func (a *app) save() error {
-	if err := saveConfig(a.path, a.cfg.Peek()); err != nil {
-		log.Printf("saving settings: %v", err)
-		return err
-	}
-	return nil
-}
-
 func (a *app) pairingChanged() {
 	a.showLink.Set(false)
 	var bitmap [][]bool
@@ -252,8 +244,6 @@ func (a *app) pairingChanged() {
 
 // pair starts syncing with a new pairing, then shows next.
 func (a *app) pair(relay, secret string, next page) error {
-	syncing := a.stopSync != nil
-	a.pause()
 	previous := a.cfg.Peek()
 	cfg := previous
 	cfg.Relay, cfg.Secret = relay, secret
@@ -264,14 +254,11 @@ func (a *app) pair(relay, secret string, next page) error {
 		}
 		cfg.Device = prefix + "-" + client.RandomID(9)
 	}
-	a.cfg.Set(cfg)
-	if err := a.save(); err != nil {
-		a.cfg.Set(previous)
-		if syncing {
-			a.resume()
-		}
+	if err := saveConfig(a.path, cfg); err != nil {
 		return err
 	}
+	a.pause()
+	a.cfg.Set(cfg)
 	// Only the first pairing, as removing a device makes a new one too.
 	if !previous.paired() {
 		if err := a.sys.setOpenAtLogin(true); err != nil {
@@ -306,8 +293,7 @@ func (a *app) removeDevice(id string) error {
 		kept[id] = d
 	}
 	a.known = kept
-	saveDevices(a.devicesPath, a.known)
-	a.refreshDevices()
+	a.saveDevices()
 	a.notify(locales.Removed(a.removing.Peek().Name))
 	a.adding.Set(true)
 	return nil
@@ -409,9 +395,9 @@ func (a *app) unpair() error {
 	cfg := previous
 	cfg.Secret = ""
 	if err := saveConfig(a.path, cfg); err != nil {
-		log.Printf("saving settings: %v", err)
 		return err
 	}
+	a.pause()
 	a.sys.leave(previous)
 	a.cfg.Set(cfg)
 	a.lastSync.Set(time.Time{})
@@ -419,7 +405,6 @@ func (a *app) unpair() error {
 	a.adding.Set(false)
 	a.qr.Set(nil)
 	a.closeInvite()
-	a.pause()
 	a.forgetDevices()
 	return nil
 }
@@ -439,18 +424,19 @@ func (a *app) setRelay(raw string) error {
 	}
 	cfg := previous
 	cfg.Relay = relay
+	if !cfg.paired() {
+		a.cfg.Set(cfg)
+		return nil
+	}
+	if err := saveConfig(a.path, cfg); err != nil {
+		return err
+	}
 	a.cfg.Set(cfg)
-	if cfg.paired() {
-		if err := a.save(); err != nil {
-			a.cfg.Set(previous)
-			return err
-		}
-		a.pairingChanged()
-		a.closeInvite()
-		if a.sync.Peek() != syncPaused {
-			a.pause()
-			a.resume()
-		}
+	a.pairingChanged()
+	a.closeInvite()
+	if a.sync.Peek() != syncPaused {
+		a.pause()
+		a.resume()
 	}
 	return nil
 }

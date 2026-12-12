@@ -32,12 +32,12 @@ import kotlin.concurrent.thread
  * A foreground service, so Android keeps it and its network access while the phone sleeps. It
  * reconnects when the stream drops, goes silent, or the phone switches networks. Writing the
  * clipboard works from the background; reading it doesn't (Android 10+), so sending goes through
- * [SendActivity].
+ * [ClipboardActivity].
  */
 class SyncService : Service() {
     private lateinit var settings: Settings
     private val main = Handler(Looper.getMainLooper())
-    private var listener: Thread? = null
+    private var activePairing: CodePairing.Pairing? = null
     @Volatile private var running = false
     @Volatile private var lastClipAt: Long? = null
     /** Coordinates [connection], backoff waits, [wake], and [reconnectNow]. */
@@ -79,14 +79,17 @@ class SyncService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!settings.paired) {
+        val pairing = settings.pairing
+        if (pairing == null) {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (listener == null) {
+        val previous = activePairing
+        activePairing = pairing
+        if (previous == null) {
             running = true
-            listener = thread(name = "clipsync-listen") { listen() }
-        } else if (intent?.action == ACTION_RECONNECT) {
+            thread(name = "clipsync-listen") { listen() }
+        } else if (!settings.matches(previous)) {
             lastClipAt = null
             updateState(SyncState.Connecting, notify = true)
             reconnectNow()
@@ -105,8 +108,9 @@ class SyncService : Service() {
         running = false
         getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network)
         reconnectNow()
-        val offline = Devices.lostTouch(settings.devices, System.currentTimeMillis())
-        if (offline != settings.devices) {
+        val devices = settings.devices
+        val offline = Devices.lostTouch(devices, System.currentTimeMillis())
+        if (offline != devices) {
             settings.devices = offline
             onDevices?.invoke()
         }
@@ -175,9 +179,9 @@ class SyncService : Service() {
 
     /** Follow the relay's event stream until it ends or fails. */
     private fun stream() {
-        val secret = settings.secret ?: throw Failed(R.string.pair_first)
-        val seal = Seal(secret)
-        val conn = Relay.connect(settings, seal, Relay.EVENTS_PATH).apply {
+        val pairing = settings.pairing ?: throw Failed(R.string.pair_first)
+        val seal = Seal(pairing.secret)
+        val conn = Relay.connect(pairing.relay, settings.device, seal, Relay.EVENTS_PATH).apply {
             // The relay sends a comment every 45 s on an idle stream.
             readTimeout = SILENCE_LIMIT_MS
             setRequestProperty("Accept", "text/event-stream")
@@ -206,8 +210,8 @@ class SyncService : Service() {
                         line.isEmpty() -> {
                             when {
                                 data.isEmpty() -> {}
-                                event == Devices.EVENT -> devicesNews(secret, seal, data.toString())
-                                event == null -> received(seal, id, data.toString())
+                                event == Devices.EVENT -> devicesNews(pairing, seal, data.toString())
+                                event == null -> received(pairing, seal, id, data.toString())
                             }
                             id = null
                             event = null
@@ -228,49 +232,51 @@ class SyncService : Service() {
                 if (connection === conn) connection = null
             }
             conn.disconnect()
-            if (!abort) changeDevices(secret) { Devices.lostTouch(it, System.currentTimeMillis()) }
+            if (!abort) changeDevices(pairing) { Devices.lostTouch(it, System.currentTimeMillis()) }
         }
     }
 
-    private fun devicesNews(secret: String, seal: Seal, data: String) {
+    private fun devicesNews(pairing: CodePairing.Pairing, seal: Seal, data: String) {
         val news = try {
             Devices.parse(seal, settings.device, data, System.currentTimeMillis())
         } catch (e: JSONException) {
             return
         }
-        changeDevices(secret) { Devices.merge(it, news, System.currentTimeMillis()) }
+        changeDevices(pairing) { Devices.merge(it, news, System.currentTimeMillis()) }
     }
 
     /**
      * Update the device list on the main thread, where the app pairs and unpairs, unless the pairing
-     * changed since the stream with [secret] began.
+     * changed since the stream with [pairing] began.
      */
-    private fun changeDevices(secret: String, update: (List<KnownDevice>) -> List<KnownDevice>) {
+    private fun changeDevices(pairing: CodePairing.Pairing, update: (List<KnownDevice>) -> List<KnownDevice>) {
         main.post {
-            if (!running || settings.secret != secret) return@post
-            val devices = update(settings.devices)
-            if (devices == settings.devices) return@post
+            if (!running || !settings.matches(pairing)) return@post
+            val previous = settings.devices
+            val devices = update(previous)
+            if (devices == previous) return@post
             settings.devices = devices
             onDevices?.invoke()
         }
     }
 
-    /** Open a clip and put it on the clipboard. */
-    private fun received(seal: Seal, id: Long?, sealed: String) {
-        if (id != null && id > settings.seen) settings.seen = id
+    private fun received(pairing: CodePairing.Pairing, seal: Seal, id: Long?, sealed: String) {
+        var warning: Message? = null
         val text = try {
             seal.open(sealed, opened)
         } catch (e: Invalid) {
-            setState(SyncState.Connected(lastClipAt, warning = e.reason))
-            return
+            warning = e.reason
+            null
         }
         main.post {
-            if (!running) return@post
-            getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("clipsync", text))
+            if (!running || !settings.matches(pairing)) return@post
+            if (id != null && id > settings.seen) settings.seen = id
+            if (text != null) {
+                getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("clipsync", text))
+                lastClipAt = System.currentTimeMillis()
+            }
+            updateState(SyncState.Connected(lastClipAt, warning), notify = true)
         }
-        val receivedAt = System.currentTimeMillis()
-        lastClipAt = receivedAt
-        setState(SyncState.Connected(receivedAt))
     }
 
     private fun setState(next: SyncState) {
@@ -303,7 +309,7 @@ class SyncService : Service() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
         val send = Notification.Action.Builder(
-            Icon.createWithResource(this, R.drawable.ic_tile), getString(R.string.send_clipboard), SendActivity.clipboardIntent(this),
+            Icon.createWithResource(this, R.drawable.ic_tile), getString(R.string.send_clipboard), ClipboardActivity.clipboardIntent(this),
         ).build()
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_tile)
@@ -318,7 +324,6 @@ class SyncService : Service() {
     companion object {
         private const val CHANNEL = "sync"
         private const val NOTIFICATION = 1
-        private const val ACTION_RECONNECT = "dev.iyazerski.clipsync.RECONNECT"
         private const val MIN_BACKOFF_MS = 1_000L
         private const val MAX_BACKOFF_MS = 30_000L
         /** A stream that lasted this long worked, so the next reconnect starts fast again. */
@@ -338,10 +343,6 @@ class SyncService : Service() {
 
         fun start(context: Context) {
             context.startForegroundService(Intent(context, SyncService::class.java))
-        }
-
-        fun reconnect(context: Context) {
-            context.startForegroundService(Intent(context, SyncService::class.java).setAction(ACTION_RECONNECT))
         }
 
         fun stop(context: Context) {

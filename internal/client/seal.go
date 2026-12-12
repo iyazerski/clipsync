@@ -1,7 +1,6 @@
 package client
 
 import (
-	"bytes"
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/hmac"
@@ -85,14 +84,11 @@ func (k keys) sealProfile(device string, p Profile) string {
 		return r
 	}, strings.ToValidUTF8(p.Name, "")))
 	p.Name = strings.TrimSpace(string(name[:min(len(name), maxName)]))
-	var plain bytes.Buffer
-	encoder := json.NewEncoder(&plain)
-	encoder.SetEscapeHTML(false)
-	encoder.Encode(p)
-	buf := make([]byte, headerSize, headerSize+plain.Len()+tagSize)
+	plain, _ := json.Marshal(p)
+	buf := make([]byte, headerSize, headerSize+len(plain)+tagSize)
 	buf[0] = profileVersion
 	rand.Read(buf[1:headerSize])
-	buf = k.profile.Seal(buf, buf[1:headerSize], plain.Bytes(), []byte(device))
+	buf = k.profile.Seal(buf, buf[1:headerSize], plain, []byte(device))
 	return wireEncoding.EncodeToString(buf)
 }
 
@@ -101,7 +97,7 @@ func (k keys) openProfile(device, sealed string) (Profile, error) {
 	if err != nil || len(buf) < headerSize+tagSize || buf[0] != profileVersion {
 		return Profile{}, errors.New("invalid profile format")
 	}
-	plain, err := k.profile.Open(nil, buf[1:headerSize], buf[headerSize:], []byte(device))
+	plain, err := k.profile.Open(buf[headerSize:headerSize], buf[1:headerSize], buf[headerSize:], []byte(device))
 	if err != nil {
 		return Profile{}, errors.New("can't open the profile: it's from another pairing or device")
 	}

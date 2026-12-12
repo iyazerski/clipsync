@@ -37,13 +37,6 @@ type pairing struct {
 	expiry  *time.Timer
 }
 
-// setSlot fills an empty slot and wakes its readers. The caller holds r.mu.
-func (p *pairing) setSlot(name, value string) {
-	p.slots[name] = value
-	close(p.changed)
-	p.changed = make(chan struct{})
-}
-
 func (r *relay) pairingRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST "+protocol.PairingPath, r.authorize(r.openPairing))
 	mux.HandleFunc("GET "+protocol.PairingPath+"/{nameplate}/{slot}", r.readSlot)
@@ -168,8 +161,8 @@ func (r *relay) readSlot(w http.ResponseWriter, req *http.Request) {
 }
 
 func (p *pairing) ownedBy(req *http.Request) bool {
-	key, _ := strings.CutPrefix(req.Header.Get("Authorization"), "Bearer ")
-	return subtle.ConstantTimeCompare([]byte(key), []byte(p.owner)) == 1
+	key, ok := strings.CutPrefix(req.Header.Get("Authorization"), "Bearer ")
+	return ok && subtle.ConstantTimeCompare([]byte(key), []byte(p.owner)) == 1
 }
 
 // writeSlot fills b, which anyone with the nameplate may, or c, which only the
@@ -195,7 +188,9 @@ func (r *relay) writeSlot(w http.ResponseWriter, req *http.Request) {
 	case p.slots[slot] != "":
 		w.WriteHeader(http.StatusConflict)
 	default:
-		p.setSlot(slot, value)
+		p.slots[slot] = value
+		close(p.changed)
+		p.changed = make(chan struct{})
 		w.WriteHeader(http.StatusNoContent)
 	}
 }

@@ -20,6 +20,17 @@ class Settings(context: Context) {
 
     val relay: String? get() = prefs.getString(RELAY, null)
     val secret: String? get() = prefs.getString(SECRET, null)
+    // Read both values from the same preferences snapshot, even during re-pairing.
+    val pairing: CodePairing.Pairing?
+        get() {
+            val values = prefs.all
+            val relay = values[RELAY] as? String ?: return null
+            val secret = values[SECRET] as? String ?: return null
+            return CodePairing.Pairing(relay, secret)
+        }
+
+    fun matches(pairing: CodePairing.Pairing) = secret == pairing.secret && relay == pairing.relay
+
     val paired: Boolean get() = relay != null && secret != null
 
     /** This phone's id, so the relay doesn't send its own clips back. Made on first use. */
@@ -97,11 +108,7 @@ object Relay {
     /** Thrown when the relay doesn't know this pairing's token. */
     class Refused : Failed(R.string.relay_refused)
 
-    /** A request to [path] with this phone's token and device id. */
-    fun connect(settings: Settings, seal: Seal, path: String): HttpURLConnection =
-        connect(settings.relay ?: throw Failed(R.string.pair_first), settings.device, seal, path)
-
-    private fun connect(relay: String, device: String, seal: Seal, path: String) =
+    fun connect(relay: String, device: String, seal: Seal, path: String) =
         (URL(relay + path).openConnection() as HttpURLConnection).apply {
             connectTimeout = TIMEOUT_MS
             readTimeout = TIMEOUT_MS
@@ -131,9 +138,9 @@ object Relay {
     }
 
     /** Seal [text] and publish it. Blocks on the network. */
-    fun publish(settings: Settings, text: String) {
-        val seal = Seal(settings.secret ?: throw Failed(R.string.pair_first))
-        val connection = connect(settings, seal, CLIP_PATH)
+    fun publish(pairing: CodePairing.Pairing, device: String, text: String) {
+        val seal = Seal(pairing.secret)
+        val connection = connect(pairing.relay, device, seal, CLIP_PATH)
         try {
             connection.requestMethod = "POST"
             connection.doOutput = true
@@ -154,8 +161,9 @@ object Sender {
     fun send(context: Context, text: String?) {
         val app = context.applicationContext
         val settings = Settings(app)
+        val pairing = settings.pairing
         when {
-            !settings.paired -> {
+            pairing == null -> {
                 toast(app, app.getString(R.string.pair_first))
                 app.startActivity(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
@@ -163,7 +171,8 @@ object Sender {
             text.toByteArray(Charsets.UTF_8).size > Relay.MAX_TEXT -> toast(app, app.getString(R.string.too_long))
             else -> executor.execute {
                 try {
-                    Relay.publish(settings, text)
+                    if (!settings.matches(pairing)) return@execute
+                    Relay.publish(pairing, settings.device, text)
                     toast(app, app.getString(R.string.sent))
                 } catch (e: IOException) {
                     toast(app, app.getString(R.string.couldnt_send, app.reason(e)))

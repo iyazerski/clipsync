@@ -774,7 +774,7 @@
     </div>
 
     <div class="shot">
-      <video id="hero-demo" width="2400" height="1200" autoplay loop muted playsinline preload="auto" poster="assets/demo-light-poster.jpg" aria-label="clipsync syncing a meeting link from one Mac to another and an error log from Windows to Android"></video>
+      <video id="hero-demo" width="2400" height="1200" loop muted playsinline preload="none" poster="assets/demo-light-poster.jpg" aria-label="clipsync syncing a meeting link from one Mac to another and an error log from Windows to Android"></video>
     </div>
 
     <section class="section pillars-section" aria-label="Highlights">
@@ -1128,40 +1128,33 @@
       render();
 
       var demo = document.getElementById('hero-demo');
-      if (demo) {
-        var darkMq = window.matchMedia('(prefers-color-scheme: dark)');
-        var phoneMq = window.matchMedia('(max-width: 640px)');
-        var reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-        var current = null;
+      var darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+      var phoneMq = window.matchMedia('(max-width: 640px)');
+      var reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var current = null;
 
-        function syncDemo() {
-          var name = (darkMq.matches ? 'dark' : 'light') + (phoneMq.matches ? '-mobile' : '');
-          if (name !== current) {
-            var resumeAt = demo.currentTime || 0;
-            current = name;
-            demo.poster = 'assets/demo-' + name + '-poster.jpg';
-            demo.src = 'assets/demo-' + name + '.mp4';
-            if (resumeAt > 0 && !reducedMq.matches) {
-              demo.addEventListener('loadedmetadata', function onMeta() {
-                demo.removeEventListener('loadedmetadata', onMeta);
-                try { demo.currentTime = Math.min(resumeAt, demo.duration || resumeAt); } catch (e) {}
-              });
-            }
-          }
-          if (reducedMq.matches) {
-            demo.pause();
-            demo.removeAttribute('autoplay');
-          } else {
-            var p = demo.play();
-            if (p && p.catch) p.catch(function () {});
+      function syncDemo() {
+        var name = (darkMq.matches ? 'dark' : 'light') + (phoneMq.matches ? '-mobile' : '');
+        if (name !== current) {
+          var resumeAt = demo.currentTime || 0;
+          current = name;
+          demo.poster = 'assets/demo-' + name + '-poster.jpg';
+          demo.src = 'assets/demo-' + name + '.mp4';
+          if (resumeAt > 0 && !reducedMq.matches) {
+            demo.currentTime = resumeAt;
           }
         }
-
-        syncDemo();
-        darkMq.addEventListener('change', syncDemo);
-        phoneMq.addEventListener('change', syncDemo);
-        reducedMq.addEventListener('change', syncDemo);
+        if (reducedMq.matches) {
+          demo.pause();
+        } else {
+          demo.play().catch(function () {});
+        }
       }
+
+      syncDemo();
+      darkMq.addEventListener('change', syncDemo);
+      phoneMq.addEventListener('change', syncDemo);
+      reducedMq.addEventListener('change', syncDemo);
 
       document.querySelectorAll('.copy').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -1174,16 +1167,20 @@
       });
 
       var key = 'clipsync_latest_release';
-      var cached = sessionStorage.getItem(key);
-      if (cached) return applyRelease(JSON.parse(cached));
+      try {
+        var cached = sessionStorage.getItem(key);
+        if (cached) return applyRelease(JSON.parse(cached));
+      } catch {
+        // Storage may be blocked even when the release API is available.
+      }
 
       fetch('https://api.github.com/repos/iyazerski/clipsync/releases/latest')
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
           if (!data) return;
           var slim = { tag_name: data.tag_name, assets: data.assets.map(function (a) { return { name: a.name, browser_download_url: a.browser_download_url }; }) };
-          sessionStorage.setItem(key, JSON.stringify(slim));
           applyRelease(slim);
+          sessionStorage.setItem(key, JSON.stringify(slim));
         })
         .catch(function () {});
     })();

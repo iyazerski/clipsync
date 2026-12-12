@@ -248,23 +248,24 @@ func (s *system) refreshTray() {
 	if err := s.tray.SetIcon(icon, template); err != nil {
 		log.Printf("tray: %v", err)
 	}
-	status := locales.TrayNotSetUp()
-	if paired {
-		status = statusLabel(sync)
-	}
+	status := trayStatus(paired, sync)
 	s.tray.SetToolTip("clipsync: " + status)
 	if runtime.GOOS != "windows" {
 		s.tray.SetMenu(s.trayMenu())
 	}
 }
 
+func trayStatus(paired bool, state syncState) string {
+	if !paired {
+		return locales.TrayNotSetUp()
+	}
+	return statusLabel(state)
+}
+
 func (s *system) trayMenu() *mygo.Menu {
 	a := s.a
 	sync, paired, stage := a.sync.Peek(), a.cfg.Peek().paired(), a.updates.Peek().stage
-	status := locales.TrayNotSetUp()
-	if paired {
-		status = statusLabel(sync)
-	}
+	status := trayStatus(paired, sync)
 	click := func(fn func()) func(*mygo.MenuItem, *mygo.Window) {
 		return func(*mygo.MenuItem, *mygo.Window) {
 			if s.win != nil {
@@ -355,7 +356,7 @@ func (s *system) checkUpdates(manual bool) {
 func (s *system) installUpdate() {
 	up := s.update
 	u := s.a.updates.Peek()
-	if up == nil || u.stage == updateInstalling || u.stage == updateReady {
+	if up == nil || u.stage != updateAvailable {
 		return
 	}
 	s.a.setUpdates(func(u *updates) { u.stage = updateInstalling })
@@ -387,15 +388,6 @@ func (s *system) relaunchArgs(args ...string) []string {
 		args = append(args, pausedArg)
 	}
 	return args
-}
-
-// watchUpdates checks for updates a little after launch, then daily.
-func (s *system) watchUpdates() {
-	time.Sleep(30 * time.Second)
-	for {
-		s.post(func() { s.checkUpdates(false) })
-		time.Sleep(24 * time.Hour)
-	}
 }
 
 func appVersion() string { return mygo.App.Version() }
@@ -512,7 +504,18 @@ func main() {
 			}
 		})
 		s.showTray(!s.a.cfg.Peek().HideTray)
-		go s.watchUpdates()
+		if s.a.updates.Peek().enabled {
+			var timer *time.Timer
+			timer = time.AfterFunc(30*time.Second, func() {
+				s.post(func() {
+					if timer != nil {
+						timer.Reset(24 * time.Hour)
+						s.checkUpdates(false)
+					}
+				})
+			})
+			mygo.App.OnQuit(func() { timer.Stop(); timer = nil })
+		}
 		if hidden {
 			// Background launches may never show a window to confirm the update.
 			mygo.Updater.ConfirmStart()

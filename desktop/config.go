@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -83,7 +84,13 @@ func loadConfig(path string) (config, error) {
 	return cfg, nil
 }
 
-func saveConfig(path string, cfg config) error { return writeJSON(path, cfg) }
+func saveConfig(path string, cfg config) error {
+	err := writeJSON(path, cfg)
+	if err != nil {
+		log.Printf("saving settings: %v", err)
+	}
+	return err
+}
 
 // writeJSON replaces path with v in one step, so that a failed write keeps the old file.
 func writeJSON(path string, v any) error {

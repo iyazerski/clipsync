@@ -27,7 +27,7 @@
   const secret = location.hash.slice(1);
   const open = document.getElementById("open");
   if (/^[A-Za-z0-9_-]{43}$/.test(secret)) {
-    open.href = "clipsync://pair?relay=" + encodeURIComponent(location.origin) + "&secret=" + secret;
+    open.href = "clipsync://pair?relay=" + encodeURIComponent(location.origin + location.pathname.replace(/\/pair$/, "")) + "&secret=" + secret;
     history.replaceState(null, "", location.pathname);
   } else {
     document.getElementById("hint").textContent = "This link has no pairing secret. In clipsync on a computer, click Add device and scan its QR code.";

@@ -4,7 +4,6 @@ package dev.iyazerski.clipsync
 
 import android.Manifest
 import android.app.StatusBarManager
-import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -202,6 +201,7 @@ class MainActivity : ComponentActivity() {
     private fun handlePairing(intent: Intent?) {
         if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val link = intent.data?.takeIf { intent.action == Intent.ACTION_VIEW } ?: return
+        if (link.scheme != "clipsync" || link.host != "pair") return
         intent.data = null
         pair(link.getQueryParameter("relay").orEmpty(), link.getQueryParameter("secret").orEmpty())
     }
@@ -216,7 +216,7 @@ class MainActivity : ComponentActivity() {
         devices = settings.devices
         notify(getString(R.string.paired))
         // Android lets only a visible app start the service; onResume starts it otherwise.
-        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) SyncService.reconnect(this)
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) SyncService.start(this)
         setup = readSetup()
     }
 
@@ -232,13 +232,11 @@ class MainActivity : ComponentActivity() {
 
     private fun unpair() {
         SyncService.stop(this)
-        val relay = settings.relay
-        val secret = settings.secret
-        val device = settings.device
-        if (relay != null && secret != null) {
+        settings.pairing?.let { pairing ->
+            val device = settings.device
             thread(name = "clipsync-leave") {
                 try {
-                    Relay.leave(relay, secret, device)
+                    Relay.leave(pairing.relay, pairing.secret, device)
                 } catch (e: IOException) {
                     // The others list this phone as offline until their list forgets it.
                 }
@@ -251,11 +249,6 @@ class MainActivity : ComponentActivity() {
 
     private fun notify(message: String) {
         lifecycleScope.launch { snackbar.showSnackbar(message) }
-    }
-
-    private fun sendClipboard() {
-        val clip = getSystemService(ClipboardManager::class.java).primaryClip
-        Sender.send(this, clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString())
     }
 
     private fun addTile() {
@@ -873,14 +866,14 @@ class JoinModel : ViewModel() {
         busy = true
         error = null
         viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) { runCatching { CodePairing.join(relay, code) } }
-            busy = false
-            result.onSuccess { joined = it }.onFailure { e ->
-                error = when (e) {
-                    is Failed -> e.reason
-                    is IOException -> Message(R.string.code_offline, listOf(URI(relay).host))
-                    else -> throw e
-                }
+            try {
+                joined = withContext(Dispatchers.IO) { CodePairing.join(relay, code) }
+            } catch (e: Failed) {
+                error = e.reason
+            } catch (e: IOException) {
+                error = Message(R.string.code_offline, listOf(URI(relay).host))
+            } finally {
+                busy = false
             }
         }
     }
