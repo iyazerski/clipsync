@@ -9,6 +9,7 @@ revision() {
     -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}'
 }
 
+# Traefik may still route to old pods briefly after a rollout.
 smoke() {
   local failed=0 expected url code attempt
   while [ "$#" -ge 2 ]; do
@@ -30,7 +31,6 @@ smoke() {
   return "${failed}"
 }
 
-# Roll workloads back to the recorded release, skipping those that were new or unchanged.
 case "${1:-}" in
   record)
     revision --ignore-not-found > "$STATE_FILE"
