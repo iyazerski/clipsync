@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap desktop rescap">
+  <Identity Name="IharYazerski.clipsync-ClipboardSync" Publisher="CN=21C6DCF9-42DA-498D-9432-01D4F907765B"
+            Version="@VERSION@" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>clipsync - Clipboard Sync</DisplayName>
+    <PublisherDisplayName>Ihar Yazerski</PublisherDisplayName>
+    <Logo>Assets\Logo50.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-US" />
+  </Resources>
+  <Applications>
+    <Application Id="clipsync" Executable="clipsync.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="clipsync" Description="Copy on one device, paste on another"
+                          BackgroundColor="transparent" Square44x44Logo="Assets\Logo44.png"
+                          Square150x150Logo="Assets\Logo150.png" />
+      <Extensions>
+        <desktop:Extension Category="windows.startupTask" Executable="clipsync.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="ClipsyncStartupTask" Enabled="false" DisplayName="clipsync" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

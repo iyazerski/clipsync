@@ -15,7 +15,9 @@ func newPasteboard() (syncer.Board, error) {
 	return nil, errors.New("clipsync syncs the clipboard on macOS and Windows only")
 }
 
-func removeCLIAgent() (bool, error) { return false, nil }
+func openAtLogin() bool         { return false }
+func setOpenAtLogin(bool) error { return nil }
+func wasOpenedAtLogin() bool    { return false }
 
 func computerName() string {
 	name, _ := os.Hostname()

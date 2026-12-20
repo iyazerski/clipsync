@@ -68,3 +68,39 @@ jobs:
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           ./gradlew --no-daemon lintRelease testDebugUnitTest
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Test Windows desktop package
+        run: go test -mod=readonly ./desktop
+      - name: Build and verify Microsoft Store package
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          go tool mygo build -platform windows/amd64 -skip-installer -version 0.3.2 desktop
+          ./scripts/windows-msix.ps1 -Version 0.3.2 -ExePath desktop/build/windows-amd64/clipsync.exe -OutPath dist/clipsync.msix
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $package = [IO.Compression.ZipFile]::OpenRead((Resolve-Path dist/clipsync.msix))
+          try {
+            foreach ($path in "clipsync.exe", "Assets/Logo44.png", "Assets/Logo50.png", "Assets/Logo150.png", "AppxManifest.xml") {
+              if (!$package.GetEntry($path)) { throw "Missing $path in MSIX" }
+            }
+            $manifest = [xml]::new()
+            $manifest.Load($package.GetEntry("AppxManifest.xml").Open())
+            if ($manifest.Package.Identity.Version -ne "1.3.2.0") { throw "Wrong Store version: $($manifest.Package.Identity.Version)" }
+            if ($manifest.Package.Identity.Name -ne "IharYazerski.clipsync-ClipboardSync") { throw "Wrong Package Identity Name" }
+          } finally {
+            $package.Dispose()
+          }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: clipsync-windows-msix
+          path: dist/clipsync.msix
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error

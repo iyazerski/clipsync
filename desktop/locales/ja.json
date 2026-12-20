@@ -102,6 +102,7 @@
   "updateAvailable": "バージョン {version} が利用できます",
   "updateDownloading": "バージョン {version} をダウンロードしています…",
   "updateReady": "バージョン {version} の準備ができました",
+  "updatesViaStore": "Microsoft Store からアップデート",
   "updateFailed": "アップデートできませんでした。あとでもう一度お試しください。",
   "updateInstall": "インストール",
   "updateRestart": "再起動してアップデート",

@@ -84,7 +84,7 @@ jobs:
           ## Install
 
           - **Mac:** [clipsync-$VERSION.dmg](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync-$VERSION.dmg) · \`brew install --cask iyazerski/tap/clipsync\`
-          - **Windows:** [clipsync-setup-$VERSION-amd64.exe](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync-setup-$VERSION-amd64.exe) · \`irm https://github.com/$GH_REPO/releases/latest/download/install.ps1 | iex\`
+          - **Windows (10/11):** [Microsoft Store](https://apps.microsoft.com/detail/9PDND1VDFLN2)
           - **Android (14+):** [clipsync.apk](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync.apk)
 
           See [install notes](https://github.com/$GH_REPO#install) and [download verification](https://github.com/$GH_REPO/blob/main/SECURITY.md#check-a-download).
@@ -92,58 +92,23 @@ jobs:
             } | gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "clipsync v$VERSION" --notes-file -
           fi
 
-  desktop:
+  macos:
     needs: version
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
+    name: macOS
+    runs-on: macos-latest
     timeout-minutes: 30
     permissions:
       contents: write
     env:
       VERSION: ${{ needs.version.outputs.version }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # Disk images need macOS.
-          - { name: macOS, os: macos-latest, platform: darwin/universal }
-          - { name: Windows, os: ubuntu-latest, platform: windows/amd64 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - name: Install NSIS, for the Windows installer
-        if: matrix.name == 'Windows'
-        run: sudo apt-get update && sudo apt-get install -y nsis
-      - name: Leave Hindi out of the Windows installer
-        if: matrix.name == 'Windows'
-        # NSIS has no Hindi, and mygo build stops on a language it lacks. The app
-        # embeds desktop/locales itself, so only the installer falls back to English.
-        run: |
-          mkdir -p desktop/build/installer-locales
-          cp desktop/locales/*.json desktop/build/installer-locales/
-          rm desktop/build/installer-locales/hi.json
-          jq '.i18n.dir = "build/installer-locales"' desktop/mygo.json > "$RUNNER_TEMP/mygo.json"
-          mv "$RUNNER_TEMP/mygo.json" desktop/mygo.json
-      - name: Give the Windows installer a product name and version
-        if: matrix.name == 'Windows'
-        # MyGo sets them on the app but not on its installer.
-        run: |
-          cat > desktop/build/installer-version.nsh <<EOF
-          VIProductVersion "$VERSION.0"
-          VIAddVersionKey /LANG=\${LANG_ENGLISH} "ProductName" "clipsync"
-          VIAddVersionKey /LANG=\${LANG_ENGLISH} "ProductVersion" "$VERSION"
-          VIAddVersionKey /LANG=\${LANG_ENGLISH} "FileVersion" "$VERSION"
-          VIAddVersionKey /LANG=\${LANG_ENGLISH} "FileDescription" "clipsync Setup"
-          VIAddVersionKey /LANG=\${LANG_ENGLISH} "LegalCopyright" "$(jq -r .copyright desktop/mygo.json)"
-          EOF
-          jq '.windows.installerInclude = "build/installer-version.nsh"' desktop/mygo.json > "$RUNNER_TEMP/mygo.json"
-          mv "$RUNNER_TEMP/mygo.json" desktop/mygo.json
       # Apple Developer ID Application certificate (bundles G2 intermediate CA)
       # for Gatekeeper-trusted signing and notarization.
       - name: Import signing certificate and notary credentials
-        if: matrix.name == 'macOS'
         env:
           CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
           CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
@@ -210,9 +175,8 @@ jobs:
             jq --arg keychain "$NOTARY_KEYCHAIN" '.macos.notarize = {keychainProfile: "notary", keychain: $keychain}' desktop/mygo.json > "$RUNNER_TEMP/mygo.json"
             mv "$RUNNER_TEMP/mygo.json" desktop/mygo.json
           fi
-          go tool mygo build -platform "${{ matrix.platform }}" $upload desktop
+          go tool mygo build -platform darwin/universal $upload desktop
       - name: Verify macOS signing and notarization
-        if: matrix.name == 'macOS'
         run: |
           app="desktop/build/darwin-universal/clipsync.app"
           dmg="desktop/build/darwin-universal/clipsync-$VERSION.dmg"
@@ -244,12 +208,35 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: env.PUBLISH != 'true'
         with:
-          name: ${{ matrix.name }}
-          path: |
-            desktop/build/*/*.dmg
-            desktop/build/*/*setup*.exe
+          name: macOS
+          path: desktop/build/*/*.dmg
           compression-level: 0
           retention-days: 7
+          if-no-files-found: error
+
+  # Partner Center signs the MSIX. Never attach the unsigned package to GitHub releases.
+  windows-store:
+    needs: version
+    name: Windows (Microsoft Store)
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Build Windows executable
+        run: go tool mygo build -platform windows/amd64 -skip-installer -version "$env:VERSION" desktop
+      - name: Build Microsoft Store package
+        run: ./scripts/windows-msix.ps1 -Version $env:VERSION -ExePath desktop/build/windows-amd64/clipsync.exe -OutPath dist/clipsync.msix
+      - uses: actions/upload-artifact@v7
+        with:
+          name: clipsync-${{ needs.version.outputs.version }}-store
+          path: dist/clipsync.msix
+          compression-level: 0
+          retention-days: 14
           if-no-files-found: error
 
   android:
@@ -302,10 +289,11 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [version, desktop, android]
+    needs: [version, macos, windows-store, android]
     if: >-
       ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.publish
-      && needs.desktop.result == 'success' && needs.android.result == 'success' }}
+      && needs.macos.result == 'success' && needs.windows-store.result == 'success'
+      && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -320,11 +308,7 @@ jobs:
       - name: Check the release
         id: check
         run: |
-          # Both desktop jobs merge their lines into SHA256SUMS. If they upload at the
-          # same moment, one can drop the other's. Verify both platforms are present
-          # before publishing and updating the Homebrew cask.
           sums=$(gh release download "v$VERSION" --pattern SHA256SUMS --output -)
-          grep -q "setup-$VERSION-amd64\.exe$" <<< "$sums"
           mac_sha=$(awk -v f="clipsync-$VERSION-darwin-universal.tar.gz" '{ sub(/^\*/, "", $2); if ($2 == f) print $1 }' <<< "$sums")
           test -n "$mac_sha"
           echo "mac_sha=$mac_sha" >> "$GITHUB_OUTPUT"
@@ -353,3 +337,27 @@ jobs:
               commit -am "Update clipsync to $VERSION"
             git push
           fi
+
+  windows-store-submit:
+    needs: [version, windows-store, publish]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.publish
+      && needs.windows-store.result == 'success' && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      MSIX_PATH: dist/clipsync.msix
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: clipsync-${{ needs.version.outputs.version }}-store
+          path: dist
+      - name: Submit to Microsoft Store
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          RELEASE_NOTES: "See https://github.com/${{ github.repository }}/releases/tag/v${{ needs.version.outputs.version }}"
+        run: ./scripts/windows-store-submit.sh

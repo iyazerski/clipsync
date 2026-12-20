@@ -10,7 +10,7 @@ Include what you found, how to reproduce it, and the version (in the app's **Set
 
 ## Supported versions
 
-Only the latest release gets fixes. Computers update themselves, or from **Check for updates** in the app's **Settings**. Use **Check for updates** in the phone app, and run `docker compose pull && docker compose up -d` on the relay.
+Only the latest release gets fixes. Mac updates itself, or from **Check for updates** in the app's **Settings**. On Windows, clipsync is distributed through the Microsoft Store, which manages its updates. Use **Check for updates** in the phone app, and run `docker compose pull && docker compose up -d` on the relay.
 
 ## How clips are protected
 
@@ -42,10 +42,10 @@ Only the latest release gets fixes. Computers update themselves, or from **Check
 
 - Every release is built by [GitHub Actions](.github/workflows/release.yml) from the public source. The workflow attests each download, so anyone can check which commit and workflow run built it.
 - Every desktop update is signed with an Ed25519 key that only the release workflow holds. The app and `install.sh` install an update only if its signature matches the public key built into the app.
-- `SHA256SUMS` in every release lists the checksums of the desktop downloads. `install.ps1` refuses a Windows setup that doesn't match it.
+- `SHA256SUMS` in every release lists the checksums of the macOS downloads.
 - Every APK is signed with the same key, so Android installs an update only if it comes from the same source.
 - Every macOS release is signed with Apple Developer ID (`78AKVJ55P3`) and notarized by Apple.
-- Windows installers aren't Authenticode-signed yet.
+- Windows releases are distributed through the Microsoft Store and rely on Microsoft's package signature.
 
 ## Check a download
 
@@ -55,7 +55,7 @@ With the [GitHub CLI](https://cli.github.com), check that a file came from this 
 gh attestation verify clipsync-0.2.6.dmg --repo iyazerski/clipsync
 ```
 
-This works for the `.dmg`, the Windows setup, the update archives, and `clipsync.apk` from v0.2.6 on. It prints the commit and the workflow run that built the file.
+This works for the `.dmg`, the macOS update archives, and `clipsync.apk` from v0.2.6 on. It prints the commit and the workflow run that built the file.
 
 Without the GitHub CLI, compare the file's SHA-256 with the release's `SHA256SUMS` (`shasum -a 256 <file>` on a Mac, `Get-FileHash <file>` in PowerShell).
 

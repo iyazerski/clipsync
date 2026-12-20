@@ -120,6 +120,7 @@
   "updateAvailable": "Version {version} ist verfügbar",
   "updateDownloading": "Version {version} wird geladen …",
   "updateReady": "Version {version} ist bereit",
+  "updatesViaStore": "Updates über den Microsoft Store",
   "updateFailed": "Aktualisierung fehlgeschlagen. Versuche es später erneut.",
   "updateInstall": "Installieren",
   "updateRestart": "Zum Aktualisieren neu starten",

@@ -120,6 +120,7 @@
   "updateAvailable": "Доступна версия {version}",
   "updateDownloading": "Загрузка версии {version}…",
   "updateReady": "Версия {version} готова",
+  "updatesViaStore": "Обновления через Microsoft Store",
   "updateFailed": "Не удалось обновить. Попробуйте позже.",
   "updateInstall": "Установить",
   "updateRestart": "Перезапустить для обновления",
