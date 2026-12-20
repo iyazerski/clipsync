@@ -39,7 +39,7 @@ func In(locale string) Messages { return Messages{locale} }
 // WelcomeTitle says "Welcome to clipsync"
 // in the language the app shows.
 func WelcomeTitle() string {
-	return i18n.Say(func(l string) string { return In(l).WelcomeTitle() })
+	return Catalog.Say("welcomeTitle", nil)
 }
 
 // WelcomeTitle says "Welcome to clipsync"
@@ -51,7 +51,7 @@ func (msgs Messages) WelcomeTitle() string {
 // WelcomeIntro says "Copy on one device, paste on another. Your clipboard is encrypted before it leaves this computer."
 // in the language the app shows.
 func WelcomeIntro() string {
-	return i18n.Say(func(l string) string { return In(l).WelcomeIntro() })
+	return Catalog.Say("welcomeIntro", nil)
 }
 
 // WelcomeIntro says "Copy on one device, paste on another. Your clipboard is encrypted before it leaves this computer."
@@ -63,7 +63,7 @@ func (msgs Messages) WelcomeIntro() string {
 // WelcomeFirst says "Set up my first device"
 // in the language the app shows.
 func WelcomeFirst() string {
-	return i18n.Say(func(l string) string { return In(l).WelcomeFirst() })
+	return Catalog.Say("welcomeFirst", nil)
 }
 
 // WelcomeFirst says "Set up my first device"
@@ -75,7 +75,7 @@ func (msgs Messages) WelcomeFirst() string {
 // WelcomeFirstDetail says "Start here if clipsync isn't on any of your devices yet"
 // in the language the app shows.
 func WelcomeFirstDetail() string {
-	return i18n.Say(func(l string) string { return In(l).WelcomeFirstDetail() })
+	return Catalog.Say("welcomeFirstDetail", nil)
 }
 
 // WelcomeFirstDetail says "Start here if clipsync isn't on any of your devices yet"
@@ -87,7 +87,7 @@ func (msgs Messages) WelcomeFirstDetail() string {
 // WelcomeJoin says "Join my other devices"
 // in the language the app shows.
 func WelcomeJoin() string {
-	return i18n.Say(func(l string) string { return In(l).WelcomeJoin() })
+	return Catalog.Say("welcomeJoin", nil)
 }
 
 // WelcomeJoin says "Join my other devices"
@@ -99,7 +99,7 @@ func (msgs Messages) WelcomeJoin() string {
 // WelcomeJoinDetail says "Enter a code from a device that runs clipsync"
 // in the language the app shows.
 func WelcomeJoinDetail() string {
-	return i18n.Say(func(l string) string { return In(l).WelcomeJoinDetail() })
+	return Catalog.Say("welcomeJoinDetail", nil)
 }
 
 // WelcomeJoinDetail says "Enter a code from a device that runs clipsync"
@@ -111,7 +111,7 @@ func (msgs Messages) WelcomeJoinDetail() string {
 // WelcomeOwnRelay says "Use your own relay"
 // in the language the app shows.
 func WelcomeOwnRelay() string {
-	return i18n.Say(func(l string) string { return In(l).WelcomeOwnRelay() })
+	return Catalog.Say("welcomeOwnRelay", nil)
 }
 
 // WelcomeOwnRelay says "Use your own relay"
@@ -125,7 +125,7 @@ func (msgs Messages) WelcomeOwnRelay() string {
 //
 // A link on the welcome page, when the user chose a relay of their own.
 func WelcomeRelay(host string) string {
-	return i18n.Say(func(l string) string { return In(l).WelcomeRelay(host) })
+	return Catalog.Say("welcomeRelay", map[string]any{"host": host})
 }
 
 // WelcomeRelay says "Relay: {host}"
@@ -139,7 +139,7 @@ func (msgs Messages) WelcomeRelay(host string) string {
 // JoinTitle says "Join your devices"
 // in the language the app shows.
 func JoinTitle() string {
-	return i18n.Say(func(l string) string { return In(l).JoinTitle() })
+	return Catalog.Say("joinTitle", nil)
 }
 
 // JoinTitle says "Join your devices"
@@ -151,7 +151,7 @@ func (msgs Messages) JoinTitle() string {
 // JoinIntro says "On a device that already runs clipsync, choose Add device. Then enter the code it shows here, or paste its pairing link."
 // in the language the app shows.
 func JoinIntro() string {
-	return i18n.Say(func(l string) string { return In(l).JoinIntro() })
+	return Catalog.Say("joinIntro", nil)
 }
 
 // JoinIntro says "On a device that already runs clipsync, choose Add device. Then enter the code it shows here, or paste its pairing link."
@@ -163,7 +163,7 @@ func (msgs Messages) JoinIntro() string {
 // JoinLink says "Code or pairing link"
 // in the language the app shows.
 func JoinLink() string {
-	return i18n.Say(func(l string) string { return In(l).JoinLink() })
+	return Catalog.Say("joinLink", nil)
 }
 
 // JoinLink says "Code or pairing link"
@@ -175,7 +175,7 @@ func (msgs Messages) JoinLink() string {
 // JoinInvalid says "Enter the code from your other device, such as 42 183 059, or paste its pairing link."
 // in the language the app shows.
 func JoinInvalid() string {
-	return i18n.Say(func(l string) string { return In(l).JoinInvalid() })
+	return Catalog.Say("joinInvalid", nil)
 }
 
 // JoinInvalid says "Enter the code from your other device, such as 42 183 059, or paste its pairing link."
@@ -187,7 +187,7 @@ func (msgs Messages) JoinInvalid() string {
 // JoinWrongCode says "That code didn't work. Check it, or get a new code on your other device."
 // in the language the app shows.
 func JoinWrongCode() string {
-	return i18n.Say(func(l string) string { return In(l).JoinWrongCode() })
+	return Catalog.Say("joinWrongCode", nil)
 }
 
 // JoinWrongCode says "That code didn't work. Check it, or get a new code on your other device."
@@ -199,7 +199,7 @@ func (msgs Messages) JoinWrongCode() string {
 // JoinCodeGone says "That code has expired or was already used. Get a new code on your other device."
 // in the language the app shows.
 func JoinCodeGone() string {
-	return i18n.Say(func(l string) string { return In(l).JoinCodeGone() })
+	return Catalog.Say("joinCodeGone", nil)
 }
 
 // JoinCodeGone says "That code has expired or was already used. Get a new code on your other device."
@@ -211,7 +211,7 @@ func (msgs Messages) JoinCodeGone() string {
 // JoinOffline says "Can't reach {host}. Check your connection and try again."
 // in the language the app shows.
 func JoinOffline(host string) string {
-	return i18n.Say(func(l string) string { return In(l).JoinOffline(host) })
+	return Catalog.Say("joinOffline", map[string]any{"host": host})
 }
 
 // JoinOffline says "Can't reach {host}. Check your connection and try again."
@@ -223,7 +223,7 @@ func (msgs Messages) JoinOffline(host string) string {
 // JoinButton says "Join"
 // in the language the app shows.
 func JoinButton() string {
-	return i18n.Say(func(l string) string { return In(l).JoinButton() })
+	return Catalog.Say("joinButton", nil)
 }
 
 // JoinButton says "Join"
@@ -235,7 +235,7 @@ func (msgs Messages) JoinButton() string {
 // Joining says "Joining…"
 // in the language the app shows.
 func Joining() string {
-	return i18n.Say(func(l string) string { return In(l).Joining() })
+	return Catalog.Say("joining", nil)
 }
 
 // Joining says "Joining…"
@@ -247,7 +247,7 @@ func (msgs Messages) Joining() string {
 // Joined says "Paired. Copy something to try it."
 // in the language the app shows.
 func Joined() string {
-	return i18n.Say(func(l string) string { return In(l).Joined() })
+	return Catalog.Say("joined", nil)
 }
 
 // Joined says "Paired. Copy something to try it."
@@ -259,7 +259,7 @@ func (msgs Messages) Joined() string {
 // Paste says "Paste"
 // in the language the app shows.
 func Paste() string {
-	return i18n.Say(func(l string) string { return In(l).Paste() })
+	return Catalog.Say("paste", nil)
 }
 
 // Paste says "Paste"
@@ -271,7 +271,7 @@ func (msgs Messages) Paste() string {
 // Back says "Back"
 // in the language the app shows.
 func Back() string {
-	return i18n.Say(func(l string) string { return In(l).Back() })
+	return Catalog.Say("back", nil)
 }
 
 // Back says "Back"
@@ -283,7 +283,7 @@ func (msgs Messages) Back() string {
 // ReadyTitle says "You're set up"
 // in the language the app shows.
 func ReadyTitle() string {
-	return i18n.Say(func(l string) string { return In(l).ReadyTitle() })
+	return Catalog.Say("readyTitle", nil)
 }
 
 // ReadyTitle says "You're set up"
@@ -295,7 +295,7 @@ func (msgs Messages) ReadyTitle() string {
 // ReadyIntro says "Now add your phone or another computer. You can also do it later from Devices."
 // in the language the app shows.
 func ReadyIntro() string {
-	return i18n.Say(func(l string) string { return In(l).ReadyIntro() })
+	return Catalog.Say("readyIntro", nil)
 }
 
 // ReadyIntro says "Now add your phone or another computer. You can also do it later from Devices."
@@ -307,7 +307,7 @@ func (msgs Messages) ReadyIntro() string {
 // PasteboardNote says "When another device sends text for the first time, macOS may ask whether clipsync can paste. Click Allow, so it can k…"
 // in the language the app shows.
 func PasteboardNote() string {
-	return i18n.Say(func(l string) string { return In(l).PasteboardNote() })
+	return Catalog.Say("pasteboardNote", nil)
 }
 
 // PasteboardNote says "When another device sends text for the first time, macOS may ask whether clipsync can paste. Click Allow, so it can k…"
@@ -319,7 +319,7 @@ func (msgs Messages) PasteboardNote() string {
 // Done says "Done"
 // in the language the app shows.
 func Done() string {
-	return i18n.Say(func(l string) string { return In(l).Done() })
+	return Catalog.Say("done", nil)
 }
 
 // Done says "Done"
@@ -331,7 +331,7 @@ func (msgs Messages) Done() string {
 // AddTitle says "Add a device"
 // in the language the app shows.
 func AddTitle() string {
-	return i18n.Say(func(l string) string { return In(l).AddTitle() })
+	return Catalog.Say("addTitle", nil)
 }
 
 // AddTitle says "Add a device"
@@ -343,7 +343,7 @@ func (msgs Messages) AddTitle() string {
 // AddPhone says "Phone"
 // in the language the app shows.
 func AddPhone() string {
-	return i18n.Say(func(l string) string { return In(l).AddPhone() })
+	return Catalog.Say("addPhone", nil)
 }
 
 // AddPhone says "Phone"
@@ -355,7 +355,7 @@ func (msgs Messages) AddPhone() string {
 // AddComputer says "Computer"
 // in the language the app shows.
 func AddComputer() string {
-	return i18n.Say(func(l string) string { return In(l).AddComputer() })
+	return Catalog.Say("addComputer", nil)
 }
 
 // AddComputer says "Computer"
@@ -367,7 +367,7 @@ func (msgs Messages) AddComputer() string {
 // PhoneStep1 says "Scan this QR code with your Android phone's camera"
 // in the language the app shows.
 func PhoneStep1() string {
-	return i18n.Say(func(l string) string { return In(l).PhoneStep1() })
+	return Catalog.Say("phoneStep1", nil)
 }
 
 // PhoneStep1 says "Scan this QR code with your Android phone's camera"
@@ -379,7 +379,7 @@ func (msgs Messages) PhoneStep1() string {
 // PhoneStep2 says "Download the clipsync app if you don't have it yet"
 // in the language the app shows.
 func PhoneStep2() string {
-	return i18n.Say(func(l string) string { return In(l).PhoneStep2() })
+	return Catalog.Say("phoneStep2", nil)
 }
 
 // PhoneStep2 says "Download the clipsync app if you don't have it yet"
@@ -391,7 +391,7 @@ func (msgs Messages) PhoneStep2() string {
 // PhoneStep3 says "Tap Open clipsync to pair"
 // in the language the app shows.
 func PhoneStep3() string {
-	return i18n.Say(func(l string) string { return In(l).PhoneStep3() })
+	return Catalog.Say("phoneStep3", nil)
 }
 
 // PhoneStep3 says "Tap Open clipsync to pair"
@@ -403,7 +403,7 @@ func (msgs Messages) PhoneStep3() string {
 // PhoneNote says "Only Android phones are supported for now."
 // in the language the app shows.
 func PhoneNote() string {
-	return i18n.Say(func(l string) string { return In(l).PhoneNote() })
+	return Catalog.Say("phoneNote", nil)
 }
 
 // PhoneNote says "Only Android phones are supported for now."
@@ -417,7 +417,7 @@ func (msgs Messages) PhoneNote() string {
 //
 // Enter a code is the button in the Android app, as there.
 func PhoneCode() string {
-	return i18n.Say(func(l string) string { return In(l).PhoneCode() })
+	return Catalog.Say("phoneCode", nil)
 }
 
 // PhoneCode says "No camera? In the app, tap Enter a code and type this one:"
@@ -431,7 +431,7 @@ func (msgs Messages) PhoneCode() string {
 // QrLabel says "QR code of the pairing link"
 // in the language the app shows.
 func QrLabel() string {
-	return i18n.Say(func(l string) string { return In(l).QrLabel() })
+	return Catalog.Say("qrLabel", nil)
 }
 
 // QrLabel says "QR code of the pairing link"
@@ -443,7 +443,7 @@ func (msgs Messages) QrLabel() string {
 // ComputerStep1 says "Download clipsync on the other computer"
 // in the language the app shows.
 func ComputerStep1() string {
-	return i18n.Say(func(l string) string { return In(l).ComputerStep1() })
+	return Catalog.Say("computerStep1", nil)
 }
 
 // ComputerStep1 says "Download clipsync on the other computer"
@@ -455,7 +455,7 @@ func (msgs Messages) ComputerStep1() string {
 // ComputerStep2 says "Open it and choose Join my other devices"
 // in the language the app shows.
 func ComputerStep2() string {
-	return i18n.Say(func(l string) string { return In(l).ComputerStep2() })
+	return Catalog.Say("computerStep2", nil)
 }
 
 // ComputerStep2 says "Open it and choose Join my other devices"
@@ -467,7 +467,7 @@ func (msgs Messages) ComputerStep2() string {
 // ComputerStep3 says "Enter this code there"
 // in the language the app shows.
 func ComputerStep3() string {
-	return i18n.Say(func(l string) string { return In(l).ComputerStep3() })
+	return Catalog.Say("computerStep3", nil)
 }
 
 // ComputerStep3 says "Enter this code there"
@@ -479,7 +479,7 @@ func (msgs Messages) ComputerStep3() string {
 // OrLink says "Can't use a code? Paste this pairing link instead."
 // in the language the app shows.
 func OrLink() string {
-	return i18n.Say(func(l string) string { return In(l).OrLink() })
+	return Catalog.Say("orLink", nil)
 }
 
 // OrLink says "Can't use a code? Paste this pairing link instead."
@@ -491,7 +491,7 @@ func (msgs Messages) OrLink() string {
 // CodeOpening says "Making a code…"
 // in the language the app shows.
 func CodeOpening() string {
-	return i18n.Say(func(l string) string { return In(l).CodeOpening() })
+	return Catalog.Say("codeOpening", nil)
 }
 
 // CodeOpening says "Making a code…"
@@ -503,7 +503,7 @@ func (msgs Messages) CodeOpening() string {
 // CodeFailed says "Can't make a code. Check your connection."
 // in the language the app shows.
 func CodeFailed() string {
-	return i18n.Say(func(l string) string { return In(l).CodeFailed() })
+	return Catalog.Say("codeFailed", nil)
 }
 
 // CodeFailed says "Can't make a code. Check your connection."
@@ -515,7 +515,7 @@ func (msgs Messages) CodeFailed() string {
 // CodeNew says "New code"
 // in the language the app shows.
 func CodeNew() string {
-	return i18n.Say(func(l string) string { return In(l).CodeNew() })
+	return Catalog.Say("codeNew", nil)
 }
 
 // CodeNew says "New code"
@@ -530,7 +530,7 @@ func (msgs Messages) CodeNew() string {
 // About the pairing code: it pairs one device, and expires after 10
 // minutes.
 func CodeOnce() string {
-	return i18n.Say(func(l string) string { return In(l).CodeOnce() })
+	return Catalog.Say("codeOnce", nil)
 }
 
 // CodeOnce says "Works once, for 10 minutes."
@@ -545,7 +545,7 @@ func (msgs Messages) CodeOnce() string {
 // CodeJoined says "A device joined. This new code is for the next one."
 // in the language the app shows.
 func CodeJoined() string {
-	return i18n.Say(func(l string) string { return In(l).CodeJoined() })
+	return Catalog.Say("codeJoined", nil)
 }
 
 // CodeJoined says "A device joined. This new code is for the next one."
@@ -557,7 +557,7 @@ func (msgs Messages) CodeJoined() string {
 // CodeWrong says "Someone entered a wrong code, so it stopped working."
 // in the language the app shows.
 func CodeWrong() string {
-	return i18n.Say(func(l string) string { return In(l).CodeWrong() })
+	return Catalog.Say("codeWrong", nil)
 }
 
 // CodeWrong says "Someone entered a wrong code, so it stopped working."
@@ -569,7 +569,7 @@ func (msgs Messages) CodeWrong() string {
 // CopyDownloadLink says "Copy download link"
 // in the language the app shows.
 func CopyDownloadLink() string {
-	return i18n.Say(func(l string) string { return In(l).CopyDownloadLink() })
+	return Catalog.Say("copyDownloadLink", nil)
 }
 
 // CopyDownloadLink says "Copy download link"
@@ -581,7 +581,7 @@ func (msgs Messages) CopyDownloadLink() string {
 // CopyLink says "Copy link"
 // in the language the app shows.
 func CopyLink() string {
-	return i18n.Say(func(l string) string { return In(l).CopyLink() })
+	return Catalog.Say("copyLink", nil)
 }
 
 // CopyLink says "Copy link"
@@ -593,7 +593,7 @@ func (msgs Messages) CopyLink() string {
 // ShowLink says "Show link"
 // in the language the app shows.
 func ShowLink() string {
-	return i18n.Say(func(l string) string { return In(l).ShowLink() })
+	return Catalog.Say("showLink", nil)
 }
 
 // ShowLink says "Show link"
@@ -605,7 +605,7 @@ func (msgs Messages) ShowLink() string {
 // HideLink says "Hide link"
 // in the language the app shows.
 func HideLink() string {
-	return i18n.Say(func(l string) string { return In(l).HideLink() })
+	return Catalog.Say("hideLink", nil)
 }
 
 // HideLink says "Hide link"
@@ -617,7 +617,7 @@ func (msgs Messages) HideLink() string {
 // Copied says "Copied"
 // in the language the app shows.
 func Copied() string {
-	return i18n.Say(func(l string) string { return In(l).Copied() })
+	return Catalog.Say("copied", nil)
 }
 
 // Copied says "Copied"
@@ -629,7 +629,7 @@ func (msgs Messages) Copied() string {
 // SecretWarning says "Anyone with this code or link can join your devices. Share them only with your own devices."
 // in the language the app shows.
 func SecretWarning() string {
-	return i18n.Say(func(l string) string { return In(l).SecretWarning() })
+	return Catalog.Say("secretWarning", nil)
 }
 
 // SecretWarning says "Anyone with this code or link can join your devices. Share them only with your own devices."
@@ -641,7 +641,7 @@ func (msgs Messages) SecretWarning() string {
 // NavDevices says "Devices"
 // in the language the app shows.
 func NavDevices() string {
-	return i18n.Say(func(l string) string { return In(l).NavDevices() })
+	return Catalog.Say("navDevices", nil)
 }
 
 // NavDevices says "Devices"
@@ -653,7 +653,7 @@ func (msgs Messages) NavDevices() string {
 // NavSettings says "Settings"
 // in the language the app shows.
 func NavSettings() string {
-	return i18n.Say(func(l string) string { return In(l).NavSettings() })
+	return Catalog.Say("navSettings", nil)
 }
 
 // NavSettings says "Settings"
@@ -665,7 +665,7 @@ func (msgs Messages) NavSettings() string {
 // AddDevice says "Add device"
 // in the language the app shows.
 func AddDevice() string {
-	return i18n.Say(func(l string) string { return In(l).AddDevice() })
+	return Catalog.Say("addDevice", nil)
 }
 
 // AddDevice says "Add device"
@@ -677,7 +677,7 @@ func (msgs Messages) AddDevice() string {
 // YourDevices says "Your devices"
 // in the language the app shows.
 func YourDevices() string {
-	return i18n.Say(func(l string) string { return In(l).YourDevices() })
+	return Catalog.Say("yourDevices", nil)
 }
 
 // YourDevices says "Your devices"
@@ -689,7 +689,7 @@ func (msgs Messages) YourDevices() string {
 // ThisDevice says "This device"
 // in the language the app shows.
 func ThisDevice() string {
-	return i18n.Say(func(l string) string { return In(l).ThisDevice() })
+	return Catalog.Say("thisDevice", nil)
 }
 
 // ThisDevice says "This device"
@@ -701,7 +701,7 @@ func (msgs Messages) ThisDevice() string {
 // DeviceOnline says "Online"
 // in the language the app shows.
 func DeviceOnline() string {
-	return i18n.Say(func(l string) string { return In(l).DeviceOnline() })
+	return Catalog.Say("deviceOnline", nil)
 }
 
 // DeviceOnline says "Online"
@@ -715,7 +715,7 @@ func (msgs Messages) DeviceOnline() string {
 //
 // ago is a relative time, as "5 minutes ago" or "yesterday".
 func DeviceSeen(ago string) string {
-	return i18n.Say(func(l string) string { return In(l).DeviceSeen(ago) })
+	return Catalog.Say("deviceSeen", map[string]any{"ago": ago})
 }
 
 // DeviceSeen says "Last seen {ago}"
@@ -729,7 +729,7 @@ func (msgs Messages) DeviceSeen(ago string) string {
 // NoOtherDevices says "Your other devices show up here once they connect. Update them if they don't."
 // in the language the app shows.
 func NoOtherDevices() string {
-	return i18n.Say(func(l string) string { return In(l).NoOtherDevices() })
+	return Catalog.Say("noOtherDevices", nil)
 }
 
 // NoOtherDevices says "Your other devices show up here once they connect. Update them if they don't."
@@ -741,7 +741,7 @@ func (msgs Messages) NoOtherDevices() string {
 // More says "More"
 // in the language the app shows.
 func More() string {
-	return i18n.Say(func(l string) string { return In(l).More() })
+	return Catalog.Say("more", nil)
 }
 
 // More says "More"
@@ -753,7 +753,7 @@ func (msgs Messages) More() string {
 // RemoveDevice says "Remove…"
 // in the language the app shows.
 func RemoveDevice() string {
-	return i18n.Say(func(l string) string { return In(l).RemoveDevice() })
+	return Catalog.Say("removeDevice", nil)
 }
 
 // RemoveDevice says "Remove…"
@@ -765,7 +765,7 @@ func (msgs Messages) RemoveDevice() string {
 // ForgetDevice says "Hide from list"
 // in the language the app shows.
 func ForgetDevice() string {
-	return i18n.Say(func(l string) string { return In(l).ForgetDevice() })
+	return Catalog.Say("forgetDevice", nil)
 }
 
 // ForgetDevice says "Hide from list"
@@ -777,7 +777,7 @@ func (msgs Messages) ForgetDevice() string {
 // RemoveTitle says "Remove {name}?"
 // in the language the app shows.
 func RemoveTitle(name string) string {
-	return i18n.Say(func(l string) string { return In(l).RemoveTitle(name) })
+	return Catalog.Say("removeTitle", map[string]any{"name": name})
 }
 
 // RemoveTitle says "Remove {name}?"
@@ -789,7 +789,7 @@ func (msgs Messages) RemoveTitle(name string) string {
 // RemoveText says "This computer moves to a new pairing that {name} can't join. Then add your other devices again: on each one, unpair i…"
 // in the language the app shows.
 func RemoveText(name string) string {
-	return i18n.Say(func(l string) string { return In(l).RemoveText(name) })
+	return Catalog.Say("removeText", map[string]any{"name": name})
 }
 
 // RemoveText says "This computer moves to a new pairing that {name} can't join. Then add your other devices again: on each one, unpair i…"
@@ -801,7 +801,7 @@ func (msgs Messages) RemoveText(name string) string {
 // RemoveTextRelay says "If your relay lets in only one pairing, first put the new Relay token from Settings on it, then click New code."
 // in the language the app shows.
 func RemoveTextRelay() string {
-	return i18n.Say(func(l string) string { return In(l).RemoveTextRelay() })
+	return Catalog.Say("removeTextRelay", nil)
 }
 
 // RemoveTextRelay says "If your relay lets in only one pairing, first put the new Relay token from Settings on it, then click New code."
@@ -813,7 +813,7 @@ func (msgs Messages) RemoveTextRelay() string {
 // Remove says "Remove"
 // in the language the app shows.
 func Remove() string {
-	return i18n.Say(func(l string) string { return In(l).Remove() })
+	return Catalog.Say("remove", nil)
 }
 
 // Remove says "Remove"
@@ -825,7 +825,7 @@ func (msgs Messages) Remove() string {
 // Removed says "Removed {name}. Now add your other devices again."
 // in the language the app shows.
 func Removed(name string) string {
-	return i18n.Say(func(l string) string { return In(l).Removed(name) })
+	return Catalog.Say("removed", map[string]any{"name": name})
 }
 
 // Removed says "Removed {name}. Now add your other devices again."
@@ -837,7 +837,7 @@ func (msgs Messages) Removed(name string) string {
 // DevicePending says "Add it again with a code"
 // in the language the app shows.
 func DevicePending() string {
-	return i18n.Say(func(l string) string { return In(l).DevicePending() })
+	return Catalog.Say("devicePending", nil)
 }
 
 // DevicePending says "Add it again with a code"
@@ -849,7 +849,7 @@ func (msgs Messages) DevicePending() string {
 // AddMore says "Add another device"
 // in the language the app shows.
 func AddMore() string {
-	return i18n.Say(func(l string) string { return In(l).AddMore() })
+	return Catalog.Say("addMore", nil)
 }
 
 // AddMore says "Add another device"
@@ -861,7 +861,7 @@ func (msgs Messages) AddMore() string {
 // AddMoreDetail says "Pair a phone or a computer"
 // in the language the app shows.
 func AddMoreDetail() string {
-	return i18n.Say(func(l string) string { return In(l).AddMoreDetail() })
+	return Catalog.Say("addMoreDetail", nil)
 }
 
 // AddMoreDetail says "Pair a phone or a computer"
@@ -873,7 +873,7 @@ func (msgs Messages) AddMoreDetail() string {
 // StatusConnecting says "Connecting"
 // in the language the app shows.
 func StatusConnecting() string {
-	return i18n.Say(func(l string) string { return In(l).StatusConnecting() })
+	return Catalog.Say("statusConnecting", nil)
 }
 
 // StatusConnecting says "Connecting"
@@ -885,7 +885,7 @@ func (msgs Messages) StatusConnecting() string {
 // StatusConnectingDetail says "Reaching {host}"
 // in the language the app shows.
 func StatusConnectingDetail(host string) string {
-	return i18n.Say(func(l string) string { return In(l).StatusConnectingDetail(host) })
+	return Catalog.Say("statusConnectingDetail", map[string]any{"host": host})
 }
 
 // StatusConnectingDetail says "Reaching {host}"
@@ -897,7 +897,7 @@ func (msgs Messages) StatusConnectingDetail(host string) string {
 // StatusSyncing says "Syncing"
 // in the language the app shows.
 func StatusSyncing() string {
-	return i18n.Say(func(l string) string { return In(l).StatusSyncing() })
+	return Catalog.Say("statusSyncing", nil)
 }
 
 // StatusSyncing says "Syncing"
@@ -909,7 +909,7 @@ func (msgs Messages) StatusSyncing() string {
 // StatusSyncingDetail says "Connected to {host}. Copy something to send it to your devices."
 // in the language the app shows.
 func StatusSyncingDetail(host string) string {
-	return i18n.Say(func(l string) string { return In(l).StatusSyncingDetail(host) })
+	return Catalog.Say("statusSyncingDetail", map[string]any{"host": host})
 }
 
 // StatusSyncingDetail says "Connected to {host}. Copy something to send it to your devices."
@@ -923,7 +923,7 @@ func (msgs Messages) StatusSyncingDetail(host string) string {
 //
 // ago is a relative time, as "2 minutes ago" or "now".
 func StatusLastSync(host string, ago string) string {
-	return i18n.Say(func(l string) string { return In(l).StatusLastSync(host, ago) })
+	return Catalog.Say("statusLastSync", map[string]any{"host": host, "ago": ago})
 }
 
 // StatusLastSync says "Connected to {host}. Last clip {ago}."
@@ -937,7 +937,7 @@ func (msgs Messages) StatusLastSync(host string, ago string) string {
 // StatusOffline says "Offline"
 // in the language the app shows.
 func StatusOffline() string {
-	return i18n.Say(func(l string) string { return In(l).StatusOffline() })
+	return Catalog.Say("statusOffline", nil)
 }
 
 // StatusOffline says "Offline"
@@ -949,7 +949,7 @@ func (msgs Messages) StatusOffline() string {
 // StatusOfflineDetail says "Can't reach {host}. Retrying soon."
 // in the language the app shows.
 func StatusOfflineDetail(host string) string {
-	return i18n.Say(func(l string) string { return In(l).StatusOfflineDetail(host) })
+	return Catalog.Say("statusOfflineDetail", map[string]any{"host": host})
 }
 
 // StatusOfflineDetail says "Can't reach {host}. Retrying soon."
@@ -961,7 +961,7 @@ func (msgs Messages) StatusOfflineDetail(host string) string {
 // StatusRefused says "Not allowed"
 // in the language the app shows.
 func StatusRefused() string {
-	return i18n.Say(func(l string) string { return In(l).StatusRefused() })
+	return Catalog.Say("statusRefused", nil)
 }
 
 // StatusRefused says "Not allowed"
@@ -973,7 +973,7 @@ func (msgs Messages) StatusRefused() string {
 // StatusRefusedDetail says "{host} refused this pairing. Check that the relay knows its token, in Settings."
 // in the language the app shows.
 func StatusRefusedDetail(host string) string {
-	return i18n.Say(func(l string) string { return In(l).StatusRefusedDetail(host) })
+	return Catalog.Say("statusRefusedDetail", map[string]any{"host": host})
 }
 
 // StatusRefusedDetail says "{host} refused this pairing. Check that the relay knows its token, in Settings."
@@ -985,7 +985,7 @@ func (msgs Messages) StatusRefusedDetail(host string) string {
 // StatusBroken says "Can't sync"
 // in the language the app shows.
 func StatusBroken() string {
-	return i18n.Say(func(l string) string { return In(l).StatusBroken() })
+	return Catalog.Say("statusBroken", nil)
 }
 
 // StatusBroken says "Can't sync"
@@ -997,7 +997,7 @@ func (msgs Messages) StatusBroken() string {
 // StatusBrokenDetail says "clipsync can't use this computer's clipboard. Show the logs in Settings to learn why."
 // in the language the app shows.
 func StatusBrokenDetail() string {
-	return i18n.Say(func(l string) string { return In(l).StatusBrokenDetail() })
+	return Catalog.Say("statusBrokenDetail", nil)
 }
 
 // StatusBrokenDetail says "clipsync can't use this computer's clipboard. Show the logs in Settings to learn why."
@@ -1009,7 +1009,7 @@ func (msgs Messages) StatusBrokenDetail() string {
 // StatusPaused says "Paused"
 // in the language the app shows.
 func StatusPaused() string {
-	return i18n.Say(func(l string) string { return In(l).StatusPaused() })
+	return Catalog.Say("statusPaused", nil)
 }
 
 // StatusPaused says "Paused"
@@ -1021,7 +1021,7 @@ func (msgs Messages) StatusPaused() string {
 // StatusPausedDetail says "Nothing is sent or received until you resume."
 // in the language the app shows.
 func StatusPausedDetail() string {
-	return i18n.Say(func(l string) string { return In(l).StatusPausedDetail() })
+	return Catalog.Say("statusPausedDetail", nil)
 }
 
 // StatusPausedDetail says "Nothing is sent or received until you resume."
@@ -1033,7 +1033,7 @@ func (msgs Messages) StatusPausedDetail() string {
 // Pause says "Pause"
 // in the language the app shows.
 func Pause() string {
-	return i18n.Say(func(l string) string { return In(l).Pause() })
+	return Catalog.Say("pause", nil)
 }
 
 // Pause says "Pause"
@@ -1045,7 +1045,7 @@ func (msgs Messages) Pause() string {
 // Resume says "Resume"
 // in the language the app shows.
 func Resume() string {
-	return i18n.Say(func(l string) string { return In(l).Resume() })
+	return Catalog.Say("resume", nil)
 }
 
 // Resume says "Resume"
@@ -1057,7 +1057,7 @@ func (msgs Messages) Resume() string {
 // SettingsGeneral says "General"
 // in the language the app shows.
 func SettingsGeneral() string {
-	return i18n.Say(func(l string) string { return In(l).SettingsGeneral() })
+	return Catalog.Say("settingsGeneral", nil)
 }
 
 // SettingsGeneral says "General"
@@ -1069,7 +1069,7 @@ func (msgs Messages) SettingsGeneral() string {
 // Language says "Language"
 // in the language the app shows.
 func Language() string {
-	return i18n.Say(func(l string) string { return In(l).Language() })
+	return Catalog.Say("language", nil)
 }
 
 // Language says "Language"
@@ -1081,7 +1081,7 @@ func (msgs Messages) Language() string {
 // LanguageSystem says "System"
 // in the language the app shows.
 func LanguageSystem() string {
-	return i18n.Say(func(l string) string { return In(l).LanguageSystem() })
+	return Catalog.Say("languageSystem", nil)
 }
 
 // LanguageSystem says "System"
@@ -1093,7 +1093,7 @@ func (msgs Messages) LanguageSystem() string {
 // OpenAtLogin says "Open at login"
 // in the language the app shows.
 func OpenAtLogin() string {
-	return i18n.Say(func(l string) string { return In(l).OpenAtLogin() })
+	return Catalog.Say("openAtLogin", nil)
 }
 
 // OpenAtLogin says "Open at login"
@@ -1105,7 +1105,7 @@ func (msgs Messages) OpenAtLogin() string {
 // OpenAtLoginDetail says "Keeps your clipboards in sync from the moment you log in"
 // in the language the app shows.
 func OpenAtLoginDetail() string {
-	return i18n.Say(func(l string) string { return In(l).OpenAtLoginDetail() })
+	return Catalog.Say("openAtLoginDetail", nil)
 }
 
 // OpenAtLoginDetail says "Keeps your clipboards in sync from the moment you log in"
@@ -1117,7 +1117,7 @@ func (msgs Messages) OpenAtLoginDetail() string {
 // ShowInMenuBar says "Show in menu bar"
 // in the language the app shows.
 func ShowInMenuBar() string {
-	return i18n.Say(func(l string) string { return In(l).ShowInMenuBar() })
+	return Catalog.Say("showInMenuBar", nil)
 }
 
 // ShowInMenuBar says "Show in menu bar"
@@ -1129,7 +1129,7 @@ func (msgs Messages) ShowInMenuBar() string {
 // ShowInMenuBarDetail says "When it's off, open clipsync again to see this window"
 // in the language the app shows.
 func ShowInMenuBarDetail() string {
-	return i18n.Say(func(l string) string { return In(l).ShowInMenuBarDetail() })
+	return Catalog.Say("showInMenuBarDetail", nil)
 }
 
 // ShowInMenuBarDetail says "When it's off, open clipsync again to see this window"
@@ -1141,7 +1141,7 @@ func (msgs Messages) ShowInMenuBarDetail() string {
 // ShowInTray says "Show in notification area"
 // in the language the app shows.
 func ShowInTray() string {
-	return i18n.Say(func(l string) string { return In(l).ShowInTray() })
+	return Catalog.Say("showInTray", nil)
 }
 
 // ShowInTray says "Show in notification area"
@@ -1153,7 +1153,7 @@ func (msgs Messages) ShowInTray() string {
 // ShowInTrayDetail says "When it's off, open clipsync again to see this window"
 // in the language the app shows.
 func ShowInTrayDetail() string {
-	return i18n.Say(func(l string) string { return In(l).ShowInTrayDetail() })
+	return Catalog.Say("showInTrayDetail", nil)
 }
 
 // ShowInTrayDetail says "When it's off, open clipsync again to see this window"
@@ -1165,7 +1165,7 @@ func (msgs Messages) ShowInTrayDetail() string {
 // SettingsUpdates says "Updates"
 // in the language the app shows.
 func SettingsUpdates() string {
-	return i18n.Say(func(l string) string { return In(l).SettingsUpdates() })
+	return Catalog.Say("settingsUpdates", nil)
 }
 
 // SettingsUpdates says "Updates"
@@ -1177,7 +1177,7 @@ func (msgs Messages) SettingsUpdates() string {
 // AutoUpdate says "Update automatically"
 // in the language the app shows.
 func AutoUpdate() string {
-	return i18n.Say(func(l string) string { return In(l).AutoUpdate() })
+	return Catalog.Say("autoUpdate", nil)
 }
 
 // AutoUpdate says "Update automatically"
@@ -1189,7 +1189,7 @@ func (msgs Messages) AutoUpdate() string {
 // AutoUpdateDetail says "Installs new versions in the background"
 // in the language the app shows.
 func AutoUpdateDetail() string {
-	return i18n.Say(func(l string) string { return In(l).AutoUpdateDetail() })
+	return Catalog.Say("autoUpdateDetail", nil)
 }
 
 // AutoUpdateDetail says "Installs new versions in the background"
@@ -1201,7 +1201,7 @@ func (msgs Messages) AutoUpdateDetail() string {
 // Version says "Version {version}"
 // in the language the app shows.
 func Version(version string) string {
-	return i18n.Say(func(l string) string { return In(l).Version(version) })
+	return Catalog.Say("version", map[string]any{"version": version})
 }
 
 // Version says "Version {version}"
@@ -1213,7 +1213,7 @@ func (msgs Messages) Version(version string) string {
 // CheckUpdates says "Check for updates"
 // in the language the app shows.
 func CheckUpdates() string {
-	return i18n.Say(func(l string) string { return In(l).CheckUpdates() })
+	return Catalog.Say("checkUpdates", nil)
 }
 
 // CheckUpdates says "Check for updates"
@@ -1225,7 +1225,7 @@ func (msgs Messages) CheckUpdates() string {
 // UpdateChecking says "Checking for updates…"
 // in the language the app shows.
 func UpdateChecking() string {
-	return i18n.Say(func(l string) string { return In(l).UpdateChecking() })
+	return Catalog.Say("updateChecking", nil)
 }
 
 // UpdateChecking says "Checking for updates…"
@@ -1237,7 +1237,7 @@ func (msgs Messages) UpdateChecking() string {
 // UpdateCurrent says "You have the latest version"
 // in the language the app shows.
 func UpdateCurrent() string {
-	return i18n.Say(func(l string) string { return In(l).UpdateCurrent() })
+	return Catalog.Say("updateCurrent", nil)
 }
 
 // UpdateCurrent says "You have the latest version"
@@ -1249,7 +1249,7 @@ func (msgs Messages) UpdateCurrent() string {
 // UpdateAvailable says "Version {version} is available"
 // in the language the app shows.
 func UpdateAvailable(version string) string {
-	return i18n.Say(func(l string) string { return In(l).UpdateAvailable(version) })
+	return Catalog.Say("updateAvailable", map[string]any{"version": version})
 }
 
 // UpdateAvailable says "Version {version} is available"
@@ -1261,7 +1261,7 @@ func (msgs Messages) UpdateAvailable(version string) string {
 // UpdateDownloading says "Downloading version {version}…"
 // in the language the app shows.
 func UpdateDownloading(version string) string {
-	return i18n.Say(func(l string) string { return In(l).UpdateDownloading(version) })
+	return Catalog.Say("updateDownloading", map[string]any{"version": version})
 }
 
 // UpdateDownloading says "Downloading version {version}…"
@@ -1273,7 +1273,7 @@ func (msgs Messages) UpdateDownloading(version string) string {
 // UpdateReady says "Version {version} is ready"
 // in the language the app shows.
 func UpdateReady(version string) string {
-	return i18n.Say(func(l string) string { return In(l).UpdateReady(version) })
+	return Catalog.Say("updateReady", map[string]any{"version": version})
 }
 
 // UpdateReady says "Version {version} is ready"
@@ -1285,7 +1285,7 @@ func (msgs Messages) UpdateReady(version string) string {
 // UpdatesViaStore says "Updates via Microsoft Store"
 // in the language the app shows.
 func UpdatesViaStore() string {
-	return i18n.Say(func(l string) string { return In(l).UpdatesViaStore() })
+	return Catalog.Say("updatesViaStore", nil)
 }
 
 // UpdatesViaStore says "Updates via Microsoft Store"
@@ -1297,7 +1297,7 @@ func (msgs Messages) UpdatesViaStore() string {
 // UpdateFailed says "Couldn't update. Try again later."
 // in the language the app shows.
 func UpdateFailed() string {
-	return i18n.Say(func(l string) string { return In(l).UpdateFailed() })
+	return Catalog.Say("updateFailed", nil)
 }
 
 // UpdateFailed says "Couldn't update. Try again later."
@@ -1309,7 +1309,7 @@ func (msgs Messages) UpdateFailed() string {
 // UpdateInstall says "Install"
 // in the language the app shows.
 func UpdateInstall() string {
-	return i18n.Say(func(l string) string { return In(l).UpdateInstall() })
+	return Catalog.Say("updateInstall", nil)
 }
 
 // UpdateInstall says "Install"
@@ -1321,7 +1321,7 @@ func (msgs Messages) UpdateInstall() string {
 // UpdateRestart says "Restart to update"
 // in the language the app shows.
 func UpdateRestart() string {
-	return i18n.Say(func(l string) string { return In(l).UpdateRestart() })
+	return Catalog.Say("updateRestart", nil)
 }
 
 // UpdateRestart says "Restart to update"
@@ -1333,7 +1333,7 @@ func (msgs Messages) UpdateRestart() string {
 // SettingsRelay says "Relay"
 // in the language the app shows.
 func SettingsRelay() string {
-	return i18n.Say(func(l string) string { return In(l).SettingsRelay() })
+	return Catalog.Say("settingsRelay", nil)
 }
 
 // SettingsRelay says "Relay"
@@ -1345,7 +1345,7 @@ func (msgs Messages) SettingsRelay() string {
 // RelayPublic says "The public relay. It only ever sees encrypted text."
 // in the language the app shows.
 func RelayPublic() string {
-	return i18n.Say(func(l string) string { return In(l).RelayPublic() })
+	return Catalog.Say("relayPublic", nil)
 }
 
 // RelayPublic says "The public relay. It only ever sees encrypted text."
@@ -1357,7 +1357,7 @@ func (msgs Messages) RelayPublic() string {
 // RelayOwn says "Your own relay"
 // in the language the app shows.
 func RelayOwn() string {
-	return i18n.Say(func(l string) string { return In(l).RelayOwn() })
+	return Catalog.Say("relayOwn", nil)
 }
 
 // RelayOwn says "Your own relay"
@@ -1369,7 +1369,7 @@ func (msgs Messages) RelayOwn() string {
 // RelayChange says "Change"
 // in the language the app shows.
 func RelayChange() string {
-	return i18n.Say(func(l string) string { return In(l).RelayChange() })
+	return Catalog.Say("relayChange", nil)
 }
 
 // RelayChange says "Change"
@@ -1381,7 +1381,7 @@ func (msgs Messages) RelayChange() string {
 // RelayToken says "Relay token"
 // in the language the app shows.
 func RelayToken() string {
-	return i18n.Say(func(l string) string { return In(l).RelayToken() })
+	return Catalog.Say("relayToken", nil)
 }
 
 // RelayToken says "Relay token"
@@ -1393,7 +1393,7 @@ func (msgs Messages) RelayToken() string {
 // RelayTokenDetail says "Add it to your relay's CLIPSYNC_TOKEN, so that it lets your devices in"
 // in the language the app shows.
 func RelayTokenDetail() string {
-	return i18n.Say(func(l string) string { return In(l).RelayTokenDetail() })
+	return Catalog.Say("relayTokenDetail", nil)
 }
 
 // RelayTokenDetail says "Add it to your relay's CLIPSYNC_TOKEN, so that it lets your devices in"
@@ -1405,7 +1405,7 @@ func (msgs Messages) RelayTokenDetail() string {
 // Copy says "Copy"
 // in the language the app shows.
 func Copy() string {
-	return i18n.Say(func(l string) string { return In(l).Copy() })
+	return Catalog.Say("copy", nil)
 }
 
 // Copy says "Copy"
@@ -1417,7 +1417,7 @@ func (msgs Messages) Copy() string {
 // SettingsComputer says "This computer"
 // in the language the app shows.
 func SettingsComputer() string {
-	return i18n.Say(func(l string) string { return In(l).SettingsComputer() })
+	return Catalog.Say("settingsComputer", nil)
 }
 
 // SettingsComputer says "This computer"
@@ -1429,7 +1429,7 @@ func (msgs Messages) SettingsComputer() string {
 // Logs says "Logs"
 // in the language the app shows.
 func Logs() string {
-	return i18n.Say(func(l string) string { return In(l).Logs() })
+	return Catalog.Say("logs", nil)
 }
 
 // Logs says "Logs"
@@ -1441,7 +1441,7 @@ func (msgs Messages) Logs() string {
 // LogsDetail says "Helpful when something goes wrong"
 // in the language the app shows.
 func LogsDetail() string {
-	return i18n.Say(func(l string) string { return In(l).LogsDetail() })
+	return Catalog.Say("logsDetail", nil)
 }
 
 // LogsDetail says "Helpful when something goes wrong"
@@ -1453,7 +1453,7 @@ func (msgs Messages) LogsDetail() string {
 // ShowLogs says "Show logs"
 // in the language the app shows.
 func ShowLogs() string {
-	return i18n.Say(func(l string) string { return In(l).ShowLogs() })
+	return Catalog.Say("showLogs", nil)
 }
 
 // ShowLogs says "Show logs"
@@ -1465,7 +1465,7 @@ func (msgs Messages) ShowLogs() string {
 // Unpair says "Unpair"
 // in the language the app shows.
 func Unpair() string {
-	return i18n.Say(func(l string) string { return In(l).Unpair() })
+	return Catalog.Say("unpair", nil)
 }
 
 // Unpair says "Unpair"
@@ -1477,7 +1477,7 @@ func (msgs Messages) Unpair() string {
 // UnpairDetail says "Stops syncing on this computer. Your other devices stay paired."
 // in the language the app shows.
 func UnpairDetail() string {
-	return i18n.Say(func(l string) string { return In(l).UnpairDetail() })
+	return Catalog.Say("unpairDetail", nil)
 }
 
 // UnpairDetail says "Stops syncing on this computer. Your other devices stay paired."
@@ -1489,7 +1489,7 @@ func (msgs Messages) UnpairDetail() string {
 // UnpairButton says "Unpair…"
 // in the language the app shows.
 func UnpairButton() string {
-	return i18n.Say(func(l string) string { return In(l).UnpairButton() })
+	return Catalog.Say("unpairButton", nil)
 }
 
 // UnpairButton says "Unpair…"
@@ -1501,7 +1501,7 @@ func (msgs Messages) UnpairButton() string {
 // UnpairTitle says "Unpair this computer?"
 // in the language the app shows.
 func UnpairTitle() string {
-	return i18n.Say(func(l string) string { return In(l).UnpairTitle() })
+	return Catalog.Say("unpairTitle", nil)
 }
 
 // UnpairTitle says "Unpair this computer?"
@@ -1513,7 +1513,7 @@ func (msgs Messages) UnpairTitle() string {
 // UnpairText says "Sync stops here. To pair again, enter a code from another device."
 // in the language the app shows.
 func UnpairText() string {
-	return i18n.Say(func(l string) string { return In(l).UnpairText() })
+	return Catalog.Say("unpairText", nil)
 }
 
 // UnpairText says "Sync stops here. To pair again, enter a code from another device."
@@ -1525,7 +1525,7 @@ func (msgs Messages) UnpairText() string {
 // Cancel says "Cancel"
 // in the language the app shows.
 func Cancel() string {
-	return i18n.Say(func(l string) string { return In(l).Cancel() })
+	return Catalog.Say("cancel", nil)
 }
 
 // Cancel says "Cancel"
@@ -1537,7 +1537,7 @@ func (msgs Messages) Cancel() string {
 // Save says "Save"
 // in the language the app shows.
 func Save() string {
-	return i18n.Say(func(l string) string { return In(l).Save() })
+	return Catalog.Say("save", nil)
 }
 
 // Save says "Save"
@@ -1549,7 +1549,7 @@ func (msgs Messages) Save() string {
 // SaveFailed says "Couldn't save your settings"
 // in the language the app shows.
 func SaveFailed() string {
-	return i18n.Say(func(l string) string { return In(l).SaveFailed() })
+	return Catalog.Say("saveFailed", nil)
 }
 
 // SaveFailed says "Couldn't save your settings"
@@ -1561,7 +1561,7 @@ func (msgs Messages) SaveFailed() string {
 // RelayTitle says "Relay"
 // in the language the app shows.
 func RelayTitle() string {
-	return i18n.Say(func(l string) string { return In(l).RelayTitle() })
+	return Catalog.Say("relayTitle", nil)
 }
 
 // RelayTitle says "Relay"
@@ -1573,7 +1573,7 @@ func (msgs Messages) RelayTitle() string {
 // RelayIntro says "The relay passes encrypted text between your devices. Use your own to keep even that on your server."
 // in the language the app shows.
 func RelayIntro() string {
-	return i18n.Say(func(l string) string { return In(l).RelayIntro() })
+	return Catalog.Say("relayIntro", nil)
 }
 
 // RelayIntro says "The relay passes encrypted text between your devices. Use your own to keep even that on your server."
@@ -1585,7 +1585,7 @@ func (msgs Messages) RelayIntro() string {
 // RelayAddress says "Relay address"
 // in the language the app shows.
 func RelayAddress() string {
-	return i18n.Say(func(l string) string { return In(l).RelayAddress() })
+	return Catalog.Say("relayAddress", nil)
 }
 
 // RelayAddress says "Relay address"
@@ -1597,7 +1597,7 @@ func (msgs Messages) RelayAddress() string {
 // RelayInvalid says "Enter an address such as https://clip.example.com"
 // in the language the app shows.
 func RelayInvalid() string {
-	return i18n.Say(func(l string) string { return In(l).RelayInvalid() })
+	return Catalog.Say("relayInvalid", nil)
 }
 
 // RelayInvalid says "Enter an address such as https://clip.example.com"
@@ -1609,7 +1609,7 @@ func (msgs Messages) RelayInvalid() string {
 // RelayRepair says "Your other devices keep using the old relay. Pair them again afterwards."
 // in the language the app shows.
 func RelayRepair() string {
-	return i18n.Say(func(l string) string { return In(l).RelayRepair() })
+	return Catalog.Say("relayRepair", nil)
 }
 
 // RelayRepair says "Your other devices keep using the old relay. Pair them again afterwards."
@@ -1621,7 +1621,7 @@ func (msgs Messages) RelayRepair() string {
 // RelayGuide says "How to host a relay"
 // in the language the app shows.
 func RelayGuide() string {
-	return i18n.Say(func(l string) string { return In(l).RelayGuide() })
+	return Catalog.Say("relayGuide", nil)
 }
 
 // RelayGuide says "How to host a relay"
@@ -1633,7 +1633,7 @@ func (msgs Messages) RelayGuide() string {
 // RelayUsePublic says "Use the public relay"
 // in the language the app shows.
 func RelayUsePublic() string {
-	return i18n.Say(func(l string) string { return In(l).RelayUsePublic() })
+	return Catalog.Say("relayUsePublic", nil)
 }
 
 // RelayUsePublic says "Use the public relay"
@@ -1645,7 +1645,7 @@ func (msgs Messages) RelayUsePublic() string {
 // TrayNotSetUp says "Not set up"
 // in the language the app shows.
 func TrayNotSetUp() string {
-	return i18n.Say(func(l string) string { return In(l).TrayNotSetUp() })
+	return Catalog.Say("trayNotSetUp", nil)
 }
 
 // TrayNotSetUp says "Not set up"
@@ -1657,7 +1657,7 @@ func (msgs Messages) TrayNotSetUp() string {
 // TrayOpen says "Open clipsync"
 // in the language the app shows.
 func TrayOpen() string {
-	return i18n.Say(func(l string) string { return In(l).TrayOpen() })
+	return Catalog.Say("trayOpen", nil)
 }
 
 // TrayOpen says "Open clipsync"
@@ -1669,7 +1669,7 @@ func (msgs Messages) TrayOpen() string {
 // TrayAddDevice says "Add device…"
 // in the language the app shows.
 func TrayAddDevice() string {
-	return i18n.Say(func(l string) string { return In(l).TrayAddDevice() })
+	return Catalog.Say("trayAddDevice", nil)
 }
 
 // TrayAddDevice says "Add device…"
@@ -1681,7 +1681,7 @@ func (msgs Messages) TrayAddDevice() string {
 // TrayPause says "Pause syncing"
 // in the language the app shows.
 func TrayPause() string {
-	return i18n.Say(func(l string) string { return In(l).TrayPause() })
+	return Catalog.Say("trayPause", nil)
 }
 
 // TrayPause says "Pause syncing"
@@ -1693,7 +1693,7 @@ func (msgs Messages) TrayPause() string {
 // TrayResume says "Resume syncing"
 // in the language the app shows.
 func TrayResume() string {
-	return i18n.Say(func(l string) string { return In(l).TrayResume() })
+	return Catalog.Say("trayResume", nil)
 }
 
 // TrayResume says "Resume syncing"
@@ -1705,7 +1705,7 @@ func (msgs Messages) TrayResume() string {
 // MadeBy says "Made by"
 // in the language the app shows.
 func MadeBy() string {
-	return i18n.Say(func(l string) string { return In(l).MadeBy() })
+	return Catalog.Say("madeBy", nil)
 }
 
 // MadeBy says "Made by"
@@ -1717,7 +1717,7 @@ func (msgs Messages) MadeBy() string {
 // BuyCoffee says "Buy me a coffee"
 // in the language the app shows.
 func BuyCoffee() string {
-	return i18n.Say(func(l string) string { return In(l).BuyCoffee() })
+	return Catalog.Say("buyCoffee", nil)
 }
 
 // BuyCoffee says "Buy me a coffee"
@@ -1729,7 +1729,7 @@ func (msgs Messages) BuyCoffee() string {
 // MitLicense says "MIT License"
 // in the language the app shows.
 func MitLicense() string {
-	return i18n.Say(func(l string) string { return In(l).MitLicense() })
+	return Catalog.Say("mitLicense", nil)
 }
 
 // MitLicense says "MIT License"
@@ -1741,7 +1741,7 @@ func (msgs Messages) MitLicense() string {
 // Notices says "Open-source licenses"
 // in the language the app shows.
 func Notices() string {
-	return i18n.Say(func(l string) string { return In(l).Notices() })
+	return Catalog.Say("notices", nil)
 }
 
 // Notices says "Open-source licenses"

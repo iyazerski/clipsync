@@ -57,7 +57,6 @@ type system struct {
 	board    syncer.Board
 	update   *mygo.Update
 	logPath  string
-	quitting bool
 	showSoon bool
 }
 
@@ -249,7 +248,9 @@ func (s *system) refreshTray() {
 		log.Printf("tray: %v", err)
 	}
 	status := trayStatus(paired, sync)
-	s.tray.SetToolTip("clipsync: " + status)
+	tip := "clipsync: " + status
+	s.tray.SetToolTip(tip)
+	s.tray.SetAccessibilityLabel(tip)
 	if runtime.GOOS != "windows" {
 		s.tray.SetMenu(s.trayMenu())
 	}
@@ -433,8 +434,6 @@ func main() {
 		cfg = config{Relay: publicRelay}
 	}
 
-	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) { s.quitting = true })
-	mygo.App.OnQuitCanceled(func() { s.quitting = false })
 	mygo.App.OnQuit(func() {
 		if s.a != nil {
 			s.a.lostTouch()
@@ -485,7 +484,7 @@ func main() {
 		s.win = mygo.NewWindow(opts)
 		s.win.OnClose(func(e *mygo.CloseEvent) {
 			// Closing the window keeps clipsync syncing; Quit stops it.
-			if !s.quitting {
+			if !e.Quitting {
 				e.PreventDefault()
 				s.win.Hide()
 			}
