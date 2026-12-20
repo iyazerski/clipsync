@@ -120,6 +120,7 @@
   "updateAvailable": "वर्शन {version} उपलब्ध है",
   "updateDownloading": "वर्शन {version} डाउनलोड हो रहा है…",
   "updateReady": "वर्शन {version} तैयार है",
+  "updatesViaStore": "Microsoft Store के माध्यम से अपडेट",
   "updateFailed": "अपडेट नहीं हो सका। बाद में फिर कोशिश करें।",
   "updateInstall": "इंस्टॉल करें",
   "updateRestart": "अपडेट के लिए फिर से शुरू करें",

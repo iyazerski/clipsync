@@ -102,6 +102,7 @@
   "updateAvailable": "版本 {version} 可用",
   "updateDownloading": "正在下载版本 {version}…",
   "updateReady": "版本 {version} 已就绪",
+  "updatesViaStore": "通过 Microsoft Store 更新",
   "updateFailed": "无法更新，请稍后再试。",
   "updateInstall": "安装",
   "updateRestart": "重新启动以更新",

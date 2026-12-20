@@ -181,8 +181,8 @@ func (s *system) copySecret(text string) {
 	}
 }
 
-func (s *system) openAtLogin() bool            { return mygo.App.OpenAtLogin() }
-func (s *system) setOpenAtLogin(on bool) error { return mygo.App.SetOpenAtLogin(on) }
+func (s *system) openAtLogin() bool            { return openAtLogin() }
+func (s *system) setOpenAtLogin(on bool) error { return setOpenAtLogin(on) }
 func (s *system) language() string             { return mygo.App.ChosenLocale() }
 func (s *system) languages() []string          { return mygo.App.Languages() }
 func (s *system) setLanguage(tag string)       { mygo.App.SetLocale(tag) }
@@ -451,22 +451,16 @@ func main() {
 		s.refreshTray()
 	})
 	mygo.App.WhenReady(func() {
-		replaced, err := removeCLIAgent()
-		if err != nil {
-			log.Printf("stopping the clipsync CLI: %v", err)
-		}
-		if version := mygo.Updater.RolledBack(); version != "" {
-			log.Printf("rolled back update %s after startup failed", version)
-		}
-		s.a = newApp(s, path, cfg, slices.Contains(os.Args[1:], pausedArg))
-		s.a.setUpdates(func(u *updates) { u.enabled = mygo.Updater.Enabled() })
-		if replaced {
-			log.Print("replaced the clipsync CLI's background service")
-			if err := mygo.App.SetOpenAtLogin(true); err != nil {
-				log.Printf("opening at login: %v", err)
+		if runtime.GOOS != "windows" {
+			if version := mygo.Updater.RolledBack(); version != "" {
+				log.Printf("rolled back update %s after startup failed", version)
 			}
 		}
-		hidden := s.a.cfg.Peek().paired() && !s.showSoon && (mygo.App.WasOpenedAtLogin() || slices.Contains(os.Args[1:], backgroundArg))
+		s.a = newApp(s, path, cfg, slices.Contains(os.Args[1:], pausedArg))
+		if runtime.GOOS != "windows" {
+			s.a.setUpdates(func(u *updates) { u.enabled = mygo.Updater.Enabled() })
+		}
+		hidden := s.a.cfg.Peek().paired() && !s.showSoon && (wasOpenedAtLogin() || slices.Contains(os.Args[1:], backgroundArg))
 		opts := mygo.WindowOptions{
 			Title:     "clipsync",
 			Width:     460,
@@ -516,7 +510,7 @@ func main() {
 			})
 			mygo.App.OnQuit(func() { timer.Stop(); timer = nil })
 		}
-		if hidden {
+		if hidden && runtime.GOOS != "windows" {
 			// Background launches may never show a window to confirm the update.
 			mygo.Updater.ConfirmStart()
 		}

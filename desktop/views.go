@@ -1230,5 +1230,8 @@ func (a *app) updateDetail() string {
 	case updateFailed:
 		return locales.UpdateFailed()
 	}
+	if runtime.GOOS == "windows" {
+		return locales.UpdatesViaStore()
+	}
 	return ""
 }

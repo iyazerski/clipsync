@@ -922,15 +922,12 @@
               <a id="install-dl-mac" class="dl-btn" href="https://github.com/iyazerski/clipsync/releases/latest">Download</a>
             </div>
             <div id="install-win" class="dl-row">
-              <div class="dl-body">
-                <div class="dl-info">
-                  <svg class="dl-icon" width="16" height="16" aria-hidden="true"><use href="#os-win"/></svg>
-                  <span class="dl-os">Windows</span>
-                  <span class="dl-meta">Windows 10/11 · 64-bit · installer</span>
-                </div>
-                <p class="dl-note">Click <strong>More info → Run anyway</strong> if SmartScreen prompts.</p>
+              <div class="dl-info">
+                <svg class="dl-icon" width="16" height="16" aria-hidden="true"><use href="#os-win"/></svg>
+                <span class="dl-os">Windows</span>
+                <span class="dl-meta">Windows 10/11 · 64-bit · Microsoft Store</span>
               </div>
-              <a id="install-dl-win" class="dl-btn" href="https://github.com/iyazerski/clipsync/releases/latest">Download</a>
+              <a id="install-dl-win" class="dl-btn" href="https://apps.microsoft.com/detail/9PDND1VDFLN2">Microsoft Store</a>
             </div>
             <div id="install-android" class="dl-row">
               <div class="dl-body">
@@ -959,25 +956,6 @@
                 <span>Copy</span>
               </button>
             </div>
-          </div>
-        </div>
-
-        <div class="install-group">
-          <div class="install-group-label">PowerShell</div>
-          <div class="cmd-stack">
-            <div class="cmd-line">
-              <div class="cmd-code">
-                <span class="cmd-prompt" aria-hidden="true">&gt;</span>
-                <code id="cmd-win">irm https://github.com/iyazerski/clipsync/releases/latest/download/install.ps1 | iex</code>
-              </div>
-              <button class="copy" type="button" data-copy="cmd-win">
-                <svg width="14" height="14" aria-hidden="true"><use href="#icon-copy"/></svg>
-                <span>Copy</span>
-              </button>
-            </div>
-            <p class="install-caption">
-              Windows 10/11 · Verifies <code>SHA256SUMS</code> and skips SmartScreen. <a href="https://github.com/iyazerski/clipsync/releases/latest/download/install.ps1">Read script</a>.
-            </p>
           </div>
         </div>
 
@@ -1068,8 +1046,8 @@
           note: ''
         },
         win: {
-          name: 'Windows', href: releases,
-          note: 'Windows 10/11 · Unsigned installer. <a href="#install-win">First-launch note</a>.'
+          name: 'Windows', href: 'https://apps.microsoft.com/detail/9PDND1VDFLN2',
+          note: 'Windows 10/11 · Microsoft Store.'
         },
         android: {
           name: 'Android', href: releases + '/download/clipsync.apk',
@@ -1117,7 +1095,7 @@
           document.getElementById('version').textContent = data.tag_name;
           document.getElementById('install-release').textContent = 'The latest release is ' + data.tag_name.replace(/^v/, '') + '.';
         }
-        var patterns = { mac: /\.dmg$/i, win: /setup.*\.exe$/i, android: /\.apk$/i };
+        var patterns = { mac: /\.dmg$/i, android: /\.apk$/i };
         Object.keys(patterns).forEach(function (k) {
           var asset = data.assets.find(function (a) { return patterns[k].test(a.name); });
           if (asset) links[k].href = asset.browser_download_url;

@@ -1282,6 +1282,18 @@ func (msgs Messages) UpdateReady(version string) string {
 	return Catalog.Format(msgs.locale, "updateReady", map[string]any{"version": version})
 }
 
+// UpdatesViaStore says "Updates via Microsoft Store"
+// in the language the app shows.
+func UpdatesViaStore() string {
+	return i18n.Say(func(l string) string { return In(l).UpdatesViaStore() })
+}
+
+// UpdatesViaStore says "Updates via Microsoft Store"
+// in the language of msgs.
+func (msgs Messages) UpdatesViaStore() string {
+	return Catalog.Format(msgs.locale, "updatesViaStore", nil)
+}
+
 // UpdateFailed says "Couldn't update. Try again later."
 // in the language the app shows.
 func UpdateFailed() string {

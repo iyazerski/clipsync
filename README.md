@@ -32,26 +32,9 @@ Download from the [website](https://iyazerski.github.io/clipsync/) or install di
 
 - **macOS (13+, Apple silicon & Intel):** [GitHub Releases](https://github.com/iyazerski/clipsync/releases/latest) (`.dmg`) · `brew install --cask iyazerski/tap/clipsync`
 - **Android (14+):** [clipsync.apk](https://github.com/iyazerski/clipsync/releases/latest/download/clipsync.apk)
-- **Windows (10/11, 64-bit):** [GitHub Releases](https://github.com/iyazerski/clipsync/releases/latest) (`.exe`) or PowerShell (verifies `SHA256SUMS` and skips SmartScreen):
+- **Windows (10/11, 64-bit):** [Microsoft Store](https://apps.microsoft.com/detail/9PDND1VDFLN2)
 
-  ```powershell
-  irm https://github.com/iyazerski/clipsync/releases/latest/download/install.ps1 | iex
-  ```
-
-Windows builds aren't signed yet: click **More info → Run anyway** in SmartScreen (the PowerShell command skips this). Every release is built by GitHub Actions ([verify a download](SECURITY.md#check-a-download)).
-
-<details>
-<summary><b>Windows Defender blocked the install?</b></summary>
-
-New builds don't have Defender reputation yet. If **Use advanced protection against ransomware** is on, allow clipsync's folder in an administrator PowerShell, then install again:
-
-```powershell
-Add-MpPreference -AttackSurfaceReductionOnlyExclusions "$env:LOCALAPPDATA\Programs\clipsync"
-```
-
-On a work PC, ask IT to allow that folder.
-
-</details>
+Every release is built by GitHub Actions ([verify a download](SECURITY.md#check-a-download)).
 
 ## Pair
 
@@ -97,7 +80,7 @@ On desktop, open **Devices**, click **⋯** next to the device, and pick **Remov
 <details>
 <summary><b>How do I update or uninstall?</b></summary>
 
-- **Update:** Open **Settings** on desktop for auto-updates, or **⋮ → Check for updates** on Android.
+- **Update:** On Mac, open **Settings** for auto-updates. On Windows, updates come through the Microsoft Store. On Android, tap **⋮ → Check for updates**.
 - **Uninstall:** Unpair in **Settings** (or **⋮ → Unpair** on Android), quit, then remove the app (`brew uninstall --cask clipsync` on Mac, **Settings → Apps** on Windows, or standard uninstall on Android).
 
 </details>

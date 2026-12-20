@@ -138,6 +138,7 @@
   "@updateDownloading": { "placeholders": { "version": { "type": "String", "example": "0.2.0" } } },
   "updateReady": "Version {version} is ready",
   "@updateReady": { "placeholders": { "version": { "type": "String", "example": "0.2.0" } } },
+  "updatesViaStore": "Updates via Microsoft Store",
   "updateFailed": "Couldn't update. Try again later.",
   "updateInstall": "Install",
   "updateRestart": "Restart to update",
