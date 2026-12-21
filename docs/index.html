@@ -150,11 +150,49 @@
 
     .lead {
       max-width: 48ch;
+      margin: 0 auto 12px;
+      font-size: clamp(1.15rem, 2.3vw, 1.38rem);
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .lead-pair {
+      display: inline;
+      transition: opacity 200ms ease;
+    }
+    .lead-pair.is-fading {
+      opacity: 0;
+    }
+    .os-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 1px 10px 2px 8px;
+      margin-left: 3px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92em;
+      font-weight: 600;
+      line-height: 1.35;
+      vertical-align: 0.02em;
+      white-space: nowrap;
+    }
+    .lead-part {
+      white-space: nowrap;
+    }
+    .os-chip svg {
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+    .lead-sub {
+      max-width: 50ch;
       margin: 0 auto 30px;
-      font-size: clamp(1.12rem, 2.2vw, 1.32rem);
-      font-weight: 450;
-      line-height: 1.45;
-      letter-spacing: -0.012em;
+      font-size: clamp(0.98rem, 1.6vw, 1.08rem);
+      line-height: 1.5;
       color: var(--muted);
       text-wrap: balance;
     }
@@ -259,6 +297,69 @@
     }
 
     p { margin: 0; }
+
+    /* Cross-platform matrix strip */
+    .matrix {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px 20px;
+      margin-bottom: 24px;
+      padding: 14px 18px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .matrix-from {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .matrix-label {
+      margin-right: 4px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .matrix-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface-elev);
+      color: var(--muted);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+    }
+    .matrix-btn:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+    .matrix-btn[aria-pressed="true"] {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--bg);
+    }
+    .matrix-to {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .matrix-to strong {
+      font-weight: 600;
+      color: var(--text);
+    }
 
     /* Highlights 2-column list */
     .pillars-section {
@@ -756,8 +857,11 @@
         <img src="icon.svg" alt="" width="60" height="60">
         <h1>clipsync</h1>
       </div>
-      <p class="lead">
-        Copy on one device, paste on another. Clipboard sync for Mac, Windows, Linux, and Android.
+      <p class="lead" aria-label="Copy on any device, paste on any other.">
+        <span id="lead-pair" class="lead-pair" aria-hidden="true"><span class="lead-part">Copy on <span class="os-chip"><svg width="16" height="16" aria-hidden="true"><use id="pair-from-icon" href="#os-linux"/></svg><span id="pair-from-name">Linux</span></span>,</span> <span class="lead-part">paste on <span class="os-chip"><svg width="16" height="16" aria-hidden="true"><use id="pair-to-icon" href="#os-win"/></svg><span id="pair-to-name">Windows</span></span>.</span></span>
+      </p>
+      <p class="lead-sub">
+        Any combination works across macOS, Windows, Linux, and Android.
       </p>
 
       <p id="unsupported" class="note" hidden></p>
@@ -780,12 +884,37 @@
 
     <section class="section pillars-section" aria-label="Highlights">
       <div class="wrap">
+        <div class="matrix" aria-label="Supported platform combinations">
+          <div class="matrix-from" role="group" aria-label="Copy on">
+            <span class="matrix-label">Copy on</span>
+            <button class="matrix-btn" type="button" data-os="mac" aria-pressed="false">
+              <svg width="14" height="14" aria-hidden="true"><use href="#os-mac"/></svg>
+              <span>macOS</span>
+            </button>
+            <button class="matrix-btn" type="button" data-os="win" aria-pressed="false">
+              <svg width="13" height="13" aria-hidden="true"><use href="#os-win"/></svg>
+              <span>Windows</span>
+            </button>
+            <button class="matrix-btn" type="button" data-os="linux" aria-pressed="true">
+              <svg width="14" height="14" aria-hidden="true"><use href="#os-linux"/></svg>
+              <span>Linux</span>
+            </button>
+            <button class="matrix-btn" type="button" data-os="android" aria-pressed="false">
+              <svg width="14" height="14" aria-hidden="true"><use href="#os-android"/></svg>
+              <span>Android</span>
+            </button>
+          </div>
+          <div class="matrix-to">
+            <span aria-hidden="true">&rarr;</span>
+            <span id="matrix-target">Paste on <strong>Windows, macOS, Android, or another Linux</strong></span>
+          </div>
+        </div>
         <ul class="pillars-list">
           <li>
             <svg class="pillar-icon" aria-hidden="true"><use href="#icon-arrows"/></svg>
             <div>
-              <h3>Syncs in every direction</h3>
-              <p>Mac, Windows, Linux, and Android in any mix. Copy on one device and paste on all the others.</p>
+              <h3>Any OS to any other</h3>
+              <p>Linux to Windows, Android to macOS, Mac to Linux, or two machines on the same OS. Copy once and paste on every paired device.</p>
             </div>
           </li>
           <li>
@@ -1153,6 +1282,66 @@
       darkMq.addEventListener('change', syncDemo);
       phoneMq.addEventListener('change', syncDemo);
       reducedMq.addEventListener('change', syncDemo);
+
+      var pairEl = document.getElementById('lead-pair');
+      var pairFromIcon = document.getElementById('pair-from-icon');
+      var pairFromName = document.getElementById('pair-from-name');
+      var pairToIcon = document.getElementById('pair-to-icon');
+      var pairToName = document.getElementById('pair-to-name');
+      var osLabels = { mac: 'macOS', win: 'Windows', linux: 'Linux', android: 'Android' };
+      var pairs = [
+        ['linux', 'win'],
+        ['android', 'mac'],
+        ['mac', 'linux'],
+        ['win', 'android'],
+        ['linux', 'mac'],
+        ['win', 'linux']
+      ];
+      var pairIdx = 0;
+      var pairTimer = null;
+
+      function setPair(idx) {
+        var pair = pairs[idx];
+        pairFromIcon.setAttribute('href', '#os-' + pair[0]);
+        pairFromName.textContent = osLabels[pair[0]];
+        pairToIcon.setAttribute('href', '#os-' + pair[1]);
+        pairToName.textContent = osLabels[pair[1]];
+      }
+
+      function syncPairCycle() {
+        clearInterval(pairTimer);
+        pairTimer = null;
+        if (reducedMq.matches) return;
+        pairTimer = setInterval(function () {
+          pairEl.classList.add('is-fading');
+          setTimeout(function () {
+            pairIdx = (pairIdx + 1) % pairs.length;
+            setPair(pairIdx);
+            pairEl.classList.remove('is-fading');
+          }, 200);
+        }, 2800);
+      }
+
+      syncPairCycle();
+      reducedMq.addEventListener('change', syncPairCycle);
+
+      var matrixBtns = document.querySelectorAll('.matrix-btn');
+      var matrixTarget = document.getElementById('matrix-target');
+      var matrixTargets = {
+        mac: 'Windows, Linux, Android, or another Mac',
+        win: 'macOS, Linux, Android, or another Windows PC',
+        linux: 'Windows, macOS, Android, or another Linux',
+        android: 'macOS, Windows, Linux, or another Android'
+      };
+      function selectMatrix(key) {
+        matrixBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.os === key ? 'true' : 'false');
+        });
+        matrixTarget.innerHTML = 'Paste on <strong>' + matrixTargets[key] + '</strong>';
+      }
+      matrixBtns.forEach(function (b) {
+        b.addEventListener('click', function () { selectMatrix(b.dataset.os); });
+      });
 
       document.querySelectorAll('.copy').forEach(function (btn) {
         btn.addEventListener('click', function () {
