@@ -3,3 +3,7 @@
 /clipsync-relay.exe
 /desktop/build
 /scripts/demo/.motionscript
+/ios/ClipsyncCore/.build
+/ios/ClipsyncCore/.swiftpm
+/ios/Clipsync.xcodeproj/xcuserdata
+/ios/Clipsync.xcodeproj/project.xcworkspace/xcuserdata

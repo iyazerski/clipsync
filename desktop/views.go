@@ -1011,6 +1011,8 @@ func kindLook(kind string) (*ui.SVG, string) {
 	switch kind {
 	case "android":
 		return iconPhone, "Android"
+	case "ios":
+		return iconPhone, "iOS"
 	case "windows":
 		return iconDesktop, "Windows"
 	case "linux":

@@ -545,6 +545,7 @@ class MainActivity : ComponentActivity() {
             devices.forEachIndexed { index, device ->
                 val (icon, kind) = when (device.kind) {
                     "android" -> R.drawable.sym_phone_android to "Android"
+                    "ios" -> R.drawable.sym_phone_android to "iOS"
                     "windows" -> R.drawable.sym_desktop_windows to "Windows"
                     "linux" -> R.drawable.sym_desktop_windows to "Linux"
                     else -> R.drawable.sym_laptop_mac to "macOS"
