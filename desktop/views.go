@@ -184,15 +184,34 @@ func (a *app) view() {
 
 	a.relayDialog()
 
-	ui.Dialog(a.adding, func(panel ui.Element) {
-		panel.Label(locales.AddTitle()).Style(s.MaxWidth(420))
-		ui.Column().Style(s.Width(380), s.Gap(12)).Children(func() {
-			ui.Text(locales.AddTitle()).Style(s.FontSize(16), s.FontWeight(s.Semibold))
-			a.addDevice()
-			ui.Row().Style(s.Justify(s.End)).Children(func() {
-				ui.PrimaryButton(locales.Done()).OnClick(func() {
-					a.adding.Set(false)
-				})
+	ui.DialogBase(a.adding, func(backdrop, panel ui.Element) {
+		bar := c.TitleBar()
+		backdrop.Style(
+			s.Align(s.Center), s.Justify(s.Center),
+			s.Background(s.RGBA(0, 0, 0, 0.4)),
+			s.Dynamic(func() s.Attr {
+				// Keep the dialog below the hidden title bar and its window controls.
+				top := float32(24)
+				if h := float32(bar.Get().Height); h > 0 {
+					top = max(h, 48)
+				}
+				return s.Padding(top, 20, 16, 20)
+			}),
+		)
+		panel.Label(locales.AddTitle()).Style(
+			s.Width(s.Fill), s.MaxWidth(420), s.MaxHeight(s.Percent(100)),
+			s.Padding(16, 0), s.Gap(8), s.Radius(12),
+			s.Background(s.Palette.Background),
+			s.BorderWidth(1), s.BorderColor(s.Palette.Border),
+			s.Shadow(s.BoxShadow{Y: 12, Blur: 40, Color: s.RGBA(0, 0, 0, 0.25)}),
+		)
+		ui.Text(locales.AddTitle()).Style(s.FontSize(16), s.FontWeight(s.Semibold), s.Padding(0, 20), s.NoShrink(true))
+		ui.ScrollView().Style(s.Shrink(1), s.Width(s.Fill)).Children(func() {
+			ui.Column().Style(s.Width(s.Fill), s.Padding(0, 20)).Children(a.addDevice)
+		})
+		ui.Row().Style(s.Justify(s.End), s.Padding(0, 20), s.NoShrink(true)).Children(func() {
+			ui.PrimaryButton(locales.Done()).OnClick(func() {
+				a.adding.Set(false)
 			})
 		})
 	})
@@ -427,7 +446,7 @@ func note(svg *ui.SVG, text string) {
 // addDevice shows how to pair a phone or another computer with this one.
 func (a *app) addDevice() {
 	c := ui.Current()
-	ui.Column().Style(s.Gap(12)).Children(func() {
+	ui.Column().Style(s.Gap(10)).Children(func() {
 		ui.Segmented(a.addTab, locales.AddPhone(), locales.AddComputer()).FillEqually().Label(locales.AddTitle())
 		ui.Show(func() bool { return a.addTab.Get() == 0 }, func() {
 			ui.Row().Style(s.Gap(16), s.Align(s.Center)).Children(func() {
