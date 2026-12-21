@@ -300,3 +300,38 @@ func TestSettings(t *testing.T) {
 		t.Errorf("locale switch did not update UI; texts %q", tt.Texts())
 	}
 }
+
+func TestAddDialogClearsTitleBar(t *testing.T) {
+	const barHeight = 50
+	cfg := config{Relay: publicRelay, Secret: client.RandomID(32), Device: "mac-1"}
+	_, sys, tt := start(t, cfg)
+	tt.Resize(460, 480)
+	tt.SetTitleBar(ui.TitleBar{Height: barHeight, Left: 72, Bottom: 32})
+
+	click(t, tt, "Add device")
+	sys.invited(inviteEvent{code: "98409632"})
+	tt.Frame()
+
+	check := func(name string, winH float32) {
+		t.Helper()
+		dlg, ok := tt.AccessByRole(ui.RoleDialog, "Add a device")
+		if !ok {
+			t.Fatalf("%s: add-device dialog not found", name)
+		}
+		if dlg.Bounds.Y < barHeight {
+			t.Errorf("%s: dialog top %.1f overlaps title bar height %d", name, dlg.Bounds.Y, barHeight)
+		}
+		if dlg.Bounds.Y+dlg.Bounds.H > winH {
+			t.Errorf("%s: dialog bottom %.1f exceeds window height %.1f", name, dlg.Bounds.Y+dlg.Bounds.H, winH)
+		}
+	}
+
+	check("460x480 phone", 480)
+	click(t, tt, "Computer")
+	check("460x480 computer", 480)
+
+	tt.Resize(420, 440)
+	check("420x440 computer", 440)
+	click(t, tt, "Phone")
+	check("420x440 phone", 440)
+}
