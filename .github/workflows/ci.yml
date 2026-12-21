@@ -50,7 +50,7 @@ jobs:
           cd ..
           go tool mygo vet ./desktop
           export CGO_ENABLED=0
-          for target in darwin/arm64 darwin/amd64 windows/amd64; do
+          for target in darwin/arm64 darwin/amd64 windows/amd64 linux/amd64 linux/arm64; do
             export GOOS="${target%/*}" GOARCH="${target#*/}"
             go vet -mod=readonly ./desktop
             go test -mod=readonly -c -o "$RUNNER_TEMP/clipsync-$GOOS-$GOARCH.test" ./desktop

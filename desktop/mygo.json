@@ -15,5 +15,11 @@
     "minimumSystemVersion": "13.0",
     "infoPlist": { "LSUIElement": true }
   },
-  "linux": { "webview": false }
+  "linux": {
+    "webview": false,
+    "maintainer": "Ihar Yazerski",
+    "comment": "Sync your clipboard across your devices",
+    "categories": ["Utility"],
+    "command": "clipsync"
+  }
 }

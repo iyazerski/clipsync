@@ -12,7 +12,7 @@ import kotlin.math.absoluteValue
 import org.json.JSONException
 import org.json.JSONObject
 
-/** How a device shows in the others' lists. [kind] is "android", "mac" or "windows". */
+/** How a device shows in the others' lists. [kind] is "android", "mac", "windows", or "linux". */
 data class Profile(val name: String, val kind: String)
 
 /** Unpadded base64url of version || nonce || AES-GCM(timestamp || text) || tag. */

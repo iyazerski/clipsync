@@ -56,12 +56,12 @@ var (
 	iconHide     = icon("visibility_off")
 	iconUpdate   = icon("system_update")
 	iconMac      = icon("laptop_mac")
-	iconWindows  = icon("desktop_windows")
+	iconDesktop  = icon("desktop_windows")
 	iconComputer = func() *ui.SVG {
-		if runtime.GOOS == "windows" {
-			return iconWindows
+		if runtime.GOOS == "darwin" {
+			return iconMac
 		}
-		return iconMac
+		return iconDesktop
 	}()
 )
 
@@ -1012,14 +1012,19 @@ func kindLook(kind string) (*ui.SVG, string) {
 	case "android":
 		return iconPhone, "Android"
 	case "windows":
-		return iconWindows, "Windows"
+		return iconDesktop, "Windows"
+	case "linux":
+		return iconDesktop, "Linux"
 	}
 	return iconMac, "macOS"
 }
 
 func osName() string {
-	if runtime.GOOS == "windows" {
+	switch runtime.GOOS {
+	case "windows":
 		return "Windows"
+	case "linux":
+		return "Linux"
 	}
 	return "macOS"
 }
@@ -1117,9 +1122,9 @@ func (a *app) settings() {
 			})
 			ui.Switch(on, "").Label(locales.OpenAtLogin())
 		})
-		tray, trayDetail := locales.ShowInMenuBar(), locales.ShowInMenuBarDetail()
-		if runtime.GOOS == "windows" {
-			tray, trayDetail = locales.ShowInTray(), locales.ShowInTrayDetail()
+		tray, trayDetail := locales.ShowInTray(), locales.ShowInTrayDetail()
+		if runtime.GOOS == "darwin" {
+			tray, trayDetail = locales.ShowInMenuBar(), locales.ShowInMenuBarDetail()
 		}
 		settingRow(tray, trayDetail, func() {
 			on := ui.NewSignal(!a.cfg.Peek().HideTray)

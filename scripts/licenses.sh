@@ -17,7 +17,7 @@ if [ ! -f "$go_license" ]; then
 fi
 license "Go standard library and runtime" "$go_license"
 # The modules the desktop app and the relay link, on any system.
-modules=$(for os in darwin windows; do
+modules=$(for os in darwin windows linux; do
   GOOS=$os go list -mod=readonly -deps -f '{{with .Module}}{{if not .Main}}{{.Path}}{{end}}{{end}}' ./desktop ./relay
 done | sort -u)
 for module in $modules; do

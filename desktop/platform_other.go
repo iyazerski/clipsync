@@ -1,7 +1,7 @@
-//go:build !darwin && !windows
+//go:build !darwin && !windows && !linux
 
-// clipsync runs on macOS and Windows. This lets the views build and test on
-// Linux too, as in CI.
+// clipsync runs on macOS, Windows, and Linux. This lets the views build and
+// test on other platforms too.
 package main
 
 import (
@@ -12,7 +12,7 @@ import (
 )
 
 func newPasteboard() (syncer.Board, error) {
-	return nil, errors.New("clipsync syncs the clipboard on macOS and Windows only")
+	return nil, errors.New("clipsync does not support clipboard sync on this platform")
 }
 
 func openAtLogin() bool         { return false }

@@ -249,8 +249,11 @@ func (a *app) pair(relay, secret string, next page) error {
 	cfg.Relay, cfg.Secret = relay, secret
 	if cfg.Device == "" {
 		prefix := "mac"
-		if runtime.GOOS == "windows" {
+		switch runtime.GOOS {
+		case "windows":
 			prefix = "win"
+		case "linux":
+			prefix = "linux"
 		}
 		cfg.Device = prefix + "-" + client.RandomID(9)
 	}

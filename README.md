@@ -7,7 +7,7 @@
 Copy on one device, paste on another.
 
 [![Latest release](https://img.shields.io/github/v/release/iyazerski/clipsync?color=3b6cf6)](https://github.com/iyazerski/clipsync/releases/latest)
-[![Mac · Windows · Android](https://img.shields.io/badge/Mac%20·%20Windows%20·%20Android-black)](#install)
+[![Mac · Windows · Linux · Android](https://img.shields.io/badge/Mac%20·%20Windows%20·%20Linux%20·%20Android-black)](#install)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/iyazerski)
 
@@ -18,7 +18,7 @@ Copy on one device, paste on another.
 
 </div>
 
-Universal Clipboard is Apple-only, Phone Link needs a Microsoft account, and KDE Connect needs the same Wi-Fi. clipsync syncs your clipboard across Mac, Windows, and Android over any network.
+Universal Clipboard is Apple-only, Phone Link needs a Microsoft account, and KDE Connect needs the same Wi-Fi. clipsync syncs your clipboard across Mac, Windows, Linux, and Android over any network.
 
 - **Any network.** Works across home Wi-Fi, office networks, and mobile data.
 - **End-to-end encrypted.** Encrypted with AES-256-GCM using a shared 256-bit key. Password manager copies are skipped automatically.
@@ -31,8 +31,9 @@ Universal Clipboard is Apple-only, Phone Link needs a Microsoft account, and KDE
 Download from the [website](https://iyazerski.github.io/clipsync/) or install directly:
 
 - **macOS (13+, Apple silicon & Intel):** [GitHub Releases](https://github.com/iyazerski/clipsync/releases/latest) (`.dmg`) · `brew install --cask iyazerski/tap/clipsync`
-- **Android (14+):** [clipsync.apk](https://github.com/iyazerski/clipsync/releases/latest/download/clipsync.apk)
 - **Windows (10/11, 64-bit):** [Microsoft Store](https://apps.microsoft.com/detail/9PDND1VDFLN2)
+- **Linux (GTK 4.14+, x86_64 & arm64):** [GitHub Releases](https://github.com/iyazerski/clipsync/releases/latest) (`.deb`, `.rpm`, `.tar.gz`) · `curl -fsSL https://github.com/iyazerski/clipsync/releases/latest/download/install.sh | sh`
+- **Android (14+):** [clipsync.apk](https://github.com/iyazerski/clipsync/releases/latest/download/clipsync.apk)
 
 Every release is built by GitHub Actions ([verify a download](SECURITY.md#check-a-download)).
 
@@ -43,6 +44,7 @@ Every release is built by GitHub Actions ([verify a download](SECURITY.md#check-
 3. **Android:** Click **Add device** on your computer and scan the QR code to download, then scan again to pair (or tap **Enter a code**).
 
 - **Mac:** Click **Allow** if macOS asks whether clipsync can paste.
+- **Linux:** Works on X11 and Wayland compositors that implement `ext-data-control-v1` or `zwlr-data-control-v1` (KDE Plasma, Sway, Hyprland, and other wlroots/Smithay compositors). Stock GNOME Wayland does not allow background clipboard access.
 - **Android:** Allow background activity when prompted (on OPPO/OnePlus ColorOS, also enable **Allow background activity** and **Allow auto launch** under App info → Battery usage). Copies from computers arrive automatically. To send from Android, tap the **Send clipboard** Quick Settings tile, share text to clipsync, or highlight text and pick **Send to computer**.
 
 ## FAQ
@@ -66,9 +68,9 @@ If it reconnects within 2 minutes, it gets the latest copy. After that, it start
 
 </details>
 <details>
-<summary><b>Does it work on iPhone or Linux?</b></summary>
+<summary><b>Does it work on iPhone?</b></summary>
 
-Not yet. Currently supports macOS (Apple silicon and Intel), Windows, and Android.
+Not yet. Currently supports macOS (Apple silicon and Intel), Windows, Linux (X11 and Wayland compositors with data-control), and Android.
 
 </details>
 <details>
@@ -80,8 +82,8 @@ On desktop, open **Devices**, click **⋯** next to the device, and pick **Remov
 <details>
 <summary><b>How do I update or uninstall?</b></summary>
 
-- **Update:** On Mac, open **Settings** for auto-updates. On Windows, updates come through the Microsoft Store. On Android, tap **⋮ → Check for updates**.
-- **Uninstall:** Unpair in **Settings** (or **⋮ → Unpair** on Android), quit, then remove the app (`brew uninstall --cask clipsync` on Mac, **Settings → Apps** on Windows, or standard uninstall on Android).
+- **Update:** On Mac and Linux (`install.sh`), open **Settings** for auto-updates. On Windows, updates come through the Microsoft Store. Linux `.deb`/`.rpm` installs update by installing the new package. On Android, tap **⋮ → Check for updates**.
+- **Uninstall:** Unpair in **Settings** (or **⋮ → Unpair** on Android), quit, then remove the app (`brew uninstall --cask clipsync` on Mac, **Settings → Apps** on Windows, `sh install.sh --uninstall` or your package manager on Linux, or standard uninstall on Android).
 
 </details>
 
