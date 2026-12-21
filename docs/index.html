@@ -928,18 +928,7 @@
                 <span class="dl-os">Windows</span>
                 <span class="dl-meta">Windows 10/11 · 64-bit · Microsoft Store</span>
               </div>
-              <a id="install-dl-win" class="dl-btn" href="https://apps.microsoft.com/detail/9PDND1VDFLN2">Microsoft Store</a>
-            </div>
-            <div id="install-linux" class="dl-row">
-              <div class="dl-body">
-                <div class="dl-info">
-                  <svg class="dl-icon" width="17" height="17" aria-hidden="true"><use href="#os-linux"/></svg>
-                  <span class="dl-os">Linux</span>
-                  <span class="dl-meta">GTK 4.14+ · x86_64 &amp; arm64 · deb, rpm, tar.gz</span>
-                </div>
-                <p class="dl-note">Works on X11 and Wayland compositors with data-control (KDE Plasma, Sway, Hyprland). Stock GNOME Wayland blocks background clipboard access.</p>
-              </div>
-              <a id="install-dl-linux" class="dl-btn" href="https://github.com/iyazerski/clipsync/releases/latest">Download</a>
+              <a id="install-dl-win" class="dl-btn" href="https://apps.microsoft.com/detail/9PDND1VDFLN2">Download</a>
             </div>
             <div id="install-android" class="dl-row">
               <div class="dl-body">
@@ -955,6 +944,22 @@
           </div>
         </div>
 
+        <div id="install-linux" class="install-group">
+          <div class="install-group-label">Linux</div>
+          <div class="cmd-stack">
+            <div class="cmd-line">
+              <div class="cmd-code">
+                <span class="cmd-prompt" aria-hidden="true">$</span>
+                <code id="cmd-linux">curl -fsSL https://github.com/iyazerski/clipsync/releases/latest/download/install.sh | sh</code>
+              </div>
+              <button class="copy" type="button" data-copy="cmd-linux">
+                <svg width="14" height="14" aria-hidden="true"><use href="#icon-copy"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="install-group">
           <div class="install-group-label">Homebrew</div>
           <div class="cmd-stack">
@@ -964,22 +969,6 @@
                 <code id="cmd-mac">brew install --cask iyazerski/tap/clipsync</code>
               </div>
               <button class="copy" type="button" data-copy="cmd-mac">
-                <svg width="14" height="14" aria-hidden="true"><use href="#icon-copy"/></svg>
-                <span>Copy</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="install-group">
-          <div class="install-group-label">Linux script</div>
-          <div class="cmd-stack">
-            <div class="cmd-line">
-              <div class="cmd-code">
-                <span class="cmd-prompt" aria-hidden="true">$</span>
-                <code id="cmd-linux">curl -fsSL https://github.com/iyazerski/clipsync/releases/latest/download/install.sh | sh</code>
-              </div>
-              <button class="copy" type="button" data-copy="cmd-linux">
                 <svg width="14" height="14" aria-hidden="true"><use href="#icon-copy"/></svg>
                 <span>Copy</span>
               </button>
@@ -1079,7 +1068,7 @@
         },
         linux: {
           name: 'Linux', href: '#install-linux',
-          note: 'GTK 4.14+ · X11 or Wayland with data-control (KDE Plasma, Sway, Hyprland).'
+          note: ''
         },
         android: {
           name: 'Android', href: releases + '/download/clipsync.apk',
