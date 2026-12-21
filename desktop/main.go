@@ -1,5 +1,5 @@
 // clipsync syncs the clipboard of this computer with the user's other devices,
-// and lives in the menu bar (macOS) or the notification area (Windows).
+// and lives in the menu bar (macOS) or the notification area (Windows, Linux).
 package main
 
 import (
@@ -84,8 +84,11 @@ func (s *system) startSync(cfg config, report syncer.Report, devices func(client
 		return nil, err
 	}
 	kind := "mac"
-	if runtime.GOOS == "windows" {
+	switch runtime.GOOS {
+	case "windows":
 		kind = "windows"
+	case "linux":
+		kind = "linux"
 	}
 	relay.Announce(client.Profile{Name: computerName(), Kind: kind})
 	log.Printf("syncing through %s", cfg.Relay)
@@ -437,6 +440,9 @@ func main() {
 	mygo.App.OnQuit(func() {
 		if s.a != nil {
 			s.a.lostTouch()
+		}
+		if c, ok := s.board.(io.Closer); ok {
+			_ = c.Close()
 		}
 	})
 	mygo.App.OnSecondInstance(func([]string, string) { s.show() })

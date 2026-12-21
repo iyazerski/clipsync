@@ -546,6 +546,7 @@ class MainActivity : ComponentActivity() {
                 val (icon, kind) = when (device.kind) {
                     "android" -> R.drawable.sym_phone_android to "Android"
                     "windows" -> R.drawable.sym_desktop_windows to "Windows"
+                    "linux" -> R.drawable.sym_desktop_windows to "Linux"
                     else -> R.drawable.sym_laptop_mac to "macOS"
                 }
                 val online = device.online && connected

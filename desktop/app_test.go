@@ -187,9 +187,10 @@ func TestDeviceList(t *testing.T) {
 	sys.devices(client.Devices{List: []client.Device{
 		{ID: "phone-1", Name: "Pixel", Kind: "android", Online: true},
 		{ID: "win-1", Name: "Desk", Kind: "windows", Seen: time.Now().Add(-75 * time.Hour)},
+		{ID: "linux-1", Name: "ThinkPad", Kind: "linux", Online: true},
 	}})
 	tt.Frame()
-	if !tt.HasText("Android") || !tt.HasText("Online") || !tt.HasText("Windows") || !tt.HasText("Last seen 3 days ago") {
+	if !tt.HasText("Android") || !tt.HasText("Online") || !tt.HasText("Windows") || !tt.HasText("Linux") || !tt.HasText("Last seen 3 days ago") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 
@@ -256,9 +257,9 @@ func TestTraySwitchOnSaveFailure(t *testing.T) {
 	a := newApp(sys, t.TempDir(), cfg, false)
 	tt := newTester(t, a)
 	click(t, tt, "Settings")
-	label := "Show in menu bar"
-	if runtime.GOOS == "windows" {
-		label = "Show in notification area"
+	label := "Show in notification area"
+	if runtime.GOOS == "darwin" {
+		label = "Show in menu bar"
 	}
 	click(t, tt, label)
 	if !sys.tray || a.cfg.Peek().HideTray {

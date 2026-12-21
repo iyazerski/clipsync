@@ -85,6 +85,7 @@ jobs:
 
           - **Mac:** [clipsync-$VERSION.dmg](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync-$VERSION.dmg) · \`brew install --cask iyazerski/tap/clipsync\`
           - **Windows (10/11):** [Microsoft Store](https://apps.microsoft.com/detail/9PDND1VDFLN2)
+          - **Linux (GTK 4.14+, X11 or Wayland with data-control):** \`.deb\`, \`.rpm\`, \`.tar.gz\`, or \`curl -fsSL https://github.com/$GH_REPO/releases/download/v$VERSION/install.sh | sh\`
           - **Android (14+):** [clipsync.apk](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync.apk)
 
           See [install notes](https://github.com/$GH_REPO#install) and [download verification](https://github.com/$GH_REPO/blob/main/SECURITY.md#check-a-download).
@@ -214,6 +215,47 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # Runs after macos so mygo build -upload merges SHA256SUMS without racing.
+  linux:
+    needs: [version, macos]
+    name: Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MYGO_UPDATER_PRIVATE_KEY: ${{ env.PUBLISH == 'true' && secrets.MYGO_UPDATER_PRIVATE_KEY || '' }}
+        run: |
+          upload=
+          if [ "$PUBLISH" = true ]; then
+            test -n "$MYGO_UPDATER_PRIVATE_KEY"
+            upload=-upload
+          fi
+          jq --arg version "$VERSION" '.version = $version' desktop/mygo.json > "$RUNNER_TEMP/mygo.json"
+          mv "$RUNNER_TEMP/mygo.json" desktop/mygo.json
+          go tool mygo build -platform linux/amd64,linux/arm64 $upload desktop
+      - uses: actions/upload-artifact@v7
+        if: env.PUBLISH != 'true'
+        with:
+          name: linux
+          path: |
+            desktop/build/linux-*/*.deb
+            desktop/build/linux-*/*.rpm
+            desktop/build/linux-*/*.tar.gz
+            desktop/build/linux-*/install.sh
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
   # Partner Center signs the MSIX. Never attach the unsigned package to GitHub releases.
   windows-store:
     needs: version
@@ -289,11 +331,11 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [version, macos, windows-store, android]
+    needs: [version, macos, linux, windows-store, android]
     if: >-
       ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.publish
-      && needs.macos.result == 'success' && needs.windows-store.result == 'success'
-      && needs.android.result == 'success' }}
+      && needs.macos.result == 'success' && needs.linux.result == 'success'
+      && needs.windows-store.result == 'success' && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
