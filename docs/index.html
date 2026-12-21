@@ -136,30 +136,14 @@
     }
 
     .lead {
-      max-width: 56ch;
+      max-width: 52ch;
       margin: 0 auto 30px;
-      font-size: clamp(1.08rem, 2vw, 1.28rem);
+      font-size: clamp(1.12rem, 2.2vw, 1.32rem);
       font-weight: 450;
-      line-height: 1.5;
+      line-height: 1.45;
       letter-spacing: -0.012em;
       color: var(--muted);
       text-wrap: balance;
-    }
-    .lead-os {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--text);
-      font-weight: 500;
-      white-space: nowrap;
-    }
-    .lead-os svg {
-      flex-shrink: 0;
-      opacity: 0.9;
-    }
-    .lead-sep {
-      margin-inline: 5px;
-      opacity: 0.55;
     }
 
     .cta-row {
@@ -787,9 +771,7 @@
   <main>
     <div class="hero wrap">
       <h1>One clipboard for all your devices</h1>
-      <p class="lead">
-        <span class="lead-os"><svg width="16" height="16" aria-hidden="true"><use href="#os-mac"/></svg>macOS</span><span class="lead-sep" aria-hidden="true">·</span><span class="lead-os"><svg width="14" height="14" aria-hidden="true"><use href="#os-win"/></svg>Windows</span><span class="lead-sep" aria-hidden="true">·</span><span class="lead-os"><svg width="16" height="16" aria-hidden="true"><use href="#os-linux"/></svg>Linux</span><span class="lead-sep" aria-hidden="true">·</span><span class="lead-os"><svg width="16" height="16" aria-hidden="true"><use href="#os-android"/></svg>Android</span> — sync in any combination
-      </p>
+      <p class="lead">Sync across macOS, Windows, Linux, and Android</p>
 
       <p id="unsupported" class="note" hidden></p>
       <div id="hero-actions" class="cta-row">
