@@ -410,7 +410,8 @@ func openLog() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	log.SetOutput(io.MultiWriter(os.Stderr, f))
+	// The file goes first: MultiWriter stops at the first error, and Windows GUI apps have no stderr.
+	log.SetOutput(io.MultiWriter(f, os.Stderr))
 	return path, nil
 }
 

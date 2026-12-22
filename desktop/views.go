@@ -3,6 +3,7 @@ package main
 import (
 	"cmp"
 	"embed"
+	"log"
 	"math"
 	"net/url"
 	"runtime"
@@ -1116,6 +1117,7 @@ func (a *app) settings() {
 					return
 				}
 				if err := a.sys.setOpenAtLogin(v); err != nil {
+					log.Printf("setting open at login: %v", err)
 					on.Set(a.sys.openAtLogin())
 					c.Toast(locales.SaveFailed())
 				}

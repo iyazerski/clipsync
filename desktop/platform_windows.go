@@ -129,7 +129,9 @@ func getActivationFactory(className string, iid *windows.GUID) (*comObj, error) 
 	return factory, nil
 }
 
-func awaitAsyncOp(op *comObj) error {
+// awaitAsyncOp waits for op and stores its result in out, which must match the
+// operation's result type.
+func awaitAsyncOp(op *comObj, out unsafe.Pointer) error {
 	info, err := op.queryInterface(&iidIAsyncInfo)
 	if err != nil {
 		return err
@@ -146,6 +148,11 @@ func awaitAsyncOp(op *comObj) error {
 		}
 		if status != asyncStarted {
 			if status == asyncCompleted {
+				// Results can't be read once the deferred Close has run.
+				hr, _, _ = syscall.SyscallN(op.vtable[8], uintptr(unsafe.Pointer(op)), uintptr(out)) // GetResults
+				if int32(hr) < 0 {
+					return hresultErr("IAsyncOperation.GetResults", hr)
+				}
 				return nil
 			}
 			var code uint32
@@ -179,14 +186,9 @@ func withStartupTask(fn func(task *comObj) error) error {
 			return hresultErr("StartupTask.GetAsync", hr)
 		}
 		defer op.release()
-		if err := awaitAsyncOp(op); err != nil {
-			return err
-		}
-
 		var task *comObj
-		hr, _, _ = syscall.SyscallN(op.vtable[8], uintptr(unsafe.Pointer(op)), uintptr(unsafe.Pointer(&task))) // GetResults
-		if int32(hr) < 0 {
-			return hresultErr("StartupTask.GetResults", hr)
+		if err := awaitAsyncOp(op, unsafe.Pointer(&task)); err != nil {
+			return err
 		}
 		defer task.release()
 		return fn(task)
@@ -234,13 +236,9 @@ func setOpenAtLogin(on bool) error {
 			return hresultErr("StartupTask.RequestEnableAsync", hr)
 		}
 		defer op.release()
-		if err := awaitAsyncOp(op); err != nil {
-			return err
-		}
 		var state int32
-		hr, _, _ = syscall.SyscallN(op.vtable[8], uintptr(unsafe.Pointer(op)), uintptr(unsafe.Pointer(&state))) // GetResults
-		if int32(hr) < 0 {
-			return hresultErr("StartupTask.RequestEnableAsync.GetResults", hr)
+		if err := awaitAsyncOp(op, unsafe.Pointer(&state)); err != nil {
+			return err
 		}
 		switch state {
 		case startupStateEnabled, startupStateEnabledByPolicy:
