@@ -175,6 +175,8 @@ public enum RelayClient {
     }
 
     /// Opens `GET /events` briefly to read any queued latest clip from an older relay.
+    /// Uses a cancellable `URLSessionDataTask` instead of `URLSession.bytes(for:)` because
+    /// `AsyncBytes` does not unblock on task cancellation while an idle SSE stream waits for data.
     private static func peekEvents(
         pairing: Pairing,
         seal: Seal,
@@ -192,44 +194,11 @@ public enum RelayClient {
         request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         request.setValue(String(seen), forHTTPHeaderField: "Last-Event-ID")
 
-        let (bytes, response) = try await session.bytes(for: request)
-        guard let http = response as? HTTPURLResponse else {
-            throw ClipsyncError.unexpectedResponse
-        }
-        if http.statusCode == 401 {
-            throw ClipsyncError.refused
-        }
-        guard (200..<300).contains(http.statusCode) else {
-            throw ClipsyncError.relayStatus(http.statusCode)
-        }
-
-        // Wait up to 450 ms for the immediate initial clip event; if nothing arrives, the room is empty.
-        return try await withThrowingTaskGroup(of: RemoteClip?.self) { group in
-            group.addTask {
-                var parser = SSEParser()
-                var lineBytes: [UInt8] = []
-                for try await byte in bytes {
-                    try Task.checkCancellation()
-                    if byte == 0x0A {
-                        if lineBytes.last == 0x0D { lineBytes.removeLast() }
-                        let line = String(decoding: lineBytes, as: UTF8.self)
-                        lineBytes.removeAll(keepingCapacity: true)
-                        if let message = try parser.feed(line: line), message.event.isEmpty {
-                            return RemoteClip(id: message.id, sealed: message.data)
-                        }
-                    } else {
-                        lineBytes.append(byte)
-                    }
-                }
-                return nil
-            }
-            group.addTask {
-                try await Task.sleep(for: .milliseconds(450))
-                return nil
-            }
-            let first = try await group.next() ?? nil
-            group.cancelAll()
-            return first
+        let peeker = EventPeeker(configuration: session.configuration)
+        return try await withTaskCancellationHandler {
+            try await peeker.run(request: request, idleTimeoutMs: 250)
+        } onCancel: {
+            peeker.cancel()
         }
     }
 
@@ -364,5 +333,162 @@ private struct SSEParser {
             data.append(part)
         }
         return nil
+    }
+}
+
+/// Short-lived SSE peeker that cancels its underlying `URLSessionDataTask` immediately
+/// once an initial clip arrives or the post-header idle window expires.
+private final class EventPeeker: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+    private let lock = NSLock()
+    private let configuration: URLSessionConfiguration
+    private var session: URLSession?
+    private var task: URLSessionDataTask?
+    private var timer: DispatchWorkItem?
+    private var continuation: CheckedContinuation<RemoteClip?, Error>?
+    private var parser = SSEParser()
+    private var lineBytes: [UInt8] = []
+    private var idleTimeoutMs: Int = 250
+    private var finished = false
+
+    init(configuration: URLSessionConfiguration) {
+        let copy = (configuration.copy() as? URLSessionConfiguration) ?? .ephemeral
+        copy.timeoutIntervalForRequest = 10
+        copy.timeoutIntervalForResource = 15
+        self.configuration = copy
+    }
+
+    func run(request: URLRequest, idleTimeoutMs: Int) async throws -> RemoteClip? {
+        try await withCheckedThrowingContinuation { continuation in
+            lock.lock()
+            if finished {
+                lock.unlock()
+                continuation.resume(throwing: CancellationError())
+                return
+            }
+            self.idleTimeoutMs = idleTimeoutMs
+            self.continuation = continuation
+            let session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
+            let task = session.dataTask(with: request)
+            self.session = session
+            self.task = task
+            lock.unlock()
+            task.resume()
+        }
+    }
+
+    func cancel() {
+        finish(.failure(CancellationError()))
+    }
+
+    private func finish(_ result: Result<RemoteClip?, Error>) {
+        lock.lock()
+        guard !finished else {
+            lock.unlock()
+            return
+        }
+        finished = true
+        let cont = continuation
+        continuation = nil
+        let timer = self.timer
+        self.timer = nil
+        let task = self.task
+        self.task = nil
+        let session = self.session
+        self.session = nil
+        lock.unlock()
+
+        timer?.cancel()
+        task?.cancel()
+        session?.invalidateAndCancel()
+        cont?.resume(with: result)
+    }
+
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping (URLRequest?) -> Void
+    ) {
+        completionHandler(nil)
+    }
+
+    func urlSession(
+        _ session: URLSession,
+        dataTask: URLSessionDataTask,
+        didReceive response: URLResponse,
+        completionHandler: @escaping (URLSession.ResponseDisposition) -> Void
+    ) {
+        guard let http = response as? HTTPURLResponse else {
+            completionHandler(.cancel)
+            finish(.failure(ClipsyncError.unexpectedResponse))
+            return
+        }
+        if http.statusCode == 401 {
+            completionHandler(.cancel)
+            finish(.failure(ClipsyncError.refused))
+            return
+        }
+        guard (200..<300).contains(http.statusCode) else {
+            completionHandler(.cancel)
+            finish(.failure(ClipsyncError.relayStatus(http.statusCode)))
+            return
+        }
+
+        // The relay flushes any queued latest clip right after the 200 OK headers;
+        // if nothing arrives within idleTimeoutMs, the room has no unseen clip.
+        let work = DispatchWorkItem { [weak self] in
+            self?.finish(.success(nil))
+        }
+        lock.lock()
+        let timeoutMs = idleTimeoutMs
+        if !finished {
+            timer = work
+        }
+        lock.unlock()
+        DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + .milliseconds(timeoutMs), execute: work)
+        completionHandler(.allow)
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        var found: RemoteClip?
+        var parseError: Error?
+
+        lock.lock()
+        if !finished {
+            for byte in data {
+                if byte == 0x0A {
+                    if lineBytes.last == 0x0D { lineBytes.removeLast() }
+                    let line = String(decoding: lineBytes, as: UTF8.self)
+                    lineBytes.removeAll(keepingCapacity: true)
+                    do {
+                        if let message = try parser.feed(line: line), message.event.isEmpty {
+                            found = RemoteClip(id: message.id, sealed: message.data)
+                            break
+                        }
+                    } catch {
+                        parseError = error
+                        break
+                    }
+                } else {
+                    lineBytes.append(byte)
+                }
+            }
+        }
+        lock.unlock()
+
+        if let found {
+            finish(.success(found))
+        } else if let parseError {
+            finish(.failure(parseError))
+        }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        if let error {
+            finish(.failure(error))
+        } else {
+            finish(.success(nil))
+        }
     }
 }

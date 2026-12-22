@@ -4,6 +4,7 @@ import Testing
 
 private final class StubURLProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var handler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
+    nonisolated(unsafe) static var keepOpenPaths: Set<String> = []
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -18,6 +19,9 @@ private final class StubURLProtocol: URLProtocol, @unchecked Sendable {
             client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
             if !data.isEmpty {
                 client?.urlProtocol(self, didLoad: data)
+            }
+            if let path = request.url?.path, Self.keepOpenPaths.contains(path) {
+                return
             }
             client?.urlProtocolDidFinishLoading(self)
         } catch {
@@ -110,5 +114,38 @@ struct RelayClientTests {
         #expect(fetched?.id == 77)
         let opened = try seal.open(sealed: fetched!.sealed, opened: OpenedNonces(), id: fetched!.id)
         #expect(opened.text == "from older relay")
+    }
+
+    @Test("fetchLatest returns nil promptly when fallback GET /events stream stays idle")
+    func fetchLatestFallbackIdleEventsReturnsPromptly() async throws {
+        let pairing = Pairing(relay: relay, secret: secret)
+        StubURLProtocol.keepOpenPaths = ["/events"]
+        defer { StubURLProtocol.keepOpenPaths = [] }
+
+        StubURLProtocol.handler = { req in
+            let url = req.url!
+            if req.httpMethod == "GET", url.path == "/clip" {
+                let resp = HTTPURLResponse(url: url, statusCode: 405, httpVersion: nil, headerFields: nil)!
+                return (resp, Data())
+            }
+            if req.httpMethod == "GET", url.path == "/events" {
+                let resp = HTTPURLResponse(
+                    url: url,
+                    statusCode: 200,
+                    httpVersion: nil,
+                    headerFields: ["Content-Type": "text/event-stream"]
+                )!
+                return (resp, Data())
+            }
+            let resp = HTTPURLResponse(url: url, statusCode: 500, httpVersion: nil, headerFields: nil)!
+            return (resp, Data())
+        }
+
+        let start = ContinuousClock.now
+        let fetched = try await RelayClient.fetchLatest(pairing: pairing, device: "iphone-1", seen: 10, session: makeStubSession())
+        let elapsed = ContinuousClock.now - start
+
+        #expect(fetched == nil)
+        #expect(elapsed < .seconds(2))
     }
 }
