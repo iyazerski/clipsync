@@ -1040,7 +1040,21 @@
           <details>
             <summary>Is my clipboard private?</summary>
             <div class="faq-body">
-              <p>Yes. Devices encrypt every copy with AES-256-GCM using a shared 256-bit key. The relay can't read it and drops it from memory after 2 minutes.</p>
+              <p>Yes. Devices encrypt every copy with AES-256-GCM using a shared 256-bit key. The relay can't read it and drops it from memory after 2 minutes. Desktop apps also skip password manager copies automatically.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>How do I pair devices without an account?</summary>
+            <div class="faq-body">
+              <p>Set up clipsync on your first computer to generate a 256-bit key locally, then click <strong>Add device</strong>. Pair other computers with a one-time code, or pair iPhone and Android by scanning the QR code.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Why does mobile syncing take a tap?</summary>
+            <div class="faq-body">
+              <p>Mobile OSes restrict background clipboard access. On iPhone, tap the <strong>Sync Clipboard</strong> Control Center tile to sync without leaving your app, or share text to clipsync. On Android, copies from computers arrive automatically, and you send back via the <strong>Send clipboard</strong> Quick Settings tile, Share, or <strong>Send to computer</strong>.</p>
             </div>
           </details>
 
@@ -1052,23 +1066,9 @@
           </details>
 
           <details>
-            <summary>Why does sending from Android take a tap?</summary>
-            <div class="faq-body">
-              <p>Android blocks background clipboard reads. Copies from computers arrive automatically. To send from Android, tap the <strong>Send clipboard</strong> Quick Settings tile, share text to clipsync, or highlight text and pick <strong>Send to computer</strong>.</p>
-            </div>
-          </details>
-
-          <details>
             <summary>Does it sync images or files?</summary>
             <div class="faq-body">
               <p>No. Text only, up to 256 KB. No clipboard history, latest copy wins.</p>
-            </div>
-          </details>
-
-          <details>
-            <summary>Does it work on iPhone?</summary>
-            <div class="faq-body">
-              <p>Yes. Install clipsync for iPhone (iOS 18+) from the <a href="https://apps.apple.com/app/id6850811338">App Store</a>. Because iOS restricts background clipboard access, it syncs on demand via the <strong>Sync Clipboard</strong> Control Center tile, the Share sheet, or the in-app button.</p>
             </div>
           </details>
 

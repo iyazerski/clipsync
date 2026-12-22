@@ -70,9 +70,9 @@ If it reconnects within 2 minutes, it gets the latest copy. After that, it start
 
 </details>
 <details>
-<summary><b>Does it work on iPhone?</b></summary>
+<summary><b>Why does mobile syncing take a tap?</b></summary>
 
-Yes — download clipsync for iPhone (iOS 18+) on the [App Store](https://apps.apple.com/app/id6850811338). Because iOS restricts background clipboard access, it syncs on demand via the **Sync Clipboard** Control Center tile, the Share sheet, or the in-app button.
+Mobile OSes restrict background clipboard access. On iPhone, tap the **Sync Clipboard** Control Center tile to sync without leaving your app, or share text to clipsync. On Android, copies from computers arrive automatically, and you send back via the **Send clipboard** Quick Settings tile, Share, or **Send to computer**.
 
 </details>
 <details>
