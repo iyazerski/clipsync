@@ -91,31 +91,9 @@ private struct PairedView: View {
             }
 
             Section {
-                StatusCard(model: model)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-            }
-
-            Section {
-                Button {
-                    Task { await model.syncClipboard() }
-                } label: {
-                    Group {
-                        if model.isSyncing {
-                            ProgressView()
-                                .tint(.white)
-                        } else {
-                            Text("Sync Clipboard")
-                                .font(.headline)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
-                .disabled(model.isSyncing)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
+                SyncActionButton(model: model)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
             }
 
             Section(String(localized: "devices.title", defaultValue: "Your devices")) {
@@ -206,76 +184,68 @@ private struct PairedView: View {
     }
 }
 
-private struct StatusCard: View {
+private struct SyncActionButton: View {
     let model: SyncModel
 
-    var body: some View {
-        HStack(spacing: 14) {
-            ZStack {
-                Circle()
-                    .fill(tint.opacity(0.16))
-                    .frame(width: 44, height: 44)
-                if model.connectionState == .connecting {
-                    ProgressView()
-                } else {
-                    Image(systemName: symbol)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(tint)
-                }
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.headline)
-                if let detail {
-                    Text(detail)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            Spacer()
-        }
-        .padding(.vertical, 4)
+    private var isConnected: Bool {
+        model.connectionState == .connected
     }
 
-    private var tint: Color {
+    var body: some View {
+        Button {
+            Task { await model.syncClipboard() }
+        } label: {
+            content
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .tint(buttonTint)
+        .disabled(!isConnected || model.isSyncing)
+    }
+
+    private var buttonTint: Color {
         switch model.connectionState {
-        case .connected: return .green
-        case .connecting, .idle: return .accentColor
+        case .connected: return .accentColor
+        case .connecting, .idle: return .secondary
         case .offline: return .orange
         case .error: return .red
         }
     }
 
-    private var symbol: String {
+    @ViewBuilder
+    private var content: some View {
         switch model.connectionState {
-        case .connected: return "checkmark.circle.fill"
-        case .connecting, .idle: return "arrow.triangle.2.circlepath"
-        case .offline: return "wifi.slash"
-        case .error: return "exclamationmark.triangle.fill"
-        }
-    }
-
-    private var title: String {
-        switch model.connectionState {
-        case .connected: return String(localized: "status.connected", defaultValue: "Connected")
-        case .connecting, .idle: return String(localized: "status.connecting", defaultValue: "Connecting…")
-        case .offline: return String(localized: "status.offline", defaultValue: "Offline")
-        case .error: return String(localized: "status.error", defaultValue: "Not syncing")
-        }
-    }
-
-    private var detail: String? {
-        switch model.connectionState {
-        case let .error(message):
-            return message
         case .connected:
-            guard let last = model.lastClipAt else { return nil }
-            let time = last.formatted(date: .omitted, time: .shortened)
-            return String(localized: "status.last_clip", defaultValue: "Last clip at \(time)")
+            if model.isSyncing {
+                ProgressView()
+                    .tint(.white)
+            } else {
+                Text("Sync Clipboard")
+                    .font(.headline)
+            }
         case .connecting, .idle:
-            return nil
+            HStack(spacing: 8) {
+                ProgressView()
+                Text(String(localized: "status.connecting", defaultValue: "Connecting…"))
+                    .font(.headline)
+            }
         case .offline:
-            return String(localized: "status.retrying", defaultValue: "Retrying soon")
+            VStack(spacing: 2) {
+                Label(String(localized: "status.offline", defaultValue: "Offline"), systemImage: "wifi.slash")
+                    .font(.headline)
+                Text(String(localized: "status.retrying", defaultValue: "Retrying soon"))
+                    .font(.caption)
+            }
+        case let .error(message):
+            VStack(spacing: 2) {
+                Label(String(localized: "status.error", defaultValue: "Not syncing"), systemImage: "exclamationmark.triangle.fill")
+                    .font(.headline)
+                Text(message)
+                    .font(.caption)
+                    .multilineTextAlignment(.center)
+            }
         }
     }
 }

@@ -37,7 +37,6 @@ final class SyncModel {
     var joinError: String?
     var conflictClip: OpenedClip?
     var statusBanner: StatusBanner?
-    var lastClipAt: Date?
     var devices: [KnownDevice] = []
 
     init() {
@@ -175,7 +174,6 @@ final class SyncModel {
             store.seen = clip.id
         }
         store.lastSyncedChangeCount = UIPasteboard.general.changeCount
-        lastClipAt = Date()
         conflictClip = nil
         hapticSuccess()
     }
@@ -190,7 +188,6 @@ final class SyncModel {
             store.seen = id
         }
         store.lastSyncedChangeCount = UIPasteboard.general.changeCount
-        lastClipAt = Date()
         conflictClip = nil
         hapticSuccess()
         showBanner(.success, String(localized: "sync.sent", defaultValue: "Sent to your computers"))
@@ -221,7 +218,6 @@ final class SyncModel {
                 store.seen = id
             }
             store.lastSyncedChangeCount = UIPasteboard.general.changeCount
-            lastClipAt = Date()
             conflictClip = nil
             hapticSuccess()
             showBanner(.success, String(localized: "sync.sent", defaultValue: "Sent to your computers"))

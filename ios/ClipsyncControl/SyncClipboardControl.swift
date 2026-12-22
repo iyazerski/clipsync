@@ -18,8 +18,8 @@ struct SyncControlValueProvider: ControlValueProvider {
 }
 
 /// Single localized Control Center, Lock Screen, and Action Button control.
-/// Uses `ControlWidgetToggle` so Control Center plays the native active-fill animation
-/// immediately on tap and shows a brief status banner via `controlWidgetStatus`.
+/// Transitions directly from clipboard -> checkmark for ~1s -> clipboard (skipping an
+/// intermediate spinner flash since background sync completes in a fraction of a second).
 struct SyncClipboardControl: ControlWidget {
     static let kind = SharedStore.syncControlKind
 
@@ -46,7 +46,7 @@ struct SyncClipboardControl: ControlWidget {
     private func iconName(for state: ControlFeedbackKind, isOn: Bool) -> String {
         switch state {
         case .idle:
-            isOn ? "arrow.triangle.2.circlepath" : "doc.on.clipboard"
+            isOn ? "checkmark.circle.fill" : "doc.on.clipboard"
         case .copied, .sent, .upToDate:
             "checkmark.circle.fill"
         case .failed:
@@ -57,7 +57,7 @@ struct SyncClipboardControl: ControlWidget {
     private func subtitleKey(for state: ControlFeedbackKind, isOn: Bool) -> LocalizedStringKey {
         switch state {
         case .idle:
-            isOn ? "control.syncing" : ""
+            ""
         case .copied:
             "control.copied"
         case .sent:
@@ -72,7 +72,7 @@ struct SyncClipboardControl: ControlWidget {
     private func statusKey(for state: ControlFeedbackKind, isOn: Bool) -> LocalizedStringKey {
         switch state {
         case .idle:
-            isOn ? "control.syncing" : "Sync Clipboard"
+            "Sync Clipboard"
         case .copied:
             "control.copied"
         case .sent:

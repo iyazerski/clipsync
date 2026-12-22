@@ -99,9 +99,9 @@ enum ClipboardSyncRunner {
     private static func finishWithFeedback(_ kind: ControlFeedbackKind) {
         SharedStore.shared.recordControlFeedback(kind)
         ControlCenter.shared.reloadControls(ofKind: SharedStore.syncControlKind)
-        // Schedule a reset back to idle so the tile settles smoothly if Control Center stays open.
+        // Hold the checkmark for ~1 second, then settle back to the idle clipboard icon.
         Task.detached {
-            try? await Task.sleep(for: .seconds(3.1))
+            try? await Task.sleep(for: .seconds(1.2))
             ControlCenter.shared.reloadControls(ofKind: SharedStore.syncControlKind)
         }
     }
