@@ -804,20 +804,19 @@ func statusLabel(st syncState) string {
 }
 
 func (a *app) statusDetail(c *ui.Context, clock *ui.Signal[time.Time]) string {
-	host := relayHost(a.cfg.Get().Relay)
 	switch a.sync.Get() {
 	case syncConnecting:
-		return locales.StatusConnectingDetail(host)
+		return locales.StatusConnectingDetail()
 	case syncConnected:
 		last := a.lastSync.Get()
 		if last.IsZero() {
-			return locales.StatusSyncingDetail(host)
+			return locales.StatusSyncingDetail()
 		}
-		return locales.StatusLastSync(host, formatSince(c.Locale(), clock.Get(), last))
+		return locales.StatusLastSync(formatSince(c.Locale(), clock.Get(), last))
 	case syncOffline:
-		return locales.StatusOfflineDetail(host)
+		return locales.StatusOfflineDetail()
 	case syncRefused:
-		return locales.StatusRefusedDetail(host)
+		return locales.StatusRefusedDetail()
 	case syncBroken:
 		return locales.StatusBrokenDetail()
 	}

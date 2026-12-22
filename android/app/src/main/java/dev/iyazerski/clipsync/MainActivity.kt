@@ -191,7 +191,7 @@ class MainActivity : ComponentActivity() {
 
     private fun readSetup() = Setup(
         paired = settings.paired,
-        relayHost = settings.relay?.toUri()?.host.orEmpty(),
+
         tileAdded = settings.tileAdded,
         battery = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName),
         notifications = checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED,
@@ -319,8 +319,6 @@ class MainActivity : ComponentActivity() {
             containerColor = accents.canvas,
             topBar = {
                 TopBar(
-                    relayHost = if (setup.paired) setup.relayHost else null,
-                    syncState = syncState,
                     containerColor = topBarColor,
                     chipColor = topBarChipColor,
                     onUnpair = { confirmUnpair = true },
@@ -418,21 +416,10 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun TopBar(
-        relayHost: String?,
-        syncState: SyncState,
         containerColor: Color,
         chipColor: Color,
         onUnpair: () -> Unit,
     ) {
-        val accents = LocalClipsyncAccents.current
-        val colors = MaterialTheme.colorScheme
-        val targetDot = when (syncState) {
-            is SyncState.Connected -> accents.connectedAccent
-            SyncState.Connecting -> colors.primary
-            is SyncState.Error -> colors.error
-            SyncState.Offline, SyncState.Stopped -> colors.outline
-        }
-        val dotColor by animateColorAsState(targetDot, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "dot")
         Surface(color = containerColor) {
             Row(
                 Modifier
@@ -442,32 +429,13 @@ class MainActivity : ComponentActivity() {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(
-                        stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineMediumEmphasized,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (!relayHost.isNullOrEmpty()) {
-                        Surface(color = chipColor, shape = CircleShape) {
-                            Row(
-                                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                StatusDot(dotColor)
-                                Text(
-                                    relayHost,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = colors.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
-                }
+                Text(
+                    stringResource(R.string.app_name),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.headlineMediumEmphasized,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Menu(chipColor = chipColor, onUnpair = onUnpair)
             }
         }
@@ -686,7 +654,7 @@ private fun ago(then: Long, now: Long): String {
 /** What the screen shows, read from settings and system state. */
 private data class Setup(
     val paired: Boolean = false,
-    val relayHost: String = "",
+
     val tileAdded: Boolean = false,
     val battery: Boolean = true,
     val notifications: Boolean = true,

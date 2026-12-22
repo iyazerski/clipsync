@@ -31,7 +31,6 @@ final class SyncModel {
     private var bannerTask: Task<Void, Never>?
 
     var isPaired: Bool = false
-    var relayHost: String = ""
     var connectionState: ConnectionState = .idle
     var isSyncing: Bool = false
     var isJoining: Bool = false
@@ -50,13 +49,11 @@ final class SyncModel {
     }
 
     private func reloadFromStore() {
-        if let pairing = store.pairing {
+        if store.pairing != nil {
             isPaired = true
-            relayHost = URL(string: pairing.relay)?.host ?? pairing.relay
             devices = store.devices
         } else {
             isPaired = false
-            relayHost = ""
             devices = []
             connectionState = .idle
             conflictClip = nil

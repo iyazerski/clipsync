@@ -882,16 +882,16 @@ func (msgs Messages) StatusConnecting() string {
 	return Catalog.Format(msgs.locale, "statusConnecting", nil)
 }
 
-// StatusConnectingDetail says "Reaching {host}"
+// StatusConnectingDetail says "Reaching the relay."
 // in the language the app shows.
-func StatusConnectingDetail(host string) string {
-	return Catalog.Say("statusConnectingDetail", map[string]any{"host": host})
+func StatusConnectingDetail() string {
+	return Catalog.Say("statusConnectingDetail", nil)
 }
 
-// StatusConnectingDetail says "Reaching {host}"
+// StatusConnectingDetail says "Reaching the relay."
 // in the language of msgs.
-func (msgs Messages) StatusConnectingDetail(host string) string {
-	return Catalog.Format(msgs.locale, "statusConnectingDetail", map[string]any{"host": host})
+func (msgs Messages) StatusConnectingDetail() string {
+	return Catalog.Format(msgs.locale, "statusConnectingDetail", nil)
 }
 
 // StatusSyncing says "Syncing"
@@ -906,32 +906,32 @@ func (msgs Messages) StatusSyncing() string {
 	return Catalog.Format(msgs.locale, "statusSyncing", nil)
 }
 
-// StatusSyncingDetail says "Connected to {host}. Copy something to send it to your devices."
+// StatusSyncingDetail says "Copy something to send it to your devices."
 // in the language the app shows.
-func StatusSyncingDetail(host string) string {
-	return Catalog.Say("statusSyncingDetail", map[string]any{"host": host})
+func StatusSyncingDetail() string {
+	return Catalog.Say("statusSyncingDetail", nil)
 }
 
-// StatusSyncingDetail says "Connected to {host}. Copy something to send it to your devices."
+// StatusSyncingDetail says "Copy something to send it to your devices."
 // in the language of msgs.
-func (msgs Messages) StatusSyncingDetail(host string) string {
-	return Catalog.Format(msgs.locale, "statusSyncingDetail", map[string]any{"host": host})
+func (msgs Messages) StatusSyncingDetail() string {
+	return Catalog.Format(msgs.locale, "statusSyncingDetail", nil)
 }
 
-// StatusLastSync says "Connected to {host}. Last clip {ago}."
+// StatusLastSync says "Last clip {ago}."
 // in the language the app shows.
 //
 // ago is a relative time, as "2 minutes ago" or "now".
-func StatusLastSync(host string, ago string) string {
-	return Catalog.Say("statusLastSync", map[string]any{"host": host, "ago": ago})
+func StatusLastSync(ago string) string {
+	return Catalog.Say("statusLastSync", map[string]any{"ago": ago})
 }
 
-// StatusLastSync says "Connected to {host}. Last clip {ago}."
+// StatusLastSync says "Last clip {ago}."
 // in the language of msgs.
 //
 // ago is a relative time, as "2 minutes ago" or "now".
-func (msgs Messages) StatusLastSync(host string, ago string) string {
-	return Catalog.Format(msgs.locale, "statusLastSync", map[string]any{"host": host, "ago": ago})
+func (msgs Messages) StatusLastSync(ago string) string {
+	return Catalog.Format(msgs.locale, "statusLastSync", map[string]any{"ago": ago})
 }
 
 // StatusOffline says "Offline"
@@ -946,16 +946,16 @@ func (msgs Messages) StatusOffline() string {
 	return Catalog.Format(msgs.locale, "statusOffline", nil)
 }
 
-// StatusOfflineDetail says "Can't reach {host}. Retrying soon."
+// StatusOfflineDetail says "Can't reach the relay. Retrying soon."
 // in the language the app shows.
-func StatusOfflineDetail(host string) string {
-	return Catalog.Say("statusOfflineDetail", map[string]any{"host": host})
+func StatusOfflineDetail() string {
+	return Catalog.Say("statusOfflineDetail", nil)
 }
 
-// StatusOfflineDetail says "Can't reach {host}. Retrying soon."
+// StatusOfflineDetail says "Can't reach the relay. Retrying soon."
 // in the language of msgs.
-func (msgs Messages) StatusOfflineDetail(host string) string {
-	return Catalog.Format(msgs.locale, "statusOfflineDetail", map[string]any{"host": host})
+func (msgs Messages) StatusOfflineDetail() string {
+	return Catalog.Format(msgs.locale, "statusOfflineDetail", nil)
 }
 
 // StatusRefused says "Not allowed"
@@ -970,16 +970,16 @@ func (msgs Messages) StatusRefused() string {
 	return Catalog.Format(msgs.locale, "statusRefused", nil)
 }
 
-// StatusRefusedDetail says "{host} refused this pairing. Check that the relay knows its token, in Settings."
+// StatusRefusedDetail says "The relay refused this pairing. Check that it knows its token, in Settings."
 // in the language the app shows.
-func StatusRefusedDetail(host string) string {
-	return Catalog.Say("statusRefusedDetail", map[string]any{"host": host})
+func StatusRefusedDetail() string {
+	return Catalog.Say("statusRefusedDetail", nil)
 }
 
-// StatusRefusedDetail says "{host} refused this pairing. Check that the relay knows its token, in Settings."
+// StatusRefusedDetail says "The relay refused this pairing. Check that it knows its token, in Settings."
 // in the language of msgs.
-func (msgs Messages) StatusRefusedDetail(host string) string {
-	return Catalog.Format(msgs.locale, "statusRefusedDetail", map[string]any{"host": host})
+func (msgs Messages) StatusRefusedDetail() string {
+	return Catalog.Format(msgs.locale, "statusRefusedDetail", nil)
 }
 
 // StatusBroken says "Can't sync"

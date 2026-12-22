@@ -226,9 +226,11 @@ private struct StatusCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.headline)
-                Text(detail)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                if let detail {
+                    Text(detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             Spacer()
         }
@@ -262,18 +264,16 @@ private struct StatusCard: View {
         }
     }
 
-    private var detail: String {
+    private var detail: String? {
         switch model.connectionState {
         case let .error(message):
             return message
         case .connected:
-            if let last = model.lastClipAt {
-                let time = last.formatted(date: .omitted, time: .shortened)
-                return String(localized: "status.last_clip", defaultValue: "Last clip at \(time)")
-            }
-            return model.relayHost
+            guard let last = model.lastClipAt else { return nil }
+            let time = last.formatted(date: .omitted, time: .shortened)
+            return String(localized: "status.last_clip", defaultValue: "Last clip at \(time)")
         case .connecting, .idle:
-            return model.relayHost
+            return nil
         case .offline:
             return String(localized: "status.retrying", defaultValue: "Retrying soon")
         }
