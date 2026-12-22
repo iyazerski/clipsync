@@ -1,7 +1,7 @@
 import ClipsyncCore
 import Foundation
 
-extension ClipsyncError: LocalizedError {
+extension ClipsyncError: @retroactive LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .invalidSecret:
@@ -17,7 +17,7 @@ extension ClipsyncError: LocalizedError {
         case .refused:
             return String(localized: "error.refused", defaultValue: "The relay refused the secret. Pair again.")
         case let .relayStatus(code):
-            return String(localized: "error.relay_answered \(code)", defaultValue: "The relay answered \(code).")
+            return String(localized: "error.relay_answered", defaultValue: "The relay answered \(code).")
         case .unexpectedResponse:
             return String(localized: "error.unexpected", defaultValue: "Unexpected response from the relay.")
         case .tooLong:
@@ -31,7 +31,7 @@ extension ClipsyncError: LocalizedError {
         case .wrongSecret:
             return String(localized: "error.wrong_secret", defaultValue: "Can't open the clip: the devices use different secrets.")
         case let .clipOutsideWindow(seconds):
-            return String(localized: "error.clip_clock \(seconds)", defaultValue: "A clip was sealed \(seconds)s away from now: check your clock.")
+            return String(localized: "error.clip_clock", defaultValue: "A clip was sealed \(seconds)s away from now: check your clock.")
         case .clipReplayed:
             return String(localized: "error.clip_replayed", defaultValue: "A clip arrived twice and was skipped.")
         }

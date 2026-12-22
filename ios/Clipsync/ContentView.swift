@@ -243,7 +243,7 @@ private struct PairedView: View {
             return "\(kind) · " + String(localized: "device.online", defaultValue: "Online")
         }
         let relative = RelativeDateTimeFormatter().localizedString(for: device.seenDate, relativeTo: Date())
-        return "\(kind) · " + String(localized: "device.seen \(relative)", defaultValue: "Last seen \(relative)")
+        return "\(kind) · " + String(localized: "device.seen", defaultValue: "Last seen \(relative)")
     }
 }
 
@@ -310,7 +310,7 @@ private struct StatusCard: View {
         case .connected:
             if let last = model.lastClipAt {
                 let time = last.formatted(date: .omitted, time: .shortened)
-                return String(localized: "status.last_clip \(time)", defaultValue: "Last synced at \(time)")
+                return String(localized: "status.last_clip", defaultValue: "Last synced at \(time)")
             }
             return model.relayHost
         case .connecting, .idle:

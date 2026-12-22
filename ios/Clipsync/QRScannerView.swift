@@ -144,28 +144,29 @@ private final class QRScannerController: UIViewController, AVCaptureMetadataOutp
         view.layer.addSublayer(preview)
         previewLayer = preview
 
-        let captureSession = session
+        nonisolated(unsafe) let captureSession = session
         DispatchQueue.global(qos: .userInitiated).async {
             captureSession.startRunning()
         }
     }
 
-    func metadataOutput(
+    nonisolated func metadataOutput(
         _ output: AVCaptureMetadataOutput,
         didOutput metadataObjects: [AVMetadataObject],
         from connection: AVCaptureConnection
     ) {
-        guard !handled,
-              let readable = metadataObjects.first as? AVMetadataMachineReadableCodeObject,
+        guard let readable = metadataObjects.first as? AVMetadataMachineReadableCodeObject,
               let value = readable.stringValue
         else {
             return
         }
-        handled = true
-        onScan?(value)
-        // Re-arm after a brief pause if the scanned code wasn't a clipsync link.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            self?.handled = false
+        Task { @MainActor [weak self] in
+            guard let self, !self.handled else { return }
+            self.handled = true
+            self.onScan?(value)
+            // Re-arm after a brief pause if the scanned code wasn't a clipsync link.
+            try? await Task.sleep(for: .milliseconds(1500))
+            self.handled = false
         }
     }
 }

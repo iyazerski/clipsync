@@ -360,7 +360,7 @@ final class SyncModel {
             joinError = err.localizedDescription
         } catch {
             let host = URL(string: relay)?.host ?? relay
-            joinError = String(localized: "join.offline \(host)", defaultValue: "Can't reach \(host). Check your connection and try again.")
+            joinError = String(localized: "join.offline", defaultValue: "Can't reach \(host). Check your connection and try again.")
         }
     }
 
