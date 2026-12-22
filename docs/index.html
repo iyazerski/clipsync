@@ -923,7 +923,7 @@
         </div>
 
         <div class="install-group">
-          <div class="install-group-label">Downloads</div>
+          <div class="install-group-label">Desktop</div>
           <div class="dl-table">
             <div id="install-mac" class="dl-row">
               <div class="dl-info">
@@ -937,9 +937,9 @@
               <div class="dl-info">
                 <svg class="dl-icon" width="16" height="16" aria-hidden="true"><use href="#os-win"/></svg>
                 <span class="dl-os">Windows</span>
-                <span class="dl-meta">Windows 10/11 · 64-bit · Microsoft Store</span>
+                <span class="dl-meta">Windows 10/11 · 64-bit</span>
               </div>
-              <a id="install-dl-win" class="dl-btn" href="https://apps.microsoft.com/detail/9PDND1VDFLN2">Download</a>
+              <a id="install-dl-win" class="dl-btn" href="https://apps.microsoft.com/detail/9PDND1VDFLN2">Microsoft Store</a>
             </div>
             <div id="install-linux" class="dl-row" data-arch-row data-pkg="deb">
               <div class="dl-info">
@@ -975,6 +975,20 @@
                   href="https://github.com/iyazerski/clipsync/releases/latest">Download</a>
               </div>
             </div>
+          </div>
+        </div>
+
+        <div class="install-group">
+          <div class="install-group-label">Mobile</div>
+          <div class="dl-table">
+            <div id="install-ios" class="dl-row">
+              <div class="dl-info">
+                <svg class="dl-icon" width="17" height="17" aria-hidden="true"><use href="#os-mac"/></svg>
+                <span class="dl-os">iOS</span>
+                <span class="dl-meta">iPhone · iOS 18+</span>
+              </div>
+              <a id="install-dl-ios" class="dl-btn" href="https://apps.apple.com/app/id6850811338">App Store</a>
+            </div>
             <div id="install-android" class="dl-row">
               <div class="dl-body">
                 <div class="dl-info">
@@ -985,17 +999,6 @@
                 <p class="dl-note">Allow installing from this source, then pair by scanning the QR code from a computer.</p>
               </div>
               <a id="install-dl-android" class="dl-btn" href="https://github.com/iyazerski/clipsync/releases/latest/download/clipsync.apk">Download</a>
-            </div>
-            <div id="install-ios" class="dl-row">
-              <div class="dl-body">
-                <div class="dl-info">
-                  <svg class="dl-icon" width="17" height="17" aria-hidden="true"><use href="#os-mac"/></svg>
-                  <span class="dl-os">iPhone</span>
-                  <span class="dl-meta">iOS 18+ · App Store</span>
-                </div>
-                <p class="dl-note">Add the Sync Clipboard tile in Control Center for one-tap sync from any app, or use the Share sheet.</p>
-              </div>
-              <a id="install-dl-ios" class="dl-btn" href="https://apps.apple.com/app/id6850811338">Download</a>
             </div>
           </div>
         </div>
@@ -1120,7 +1123,7 @@
         },
         win: {
           name: 'Windows', href: 'https://apps.microsoft.com/detail/9PDND1VDFLN2',
-          note: 'Windows 10/11 · Microsoft Store.'
+          note: ''
         },
         linux: {
           name: 'Linux', href: '#install-linux',
