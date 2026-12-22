@@ -39,7 +39,6 @@ final class SyncModel {
     var conflictClip: OpenedClip?
     var statusBanner: StatusBanner?
     var lastClipAt: Date?
-    var lastReceivedPreview: String?
     var devices: [KnownDevice] = []
 
     init() {
@@ -180,7 +179,6 @@ final class SyncModel {
         }
         store.lastSyncedChangeCount = UIPasteboard.general.changeCount
         lastClipAt = Date()
-        lastReceivedPreview = clip.text
         conflictClip = nil
         hapticSuccess()
         showBanner(.success, String(localized: "sync.copied", defaultValue: "Copied from computer"))

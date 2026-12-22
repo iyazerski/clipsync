@@ -119,15 +119,6 @@ private struct PairedView: View {
                 .listRowBackground(Color.clear)
             }
 
-            if let preview = model.lastReceivedPreview, !preview.isEmpty {
-                Section(String(localized: "section.last_received", defaultValue: "Last received")) {
-                    Text(preview)
-                        .font(.callout)
-                        .lineLimit(4)
-                        .textSelection(.enabled)
-                }
-            }
-
             Section(String(localized: "devices.title", defaultValue: "Your devices")) {
                 DeviceRow(
                     icon: "iphone",
