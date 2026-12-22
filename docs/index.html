@@ -426,24 +426,12 @@
     .dl-row:first-child { padding-top: 4px; }
     .dl-row:last-child { border-bottom: 0; padding-bottom: 4px; }
 
-    .dl-body {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-    }
     .dl-info {
       display: flex;
       align-items: center;
       gap: 12px;
       min-width: 0;
       flex-wrap: wrap;
-    }
-    .dl-note {
-      padding-left: 28px;
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--muted);
     }
     .dl-icon {
       flex-shrink: 0;
@@ -990,13 +978,10 @@
               <a id="install-dl-ios" class="dl-btn" href="https://apps.apple.com/app/id6850811338">App Store</a>
             </div>
             <div id="install-android" class="dl-row">
-              <div class="dl-body">
-                <div class="dl-info">
-                  <svg class="dl-icon" width="17" height="17" aria-hidden="true"><use href="#os-android"/></svg>
-                  <span class="dl-os">Android</span>
-                  <span class="dl-meta">Android 14+ · apk</span>
-                </div>
-                <p class="dl-note">Allow installing from this source, then pair by scanning the QR code from a computer.</p>
+              <div class="dl-info">
+                <svg class="dl-icon" width="17" height="17" aria-hidden="true"><use href="#os-android"/></svg>
+                <span class="dl-os">Android</span>
+                <span class="dl-meta">Android 14+ · apk</span>
               </div>
               <a id="install-dl-android" class="dl-btn" href="https://github.com/iyazerski/clipsync/releases/latest/download/clipsync.apk">Download</a>
             </div>
