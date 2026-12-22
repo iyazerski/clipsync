@@ -125,6 +125,52 @@ func TestRelayRefusesWorkBeyondItsLimits(t *testing.T) {
 	}
 }
 
+func TestRelayLatestClipPullsOnDemand(t *testing.T) {
+	const ttl = 50 * time.Millisecond
+	server := httptest.NewServer(newRelay("", ttl).routes())
+	t.Cleanup(server.Close)
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+
+	if resp := request(t, ctx, server.URL, "GET", "/clip", testToken, "iphone", "", ""); resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("empty room returned %d, want 204", resp.StatusCode)
+	}
+
+	id := publishClip(t, ctx, server.URL, testToken, "mac", "sealed-clip")
+
+	// The publisher does not get its own clip back.
+	if resp := request(t, ctx, server.URL, "GET", "/clip", testToken, "mac", "", ""); resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("own clip returned %d, want 204", resp.StatusCode)
+	}
+
+	// Another device gets the clip once.
+	resp := request(t, ctx, server.URL, "GET", "/clip", testToken, "iphone", "", "")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("latest clip returned %d, want 200", resp.StatusCode)
+	}
+	var got struct {
+		ID     uint64 `json:"id"`
+		Sealed string `json:"sealed"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&got); err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprint(got.ID) != id || got.Sealed != "sealed-clip" {
+		t.Fatalf("got %+v, want id=%s sealed=sealed-clip", got, id)
+	}
+
+	// With Last-Event-ID at or past the clip, there is nothing new.
+	if resp := request(t, ctx, server.URL, "GET", "/clip", testToken, "iphone", "", id); resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("seen clip returned %d, want 204", resp.StatusCode)
+	}
+
+	// After expiry, the clip is gone.
+	time.Sleep(3 * ttl)
+	if resp := request(t, ctx, server.URL, "GET", "/clip", testToken, "iphone", "", ""); resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("expired clip returned %d, want 204", resp.StatusCode)
+	}
+}
+
 func TestRelayForgetsExpiredClips(t *testing.T) {
 	const ttl = 25 * time.Millisecond
 	server := httptest.NewServer(newRelay("", ttl).routes())

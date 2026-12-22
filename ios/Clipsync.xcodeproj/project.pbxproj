@@ -1,0 +1,615 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B00000010000000000000001 /* ClipsyncApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000001 /* ClipsyncApp.swift */; };
+		B00000020000000000000001 /* SyncModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000020000000000000001 /* SyncModel.swift */; };
+		B00000030000000000000001 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000030000000000000001 /* ContentView.swift */; };
+		B00000040000000000000001 /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000040000000000000001 /* QRScannerView.swift */; };
+		B00000050000000000000001 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000050000000000000001 /* SharedStore.swift */; };
+		B00000060000000000000001 /* SyncClipboardIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000060000000000000001 /* SyncClipboardIntent.swift */; };
+		B00000070000000000000001 /* ClipsyncError+Localized.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000070000000000000001 /* ClipsyncError+Localized.swift */; };
+		B00000080000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F00000080000000000000001 /* Assets.xcassets */; };
+		B00000090000000000000001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F00000090000000000000001 /* Localizable.xcstrings */; };
+		B000000A0000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F000000A0000000000000001 /* PrivacyInfo.xcprivacy */; };
+		B00000100000000000000001 /* ClipsyncCore in Frameworks */ = {isa = PBXBuildFile; productRef = P00000010000000000000001 /* ClipsyncCore */; };
+		B00000110000000000000001 /* ClipsyncControl.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F00000210000000000000001 /* ClipsyncControl.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B00000120000000000000001 /* ClipsyncShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F00000220000000000000001 /* ClipsyncShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+
+		B00000210000000000000001 /* SyncClipboardControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000110000000000000001 /* SyncClipboardControl.swift */; };
+		B00000220000000000000001 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000050000000000000001 /* SharedStore.swift */; };
+		B00000230000000000000001 /* SyncClipboardIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000060000000000000001 /* SyncClipboardIntent.swift */; };
+		B00000240000000000000001 /* ClipsyncError+Localized.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000070000000000000001 /* ClipsyncError+Localized.swift */; };
+		B00000250000000000000001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F00000090000000000000001 /* Localizable.xcstrings */; };
+		B00000270000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F000000A0000000000000001 /* PrivacyInfo.xcprivacy */; };
+		B00000260000000000000001 /* ClipsyncCore in Frameworks */ = {isa = PBXBuildFile; productRef = P00000020000000000000001 /* ClipsyncCore */; };
+
+		B00000310000000000000001 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000150000000000000001 /* ShareViewController.swift */; };
+		B00000320000000000000001 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000050000000000000001 /* SharedStore.swift */; };
+		B00000330000000000000001 /* ClipsyncError+Localized.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000070000000000000001 /* ClipsyncError+Localized.swift */; };
+		B00000340000000000000001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F00000090000000000000001 /* Localizable.xcstrings */; };
+		B00000360000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F000000A0000000000000001 /* PrivacyInfo.xcprivacy */; };
+		B00000350000000000000001 /* ClipsyncCore in Frameworks */ = {isa = PBXBuildFile; productRef = P00000030000000000000001 /* ClipsyncCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D00000010000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = T00000020000000000000001;
+			remoteInfo = ClipsyncControl;
+		};
+		D00000020000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = T00000030000000000000001;
+			remoteInfo = ClipsyncShare;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E00000010000000000000001 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B00000110000000000000001 /* ClipsyncControl.appex in Embed Foundation Extensions */,
+				B00000120000000000000001 /* ClipsyncShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		F00000010000000000000001 /* ClipsyncApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipsyncApp.swift; sourceTree = "<group>"; };
+		F00000020000000000000001 /* SyncModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncModel.swift; sourceTree = "<group>"; };
+		F00000030000000000000001 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		F00000040000000000000001 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
+		F00000050000000000000001 /* SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStore.swift; sourceTree = "<group>"; };
+		F00000060000000000000001 /* SyncClipboardIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncClipboardIntent.swift; sourceTree = "<group>"; };
+		F00000070000000000000001 /* ClipsyncError+Localized.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ClipsyncError+Localized.swift"; sourceTree = "<group>"; };
+		F00000080000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F00000090000000000000001 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		F000000A0000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		F00000100000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F000001A0000000000000001 /* Clipsync.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Clipsync.entitlements; sourceTree = "<group>"; };
+
+		F00000110000000000000001 /* SyncClipboardControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncClipboardControl.swift; sourceTree = "<group>"; };
+		F00000120000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F00000130000000000000001 /* ClipsyncControl.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ClipsyncControl.entitlements; sourceTree = "<group>"; };
+
+		F00000150000000000000001 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		F00000160000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F00000170000000000000001 /* ClipsyncShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ClipsyncShare.entitlements; sourceTree = "<group>"; };
+
+		F00000200000000000000001 /* Clipsync.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Clipsync.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F00000210000000000000001 /* ClipsyncControl.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ClipsyncControl.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F00000220000000000000001 /* ClipsyncShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ClipsyncShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		FR0000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000100000000000000001 /* ClipsyncCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FR0000020000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000260000000000000001 /* ClipsyncCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FR0000030000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000350000000000000001 /* ClipsyncCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G00000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				G00000020000000000000001 /* Clipsync */,
+				G00000030000000000000001 /* Shared */,
+				G00000040000000000000001 /* ClipsyncControl */,
+				G00000050000000000000001 /* ClipsyncShare */,
+				G00000060000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G00000020000000000000001 /* Clipsync */ = {
+			isa = PBXGroup;
+			children = (
+				F00000010000000000000001 /* ClipsyncApp.swift */,
+				F00000020000000000000001 /* SyncModel.swift */,
+				F00000030000000000000001 /* ContentView.swift */,
+				F00000040000000000000001 /* QRScannerView.swift */,
+				F00000080000000000000001 /* Assets.xcassets */,
+				F00000100000000000000001 /* Info.plist */,
+				F000001A0000000000000001 /* Clipsync.entitlements */,
+			);
+			path = Clipsync;
+			sourceTree = "<group>";
+		};
+		G00000030000000000000001 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				F00000050000000000000001 /* SharedStore.swift */,
+				F00000060000000000000001 /* SyncClipboardIntent.swift */,
+				F00000070000000000000001 /* ClipsyncError+Localized.swift */,
+				F00000090000000000000001 /* Localizable.xcstrings */,
+				F000000A0000000000000001 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		G00000040000000000000001 /* ClipsyncControl */ = {
+			isa = PBXGroup;
+			children = (
+				F00000110000000000000001 /* SyncClipboardControl.swift */,
+				F00000120000000000000001 /* Info.plist */,
+				F00000130000000000000001 /* ClipsyncControl.entitlements */,
+			);
+			path = ClipsyncControl;
+			sourceTree = "<group>";
+		};
+		G00000050000000000000001 /* ClipsyncShare */ = {
+			isa = PBXGroup;
+			children = (
+				F00000150000000000000001 /* ShareViewController.swift */,
+				F00000160000000000000001 /* Info.plist */,
+				F00000170000000000000001 /* ClipsyncShare.entitlements */,
+			);
+			path = ClipsyncShare;
+			sourceTree = "<group>";
+		};
+		G00000060000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F00000200000000000000001 /* Clipsync.app */,
+				F00000210000000000000001 /* ClipsyncControl.appex */,
+				F00000220000000000000001 /* ClipsyncShare.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T00000010000000000000001 /* Clipsync */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C00000020000000000000001 /* Build configuration list for PBXNativeTarget "Clipsync" */;
+			buildPhases = (
+				S00000010000000000000001 /* Sources */,
+				FR0000010000000000000001 /* Frameworks */,
+				R00000010000000000000001 /* Resources */,
+				E00000010000000000000001 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				TD0000010000000000000001 /* PBXTargetDependency */,
+				TD0000020000000000000001 /* PBXTargetDependency */,
+			);
+			name = Clipsync;
+			packageProductDependencies = (
+				P00000010000000000000001 /* ClipsyncCore */,
+			);
+			productName = Clipsync;
+			productReference = F00000200000000000000001 /* Clipsync.app */;
+			productType = "com.apple.product-type.application";
+		};
+		T00000020000000000000001 /* ClipsyncControl */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C00000030000000000000001 /* Build configuration list for PBXNativeTarget "ClipsyncControl" */;
+			buildPhases = (
+				S00000020000000000000001 /* Sources */,
+				FR0000020000000000000001 /* Frameworks */,
+				R00000020000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ClipsyncControl;
+			packageProductDependencies = (
+				P00000020000000000000001 /* ClipsyncCore */,
+			);
+			productName = ClipsyncControl;
+			productReference = F00000210000000000000001 /* ClipsyncControl.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		T00000030000000000000001 /* ClipsyncShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C00000040000000000000001 /* Build configuration list for PBXNativeTarget "ClipsyncShare" */;
+			buildPhases = (
+				S00000030000000000000001 /* Sources */,
+				FR0000030000000000000001 /* Frameworks */,
+				R00000030000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ClipsyncShare;
+			packageProductDependencies = (
+				P00000030000000000000001 /* ClipsyncCore */,
+			);
+			productName = ClipsyncShare;
+			productReference = F00000220000000000000001 /* ClipsyncShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A00000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					T00000010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					T00000020000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					T00000030000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = C00000010000000000000001 /* Build configuration list for PBXProject "Clipsync" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				ar,
+				de,
+				es,
+				fr,
+				hi,
+				ja,
+				ko,
+				pl,
+				pt,
+				ru,
+				"zh-Hans",
+				Base,
+			);
+			mainGroup = G00000010000000000000001;
+			packageReferences = (
+				LP0000010000000000000001 /* XCLocalSwiftPackageReference "ClipsyncCore" */,
+			);
+			productRefGroup = G00000060000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T00000010000000000000001 /* Clipsync */,
+				T00000020000000000000001 /* ClipsyncControl */,
+				T00000030000000000000001 /* ClipsyncShare */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		R00000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000080000000000000001 /* Assets.xcassets in Resources */,
+				B00000090000000000000001 /* Localizable.xcstrings in Resources */,
+				B000000A0000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		R00000020000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000250000000000000001 /* Localizable.xcstrings in Resources */,
+				B00000270000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		R00000030000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000340000000000000001 /* Localizable.xcstrings in Resources */,
+				B00000360000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		S00000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000010000000000000001 /* ClipsyncApp.swift in Sources */,
+				B00000020000000000000001 /* SyncModel.swift in Sources */,
+				B00000030000000000000001 /* ContentView.swift in Sources */,
+				B00000040000000000000001 /* QRScannerView.swift in Sources */,
+				B00000050000000000000001 /* SharedStore.swift in Sources */,
+				B00000060000000000000001 /* SyncClipboardIntent.swift in Sources */,
+				B00000070000000000000001 /* ClipsyncError+Localized.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		S00000020000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000210000000000000001 /* SyncClipboardControl.swift in Sources */,
+				B00000220000000000000001 /* SharedStore.swift in Sources */,
+				B00000230000000000000001 /* SyncClipboardIntent.swift in Sources */,
+				B00000240000000000000001 /* ClipsyncError+Localized.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		S00000030000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000310000000000000001 /* ShareViewController.swift in Sources */,
+				B00000320000000000000001 /* SharedStore.swift in Sources */,
+				B00000330000000000000001 /* ClipsyncError+Localized.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		TD0000010000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = T00000020000000000000001 /* ClipsyncControl */;
+			targetProxy = D00000010000000000000001 /* PBXContainerItemProxy */;
+		};
+		TD0000020000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = T00000030000000000000001 /* ClipsyncShare */;
+			targetProxy = D00000020000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		BC0000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 78AKVJ55P3;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.3.2;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		BC0000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 78AKVJ55P3;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.3.2;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		BC0000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Clipsync/Clipsync.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Clipsync/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.iyazerski.clipsync;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		BC0000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Clipsync/Clipsync.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Clipsync/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.iyazerski.clipsync;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		BC0000050000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ClipsyncControl/ClipsyncControl.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ClipsyncControl/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.iyazerski.clipsync.control;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		BC0000060000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ClipsyncControl/ClipsyncControl.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ClipsyncControl/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.iyazerski.clipsync.control;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		BC0000070000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ClipsyncShare/ClipsyncShare.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ClipsyncShare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.iyazerski.clipsync.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		BC0000080000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ClipsyncShare/ClipsyncShare.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ClipsyncShare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.iyazerski.clipsync.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C00000010000000000000001 /* Build configuration list for PBXProject "Clipsync" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC0000010000000000000001 /* Debug */,
+				BC0000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C00000020000000000000001 /* Build configuration list for PBXNativeTarget "Clipsync" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC0000030000000000000001 /* Debug */,
+				BC0000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C00000030000000000000001 /* Build configuration list for PBXNativeTarget "ClipsyncControl" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC0000050000000000000001 /* Debug */,
+				BC0000060000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C00000040000000000000001 /* Build configuration list for PBXNativeTarget "ClipsyncShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC0000070000000000000001 /* Debug */,
+				BC0000080000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		LP0000010000000000000001 /* XCLocalSwiftPackageReference "ClipsyncCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ClipsyncCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		P00000010000000000000001 /* ClipsyncCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = LP0000010000000000000001 /* XCLocalSwiftPackageReference "ClipsyncCore" */;
+			productName = ClipsyncCore;
+		};
+		P00000020000000000000001 /* ClipsyncCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = LP0000010000000000000001 /* XCLocalSwiftPackageReference "ClipsyncCore" */;
+			productName = ClipsyncCore;
+		};
+		P00000030000000000000001 /* ClipsyncCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = LP0000010000000000000001 /* XCLocalSwiftPackageReference "ClipsyncCore" */;
+			productName = ClipsyncCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A00000010000000000000001 /* Project object */;
+}

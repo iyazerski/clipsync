@@ -144,6 +144,7 @@ func (r *relay) routes() http.Handler {
 		w.Write(pairPage)
 	})
 	mux.HandleFunc("POST "+protocol.ClipPath, r.authorize(r.publish))
+	mux.HandleFunc("GET "+protocol.ClipPath, r.authorize(r.latestClip))
 	mux.HandleFunc("GET "+protocol.EventsPath, r.authorize(r.events))
 	mux.HandleFunc("DELETE "+protocol.DevicePath, r.authorize(r.leave))
 	r.pairingRoutes(mux)
@@ -228,6 +229,31 @@ func (r *relay) publish(w http.ResponseWriter, req *http.Request, key roomKey, d
 	json.NewEncoder(w).Encode(struct {
 		ID uint64 `json:"id"`
 	}{ID: item.id})
+}
+
+// latestClip answers the room's stored clip once, for clients that pull on
+// demand instead of holding an event stream open.
+func (r *relay) latestClip(w http.ResponseWriter, req *http.Request, key roomKey, device string) {
+	var seen uint64
+	if id, err := strconv.ParseUint(req.Header.Get("Last-Event-ID"), 10, 64); err == nil {
+		seen = id
+	}
+	r.mu.Lock()
+	var item *clip
+	if rm := r.rooms[key]; rm != nil {
+		item = rm.latest
+	}
+	r.mu.Unlock()
+	if item == nil || item.id <= seen || item.device == device {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	json.NewEncoder(w).Encode(struct {
+		ID     uint64 `json:"id"`
+		Sealed string `json:"sealed"`
+	}{ID: item.id, Sealed: item.sealed})
 }
 
 func (r *relay) events(w http.ResponseWriter, req *http.Request, key roomKey, device string) {

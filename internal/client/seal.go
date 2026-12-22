@@ -64,7 +64,7 @@ func derive(secret string) (keys, error) {
 // Profile is how a device shows in the others' lists.
 type Profile struct {
 	Name string `json:"name"`
-	// Kind is "mac", "windows", "linux", or "android".
+	// Kind is "mac", "windows", "linux", "android", or "ios".
 	Kind string `json:"kind"`
 }
 

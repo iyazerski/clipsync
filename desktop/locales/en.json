@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-
   "welcomeTitle": "Welcome to clipsync",
   "welcomeIntro": "Copy on one device, paste on another. Your clipboard is encrypted before it leaves this computer.",
   "welcomeFirst": "Set up my first device",
@@ -11,9 +10,13 @@
   "welcomeRelay": "Relay: {host}",
   "@welcomeRelay": {
     "description": "A link on the welcome page, when the user chose a relay of their own.",
-    "placeholders": { "host": { "type": "String", "example": "clip.example.com" } }
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "clip.example.com"
+      }
+    }
   },
-
   "joinTitle": "Join your devices",
   "joinIntro": "On a device that already runs clipsync, choose Add device. Then enter the code it shows here, or paste its pairing link.",
   "joinLink": "Code or pairing link",
@@ -21,27 +24,33 @@
   "joinWrongCode": "That code didn't work. Check it, or get a new code on your other device.",
   "joinCodeGone": "That code has expired or was already used. Get a new code on your other device.",
   "joinOffline": "Can't reach {host}. Check your connection and try again.",
-  "@joinOffline": { "placeholders": { "host": { "type": "String", "example": "clip.iyazerski.dev" } } },
+  "@joinOffline": {
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "clip.iyazerski.dev"
+      }
+    }
+  },
   "joinButton": "Join",
   "joining": "Joining…",
   "joined": "Paired. Copy something to try it.",
   "paste": "Paste",
   "back": "Back",
-
   "readyTitle": "You're set up",
   "readyIntro": "Now add your phone or another computer. You can also do it later from Devices.",
   "pasteboardNote": "When another device sends text for the first time, macOS may ask whether clipsync can paste. Click Allow, so it can keep your clipboards in sync.",
   "done": "Done",
-
   "addTitle": "Add a device",
   "addPhone": "Phone",
   "addComputer": "Computer",
   "phoneStep1": "Scan this QR code with your Android phone's camera",
   "phoneStep2": "Download the clipsync app if you don't have it yet",
   "phoneStep3": "Tap Open clipsync to pair",
-  "phoneNote": "Only Android phones are supported for now.",
   "phoneCode": "No camera? In the app, tap Enter a code and type this one:",
-  "@phoneCode": { "description": "Enter a code is the button in the Android app, as there." },
+  "@phoneCode": {
+    "description": "Enter a code is the button in the Android app, as there."
+  },
   "qrLabel": "QR code of the pairing link",
   "computerStep1": "Download clipsync on the other computer",
   "computerStep2": "Open it and choose Join my other devices",
@@ -51,7 +60,9 @@
   "codeFailed": "Can't make a code. Check your connection.",
   "codeNew": "New code",
   "codeOnce": "Works once, for 10 minutes.",
-  "@codeOnce": { "description": "About the pairing code: it pairs one device, and expires after 10 minutes." },
+  "@codeOnce": {
+    "description": "About the pairing code: it pairs one device, and expires after 10 minutes."
+  },
   "codeJoined": "A device joined. This new code is for the next one.",
   "codeWrong": "Someone entered a wrong code, so it stopped working.",
   "copyDownloadLink": "Copy download link",
@@ -60,7 +71,6 @@
   "hideLink": "Hide link",
   "copied": "Copied",
   "secretWarning": "Anyone with this code or link can join your devices. Share them only with your own devices.",
-
   "navDevices": "Devices",
   "navSettings": "Settings",
   "addDevice": "Add device",
@@ -70,51 +80,73 @@
   "deviceSeen": "Last seen {ago}",
   "@deviceSeen": {
     "description": "ago is a relative time, as \"5 minutes ago\" or \"yesterday\".",
-    "placeholders": { "ago": { "type": "String", "example": "5 minutes ago" } }
+    "placeholders": {
+      "ago": {
+        "type": "String",
+        "example": "5 minutes ago"
+      }
+    }
   },
   "noOtherDevices": "Your other devices show up here once they connect. Update them if they don't.",
   "more": "More",
   "removeDevice": "Remove…",
   "forgetDevice": "Hide from list",
   "removeTitle": "Remove {name}?",
-  "@removeTitle": { "placeholders": { "name": { "type": "String", "example": "Pixel 9" } } },
+  "@removeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
   "removeText": "This computer moves to a new pairing that {name} can't join. Then add your other devices again: on each one, unpair it and enter the code that this computer shows. Until then, they keep syncing with {name}.",
-  "@removeText": { "placeholders": { "name": { "type": "String", "example": "Pixel 9" } } },
+  "@removeText": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
   "removeTextRelay": "If your relay lets in only one pairing, first put the new Relay token from Settings on it, then click New code.",
   "remove": "Remove",
   "removed": "Removed {name}. Now add your other devices again.",
-  "@removed": { "placeholders": { "name": { "type": "String", "example": "Pixel 9" } } },
+  "@removed": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
   "devicePending": "Add it again with a code",
   "addMore": "Add another device",
   "addMoreDetail": "Pair a phone or a computer",
-
   "statusConnecting": "Connecting",
-  "statusConnectingDetail": "Reaching {host}",
-  "@statusConnectingDetail": { "placeholders": { "host": { "type": "String", "example": "clip.iyazerski.dev" } } },
+  "statusConnectingDetail": "Reaching the relay.",
   "statusSyncing": "Syncing",
-  "statusSyncingDetail": "Connected to {host}. Copy something to send it to your devices.",
-  "@statusSyncingDetail": { "placeholders": { "host": { "type": "String", "example": "clip.iyazerski.dev" } } },
-  "statusLastSync": "Connected to {host}. Last clip {ago}.",
+  "statusSyncingDetail": "Copy something to send it to your devices.",
+  "statusLastSync": "Last clip {ago}.",
   "@statusLastSync": {
     "description": "ago is a relative time, as \"2 minutes ago\" or \"now\".",
     "placeholders": {
-      "host": { "type": "String", "example": "clip.iyazerski.dev" },
-      "ago": { "type": "String", "example": "2 minutes ago" }
+      "ago": {
+        "type": "String",
+        "example": "2 minutes ago"
+      }
     }
   },
   "statusOffline": "Offline",
-  "statusOfflineDetail": "Can't reach {host}. Retrying soon.",
-  "@statusOfflineDetail": { "placeholders": { "host": { "type": "String", "example": "clip.iyazerski.dev" } } },
+  "statusOfflineDetail": "Can't reach the relay. Retrying soon.",
   "statusRefused": "Not allowed",
-  "statusRefusedDetail": "{host} refused this pairing. Check that the relay knows its token, in Settings.",
-  "@statusRefusedDetail": { "placeholders": { "host": { "type": "String", "example": "clip.example.com" } } },
+  "statusRefusedDetail": "The relay refused this pairing. Check that it knows its token, in Settings.",
   "statusBroken": "Can't sync",
   "statusBrokenDetail": "clipsync can't use this computer's clipboard. Show the logs in Settings to learn why.",
   "statusPaused": "Paused",
   "statusPausedDetail": "Nothing is sent or received until you resume.",
   "pause": "Pause",
   "resume": "Resume",
-
   "settingsGeneral": "General",
   "language": "Language",
   "languageSystem": "System",
@@ -128,16 +160,44 @@
   "autoUpdate": "Update automatically",
   "autoUpdateDetail": "Installs new versions in the background",
   "version": "Version {version}",
-  "@version": { "placeholders": { "version": { "type": "String", "example": "0.2.0" } } },
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.2.0"
+      }
+    }
+  },
   "checkUpdates": "Check for updates",
   "updateChecking": "Checking for updates…",
   "updateCurrent": "You have the latest version",
   "updateAvailable": "Version {version} is available",
-  "@updateAvailable": { "placeholders": { "version": { "type": "String", "example": "0.2.0" } } },
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.2.0"
+      }
+    }
+  },
   "updateDownloading": "Downloading version {version}…",
-  "@updateDownloading": { "placeholders": { "version": { "type": "String", "example": "0.2.0" } } },
+  "@updateDownloading": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.2.0"
+      }
+    }
+  },
   "updateReady": "Version {version} is ready",
-  "@updateReady": { "placeholders": { "version": { "type": "String", "example": "0.2.0" } } },
+  "@updateReady": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.2.0"
+      }
+    }
+  },
   "updatesViaStore": "Updates via Microsoft Store",
   "updateFailed": "Couldn't update. Try again later.",
   "updateInstall": "Install",
@@ -161,7 +221,6 @@
   "cancel": "Cancel",
   "save": "Save",
   "saveFailed": "Couldn't save your settings",
-
   "relayTitle": "Relay",
   "relayIntro": "The relay passes encrypted text between your devices. Use your own to keep even that on your server.",
   "relayAddress": "Relay address",
@@ -169,13 +228,11 @@
   "relayRepair": "Your other devices keep using the old relay. Pair them again afterwards.",
   "relayGuide": "How to host a relay",
   "relayUsePublic": "Use the public relay",
-
   "trayNotSetUp": "Not set up",
   "trayOpen": "Open clipsync",
   "trayAddDevice": "Add device…",
   "trayPause": "Pause syncing",
   "trayResume": "Resume syncing",
-
   "madeBy": "Made by",
   "buyCoffee": "Buy me a coffee",
   "mitLicense": "MIT License",

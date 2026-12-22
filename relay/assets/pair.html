@@ -20,12 +20,18 @@
   <h1>clipsync</h1>
   <p id="hint">Tap below to pair this phone with your computers.</p>
   <a class="button" id="open" href="#">Open clipsync</a>
-  <p class="small">No app yet? <a href="https://github.com/iyazerski/clipsync/releases/latest/download/clipsync.apk">Download the APK</a>, install it, then come back to this page.</p>
+  <p class="small" id="install">No app yet? <a href="https://github.com/iyazerski/clipsync/releases/latest/download/clipsync.apk">Download the APK</a>, install it, then come back to this page.</p>
 </main>
 <script>
   // The secret stays in the URL fragment: browsers never send it to the relay.
   const secret = location.hash.slice(1);
   const open = document.getElementById("open");
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isIOS) {
+    document.getElementById("install").innerHTML =
+      'No app yet? Install clipsync for iPhone (<a href="https://github.com/iyazerski/clipsync#install">instructions</a>), then come back to this page.';
+  }
   if (/^[A-Za-z0-9_-]{43}$/.test(secret)) {
     open.href = "clipsync://pair?relay=" + encodeURIComponent(location.origin + location.pathname.replace(/\/pair$/, "")) + "&secret=" + secret;
     history.replaceState(null, "", location.pathname);
