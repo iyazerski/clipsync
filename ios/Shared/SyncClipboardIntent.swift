@@ -13,6 +13,7 @@ extension Notification.Name {
 @available(iOS 18.0, *)
 enum ClipboardSyncRunner {
     static func perform<I: AppIntent>(from intent: I) async throws {
+        let startedAt = ContinuousClock.now
         let store = SharedStore.shared
         guard let pairing = store.pairing else {
             try await escalateToForeground(from: intent)
@@ -44,7 +45,7 @@ enum ClipboardSyncRunner {
                     store.seen = clip.id
                 }
                 store.lastSyncedChangeCount = newChangeCount
-                await finishWithFeedback(.copied)
+                await finishWithFeedback(.copied, since: startedAt)
 
             case .pushLocal:
                 let localText = await MainActor.run { UIPasteboard.general.string }
@@ -58,22 +59,22 @@ enum ClipboardSyncRunner {
                         return UIPasteboard.general.changeCount
                     }
                     store.lastSyncedChangeCount = changeCount
-                    await finishWithFeedback(.sent)
+                    await finishWithFeedback(.sent, since: startedAt)
                 } else if localState.hasStrings {
                     // iOS blocked reading the clipboard in the background; open clipsync to finish sending.
                     try await escalateToForeground(from: intent)
                 } else {
-                    await finishWithFeedback(.upToDate)
+                    await finishWithFeedback(.upToDate, since: startedAt)
                 }
 
             case .conflict:
                 try await escalateToForeground(from: intent)
 
             case .nothingToSync:
-                await finishWithFeedback(.upToDate)
+                await finishWithFeedback(.upToDate, since: startedAt)
             }
         } catch {
-            await finishWithFeedback(.failed)
+            await finishWithFeedback(.failed, since: startedAt)
         }
     }
 
@@ -96,12 +97,15 @@ enum ClipboardSyncRunner {
         }
     }
 
-    private static func finishWithFeedback(_ kind: ControlFeedbackKind) async {
+    private static func finishWithFeedback(_ kind: ControlFeedbackKind, since startedAt: ContinuousClock.Instant) async {
         SharedStore.shared.recordControlFeedback(kind)
         ControlCenter.shared.reloadControls(ofKind: SharedStore.syncControlKind)
-        // Keep the checkmark/status visible briefly while perform() is alive,
-        // then reset to idle right before returning so SpringBoard reconciles the toggle back off.
-        try? await Task.sleep(for: .milliseconds(500))
+        // Target a consistent ~850 ms total tap-to-reset duration regardless of network latency,
+        // with a 250 ms floor so the settled checkmark/warning stays readable.
+        let elapsed = ContinuousClock.now - startedAt
+        let remaining = Duration.milliseconds(850) - elapsed
+        let hold = remaining > .milliseconds(250) ? remaining : .milliseconds(250)
+        try? await Task.sleep(for: hold)
         SharedStore.shared.recordControlFeedback(.idle)
         ControlCenter.shared.reloadControls(ofKind: SharedStore.syncControlKind)
     }
