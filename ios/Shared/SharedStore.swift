@@ -7,10 +7,19 @@ import Security
 /// The 256-bit pairing secret lives in the Keychain with
 /// `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` (never backed up to iCloud).
 /// Non-secret state (relay URL, device ID, cursors, known devices) lives in the App Group defaults.
+enum ControlFeedbackKind: String, Sendable {
+    case idle
+    case copied
+    case sent
+    case upToDate
+    case failed
+}
+
 final class SharedStore: @unchecked Sendable {
     static let shared = SharedStore()
 
     static let appGroupID = "group.dev.iyazerski.clipsync"
+    static let syncControlKind = "dev.iyazerski.clipsync.control.sync"
     private static let keychainService = "dev.iyazerski.clipsync"
     private static let keychainSecretAccount = "pairing_secret"
     private static let keychainGroupSuffix = "dev.iyazerski.clipsync"
@@ -25,6 +34,8 @@ final class SharedStore: @unchecked Sendable {
         static let lastSyncedChangeCount = "last_synced_change_count"
         static let devices = "devices"
         static let pendingControlSync = "pending_control_sync"
+        static let controlFeedbackKind = "control_feedback_kind"
+        static let controlFeedbackAt = "control_feedback_at"
     }
 
     private init() {
@@ -131,6 +142,30 @@ final class SharedStore: @unchecked Sendable {
             defaults.set(false, forKey: Keys.pendingControlSync)
         }
         return pending
+    }
+
+    func recordControlFeedback(_ kind: ControlFeedbackKind, now: Date = Date()) {
+        lock.lock()
+        defer { lock.unlock() }
+        defaults.set(kind.rawValue, forKey: Keys.controlFeedbackKind)
+        defaults.set(now.timeIntervalSince1970, forKey: Keys.controlFeedbackAt)
+    }
+
+    /// Returns recent Control Center feedback for a few seconds after a tap, then resets to idle.
+    func activeControlFeedback(maxAge: TimeInterval = 6, now: Date = Date()) -> ControlFeedbackKind {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let raw = defaults.string(forKey: Keys.controlFeedbackKind),
+              let kind = ControlFeedbackKind(rawValue: raw),
+              kind != .idle
+        else {
+            return .idle
+        }
+        let recordedAt = defaults.double(forKey: Keys.controlFeedbackAt)
+        guard recordedAt > 0, now.timeIntervalSince1970 - recordedAt < maxAge else {
+            return .idle
+        }
+        return kind
     }
 
     func savePairing(_ pairing: Pairing) throws {

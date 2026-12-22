@@ -1,50 +1,126 @@
 import AppIntents
 import ClipsyncCore
 import Foundation
+import UIKit
+import WidgetKit
 
 extension Notification.Name {
     static let clipsyncControlSyncRequested = Notification.Name("dev.iyazerski.clipsync.controlSyncRequested")
 }
 
-@available(iOS 18.0, *)
-enum ClipsyncControlTarget: String, AppEnum {
-    case sync
-
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Sync Clipboard"
-    static let caseDisplayRepresentations: [ClipsyncControlTarget: DisplayRepresentation] = [
-        .sync: "Sync Clipboard",
-    ]
-}
-
 /// Single localized Control Center / Lock Screen / Action Button action.
-/// Conforms to `OpenIntent` (and `supportedModes = .foreground(.immediate)` on iOS 26+)
-/// so Control Center animates, dismisses, and brings clipsync to the foreground.
+/// Runs in the background first so Control Center shows live visual feedback without leaving
+/// the current app, and escalates to foreground only when UI or foreground pasteboard access is needed.
 @available(iOS 18.0, *)
-struct SyncClipboardIntent: OpenIntent {
+struct SyncClipboardIntent: AppIntent {
     static let title: LocalizedStringResource = "Sync Clipboard"
     static let description = IntentDescription("Sync your clipboard with your computers.")
+    static let openAppWhenRun: Bool = false
     static let isDiscoverable: Bool = true
 
-    @Parameter(title: "Sync Clipboard", default: .sync)
-    var target: ClipsyncControlTarget
-
     @available(iOS 26.0, *)
-    static var supportedModes: IntentModes { .foreground(.immediate) }
-
-    init() {
-        self.target = .sync
-    }
-
-    init(target: ClipsyncControlTarget) {
-        self.target = target
-    }
+    static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
     func perform() async throws -> some IntentResult {
+        let store = SharedStore.shared
+        guard let pairing = store.pairing else {
+            try await escalateToForeground()
+            return .result()
+        }
+
+        do {
+            let remote = try await fetchAndOpenLatest(pairing: pairing, store: store)
+            let localState = await MainActor.run {
+                let pb = UIPasteboard.general
+                return (changeCount: pb.changeCount, hasStrings: pb.hasStrings)
+            }
+            let decision = SyncDecision.decide(
+                remote: remote,
+                localChangeCount: localState.changeCount,
+                lastSyncedChangeCount: store.lastSyncedChangeCount,
+                localHasStrings: localState.hasStrings
+            )
+
+            switch decision {
+            case let .pull(clip):
+                let newChangeCount = await MainActor.run {
+                    let pb = UIPasteboard.general
+                    pb.string = clip.text
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    return pb.changeCount
+                }
+                if clip.id > store.seen {
+                    store.seen = clip.id
+                }
+                store.lastSyncedChangeCount = newChangeCount
+                finishWithFeedback(.copied)
+
+            case .pushLocal:
+                let localText = await MainActor.run { UIPasteboard.general.string }
+                if let localText, !localText.isEmpty {
+                    let id = try await RelayClient.publish(pairing: pairing, device: store.deviceID, text: localText)
+                    if id > store.seen {
+                        store.seen = id
+                    }
+                    let changeCount = await MainActor.run {
+                        UINotificationFeedbackGenerator().notificationOccurred(.success)
+                        return UIPasteboard.general.changeCount
+                    }
+                    store.lastSyncedChangeCount = changeCount
+                    finishWithFeedback(.sent)
+                } else if localState.hasStrings {
+                    // iOS blocked reading the clipboard in the background; open clipsync to finish sending.
+                    try await escalateToForeground()
+                } else {
+                    finishWithFeedback(.upToDate)
+                }
+
+            case .conflict:
+                try await escalateToForeground()
+
+            case .nothingToSync:
+                finishWithFeedback(.upToDate)
+            }
+        } catch {
+            finishWithFeedback(.failed)
+        }
+
+        return .result()
+    }
+
+    private func fetchAndOpenLatest(pairing: Pairing, store: SharedStore) async throws -> OpenedClip? {
+        guard let raw = try await RelayClient.fetchLatest(
+            pairing: pairing,
+            device: store.deviceID,
+            seen: store.seen
+        ) else {
+            return nil
+        }
+        let seal = try Seal(secret: pairing.secret)
+        do {
+            return try seal.open(sealed: raw.sealed, opened: OpenedNonces(), id: raw.id)
+        } catch {
+            if raw.id > store.seen {
+                store.seen = raw.id
+            }
+            throw error
+        }
+    }
+
+    private func finishWithFeedback(_ kind: ControlFeedbackKind) {
+        SharedStore.shared.recordControlFeedback(kind)
+        ControlCenter.shared.reloadControls(ofKind: SharedStore.syncControlKind)
+    }
+
+    private func escalateToForeground() async throws {
+        SharedStore.shared.recordControlFeedback(.idle)
         SharedStore.shared.markPendingControlSync()
+        if #available(iOS 26.0, *) {
+            try await continueInForeground(alwaysConfirm: false)
+        }
         await MainActor.run {
             NotificationCenter.default.post(name: .clipsyncControlSyncRequested, object: nil)
         }
-        return .result()
     }
 }
 
