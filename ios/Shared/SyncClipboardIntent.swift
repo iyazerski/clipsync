@@ -99,9 +99,9 @@ enum ClipboardSyncRunner {
     private static func finishWithFeedback(_ kind: ControlFeedbackKind) async {
         SharedStore.shared.recordControlFeedback(kind)
         ControlCenter.shared.reloadControls(ofKind: SharedStore.syncControlKind)
-        // Keep the checkmark/status visible for ~1 second while perform() is alive,
+        // Keep the checkmark/status visible briefly while perform() is alive,
         // then reset to idle right before returning so SpringBoard reconciles the toggle back off.
-        try? await Task.sleep(for: .seconds(1.0))
+        try? await Task.sleep(for: .milliseconds(500))
         SharedStore.shared.recordControlFeedback(.idle)
         ControlCenter.shared.reloadControls(ofKind: SharedStore.syncControlKind)
     }
