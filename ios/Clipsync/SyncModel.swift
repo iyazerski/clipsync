@@ -181,7 +181,6 @@ final class SyncModel {
         lastClipAt = Date()
         conflictClip = nil
         hapticSuccess()
-        showBanner(.success, String(localized: "sync.copied", defaultValue: "Copied from computer"))
     }
 
     private func pushLocalClipboard(pairing: Pairing) async throws {
