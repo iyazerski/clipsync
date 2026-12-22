@@ -7,3 +7,5 @@
 /ios/ClipsyncCore/.swiftpm
 /ios/Clipsync.xcodeproj/xcuserdata
 /ios/Clipsync.xcodeproj/project.xcworkspace
+__pycache__/
+*.pyc
