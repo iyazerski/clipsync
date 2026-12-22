@@ -47,7 +47,6 @@
   "phoneStep1": "امسح رمز QR هذا بكاميرا هاتف Android",
   "phoneStep2": "نزّل تطبيق clipsync إن لم يكن لديك بعد",
   "phoneStep3": "انقر على ⁦Open clipsync⁩ لإتمام الإقران",
-  "phoneNote": "الهواتف التي تعمل بنظام Android فقط مدعومة حاليًا.",
   "phoneCode": "لا توجد كاميرا؟ في التطبيق، انقر على إدخال رمز واكتب هذا الرمز:",
   "qrLabel": "رمز QR لرابط الإقران",
   "computerStep1": "نزّل clipsync على الكمبيوتر الآخر",

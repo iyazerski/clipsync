@@ -47,7 +47,6 @@
   "phoneStep1": "Scanne diesen QR-Code mit der Kamera deines Android-Smartphones",
   "phoneStep2": "Lade die clipsync-App herunter, falls du sie noch nicht hast",
   "phoneStep3": "Tippe auf „Open clipsync“, um zu koppeln",
-  "phoneNote": "Derzeit werden nur Android-Smartphones unterstützt.",
   "phoneCode": "Keine Kamera? Tippe in der App auf Code eingeben und gib diesen Code ein:",
   "qrLabel": "QR-Code des Kopplungslinks",
   "computerStep1": "Lade clipsync auf den anderen Computer herunter",

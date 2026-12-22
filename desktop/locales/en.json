@@ -47,7 +47,6 @@
   "phoneStep1": "Scan this QR code with your Android phone's camera",
   "phoneStep2": "Download the clipsync app if you don't have it yet",
   "phoneStep3": "Tap Open clipsync to pair",
-  "phoneNote": "Only Android phones are supported for now.",
   "phoneCode": "No camera? In the app, tap Enter a code and type this one:",
   "@phoneCode": {
     "description": "Enter a code is the button in the Android app, as there."

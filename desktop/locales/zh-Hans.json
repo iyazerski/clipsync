@@ -30,7 +30,6 @@
   "phoneStep1": "用 Android 手机的相机扫描这个二维码",
   "phoneStep2": "如果还没有 clipsync 应用，请先下载",
   "phoneStep3": "点按“Open clipsync”完成配对",
-  "phoneNote": "目前仅支持 Android 手机。",
   "phoneCode": "没有相机？在应用中轻点“输入配对码”，然后输入：",
   "qrLabel": "配对链接的二维码",
   "computerStep1": "在另一台电脑上下载 clipsync",

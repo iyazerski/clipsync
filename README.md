@@ -70,7 +70,7 @@ If it reconnects within 2 minutes, it gets the latest copy. After that, it start
 <details>
 <summary><b>Does it work on iPhone?</b></summary>
 
-Not yet. Currently supports macOS (Apple silicon and Intel), Windows, Linux (X11 and Wayland compositors with data-control), and Android.
+Yes — an iOS 18+ app is in `ios/` (buildable with Xcode; App Store / TestFlight distribution coming soon). Because iOS restricts background clipboard access, it syncs on demand via a **Sync Clipboard** Control Center control, the Share sheet, or the in-app button.
 
 </details>
 <details>

@@ -455,7 +455,6 @@ func (a *app) addDevice() {
 					step(1, locales.PhoneStep1())
 					step(2, locales.PhoneStep2())
 					step(3, locales.PhoneStep3())
-					ui.Text(locales.PhoneNote()).Style(s.FontSize(11.5), mutedText)
 				})
 			})
 			ui.Text(locales.PhoneCode()).Style(s.FontSize(12), mutedText)

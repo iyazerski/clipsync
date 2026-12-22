@@ -30,7 +30,6 @@
   "phoneStep1": "Android スマートフォンのカメラでこの QR コードをスキャン",
   "phoneStep2": "clipsync アプリがまだなければダウンロード",
   "phoneStep3": "「Open clipsync」をタップしてペアリング",
-  "phoneNote": "現在は Android スマートフォンのみに対応しています。",
   "phoneCode": "カメラが使えない場合は、アプリで「コードを入力」をタップして、このコードを入力:",
   "qrLabel": "ペアリングリンクの QR コード",
   "computerStep1": "もう一台のコンピューターに clipsync をダウンロード",

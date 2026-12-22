@@ -47,7 +47,6 @@
   "phoneStep1": "Leia este QR code com a câmera do seu celular Android",
   "phoneStep2": "Baixe o app clipsync se ainda não tiver",
   "phoneStep3": "Toque em “Open clipsync” para parear",
-  "phoneNote": "Por enquanto, só celulares Android são compatíveis.",
   "phoneCode": "Sem câmera? No app, toque em Digitar um código e digite este:",
   "qrLabel": "QR code do link de pareamento",
   "computerStep1": "Baixe o clipsync no outro computador",

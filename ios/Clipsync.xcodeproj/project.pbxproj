@@ -16,6 +16,7 @@
 		B00000070000000000000001 /* ClipsyncError+Localized.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000070000000000000001 /* ClipsyncError+Localized.swift */; };
 		B00000080000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F00000080000000000000001 /* Assets.xcassets */; };
 		B00000090000000000000001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F00000090000000000000001 /* Localizable.xcstrings */; };
+		B000000A0000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F000000A0000000000000001 /* PrivacyInfo.xcprivacy */; };
 		B00000100000000000000001 /* ClipsyncCore in Frameworks */ = {isa = PBXBuildFile; productRef = P00000010000000000000001 /* ClipsyncCore */; };
 		B00000110000000000000001 /* ClipsyncControl.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F00000210000000000000001 /* ClipsyncControl.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B00000120000000000000001 /* ClipsyncShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F00000220000000000000001 /* ClipsyncShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -25,12 +26,14 @@
 		B00000230000000000000001 /* SyncClipboardIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000060000000000000001 /* SyncClipboardIntent.swift */; };
 		B00000240000000000000001 /* ClipsyncError+Localized.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000070000000000000001 /* ClipsyncError+Localized.swift */; };
 		B00000250000000000000001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F00000090000000000000001 /* Localizable.xcstrings */; };
+		B00000270000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F000000A0000000000000001 /* PrivacyInfo.xcprivacy */; };
 		B00000260000000000000001 /* ClipsyncCore in Frameworks */ = {isa = PBXBuildFile; productRef = P00000020000000000000001 /* ClipsyncCore */; };
 
 		B00000310000000000000001 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000150000000000000001 /* ShareViewController.swift */; };
 		B00000320000000000000001 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000050000000000000001 /* SharedStore.swift */; };
 		B00000330000000000000001 /* ClipsyncError+Localized.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000070000000000000001 /* ClipsyncError+Localized.swift */; };
 		B00000340000000000000001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F00000090000000000000001 /* Localizable.xcstrings */; };
+		B00000360000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F000000A0000000000000001 /* PrivacyInfo.xcprivacy */; };
 		B00000350000000000000001 /* ClipsyncCore in Frameworks */ = {isa = PBXBuildFile; productRef = P00000030000000000000001 /* ClipsyncCore */; };
 /* End PBXBuildFile section */
 
@@ -76,6 +79,7 @@
 		F00000070000000000000001 /* ClipsyncError+Localized.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ClipsyncError+Localized.swift"; sourceTree = "<group>"; };
 		F00000080000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F00000090000000000000001 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		F000000A0000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F00000100000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F000001A0000000000000001 /* Clipsync.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Clipsync.entitlements; sourceTree = "<group>"; };
 
@@ -152,6 +156,7 @@
 				F00000060000000000000001 /* SyncClipboardIntent.swift */,
 				F00000070000000000000001 /* ClipsyncError+Localized.swift */,
 				F00000090000000000000001 /* Localizable.xcstrings */,
+				F000000A0000000000000001 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -314,6 +319,7 @@
 			files = (
 				B00000080000000000000001 /* Assets.xcassets in Resources */,
 				B00000090000000000000001 /* Localizable.xcstrings in Resources */,
+				B000000A0000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -322,6 +328,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B00000250000000000000001 /* Localizable.xcstrings in Resources */,
+				B00000270000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -330,6 +337,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B00000340000000000000001 /* Localizable.xcstrings in Resources */,
+				B00000360000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -393,19 +401,20 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 78AKVJ55P3;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 0.2.6;
+				MARKETING_VERSION = 0.3.2;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -420,13 +429,13 @@
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 0.2.6;
+				MARKETING_VERSION = 0.3.2;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};

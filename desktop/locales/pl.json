@@ -47,7 +47,6 @@
   "phoneStep1": "Zeskanuj ten kod QR aparatem telefonu z Androidem",
   "phoneStep2": "Pobierz aplikację clipsync, jeśli jeszcze jej nie masz",
   "phoneStep3": "Stuknij „Open clipsync”, aby sparować",
-  "phoneNote": "Na razie obsługiwane są tylko telefony z Androidem.",
   "phoneCode": "Brak aparatu? W aplikacji stuknij Wpisz kod i wpisz ten:",
   "qrLabel": "Kod QR linku parowania",
   "computerStep1": "Pobierz clipsync na drugi komputer",

@@ -47,7 +47,6 @@
   "phoneStep1": "Escanea este código QR con la cámara de tu teléfono Android",
   "phoneStep2": "Descarga la app clipsync si aún no la tienes",
   "phoneStep3": "Toca «Open clipsync» para vincularlo",
-  "phoneNote": "Por ahora solo se admiten teléfonos Android.",
   "phoneCode": "¿Sin cámara? En la app, toca Introducir un código y escribe este:",
   "qrLabel": "Código QR del enlace de vinculación",
   "computerStep1": "Descarga clipsync en el otro ordenador",

@@ -47,7 +47,6 @@
   "phoneStep1": "Android 휴대전화의 카메라로 이 QR 코드를 스캔하세요",
   "phoneStep2": "clipsync 앱이 아직 없다면 다운로드하세요",
   "phoneStep3": "Open clipsync를 탭해 페어링하세요",
-  "phoneNote": "지금은 Android 휴대전화만 지원합니다.",
   "phoneCode": "카메라가 없나요? 앱에서 코드 입력을 탭하고 이 코드를 입력하세요:",
   "qrLabel": "페어링 링크의 QR 코드",
   "computerStep1": "다른 컴퓨터에 clipsync를 다운로드하세요",

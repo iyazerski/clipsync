@@ -400,18 +400,6 @@ func (msgs Messages) PhoneStep3() string {
 	return Catalog.Format(msgs.locale, "phoneStep3", nil)
 }
 
-// PhoneNote says "Only Android phones are supported for now."
-// in the language the app shows.
-func PhoneNote() string {
-	return Catalog.Say("phoneNote", nil)
-}
-
-// PhoneNote says "Only Android phones are supported for now."
-// in the language of msgs.
-func (msgs Messages) PhoneNote() string {
-	return Catalog.Format(msgs.locale, "phoneNote", nil)
-}
-
 // PhoneCode says "No camera? In the app, tap Enter a code and type this one:"
 // in the language the app shows.
 //
