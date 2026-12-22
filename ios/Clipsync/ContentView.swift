@@ -99,23 +99,22 @@ private struct PairedView: View {
                 Button {
                     Task { await model.syncClipboard() }
                 } label: {
-                    HStack {
-                        Spacer()
+                    Group {
                         if model.isSyncing {
                             ProgressView()
                                 .tint(.white)
                         } else {
-                            Label("Sync Clipboard", systemImage: "doc.on.clipboard")
+                            Text("Sync Clipboard")
                                 .font(.headline)
                         }
-                        Spacer()
                     }
+                    .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.capsule)
                 .disabled(model.isSyncing)
-                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             }
 
