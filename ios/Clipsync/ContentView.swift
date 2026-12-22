@@ -21,14 +21,16 @@ struct ContentView: View {
             .toolbar {
                 if #available(iOS 26.0, *) {
                     ToolbarItem(placement: .topBarLeading) {
-                        Text("clipsync")
+                        Text(verbatim: "clipsync")
                             .font(.title2.bold())
+                            .fixedSize()
                     }
                     .sharedBackgroundVisibility(.hidden)
                 } else {
                     ToolbarItem(placement: .topBarLeading) {
-                        Text("clipsync")
+                        Text(verbatim: "clipsync")
                             .font(.title2.bold())
+                            .fixedSize()
                     }
                 }
                 if model.isPaired {
