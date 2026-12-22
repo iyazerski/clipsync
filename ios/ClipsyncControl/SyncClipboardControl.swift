@@ -18,20 +18,24 @@ struct SyncControlValueProvider: ControlValueProvider {
 }
 
 /// Single localized Control Center, Lock Screen, and Action Button control.
+/// Uses `ControlWidgetToggle` so Control Center plays the native active-fill animation
+/// immediately on tap and shows a brief status banner via `controlWidgetStatus`.
 struct SyncClipboardControl: ControlWidget {
     static let kind = SharedStore.syncControlKind
 
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: Self.kind, provider: SyncControlValueProvider()) { state in
-            ControlWidgetButton(action: SyncClipboardIntent()) {
-                Label("Sync Clipboard", systemImage: iconName(for: state))
-                    .controlWidgetActionHint("Sync Clipboard")
-            } actionLabel: { isRunning in
-                if isRunning {
-                    Label("control.syncing", systemImage: "arrow.triangle.2.circlepath")
-                } else {
-                    statusLabel(for: state)
-                }
+            ControlWidgetToggle(
+                "Sync Clipboard",
+                isOn: state != .idle,
+                action: ControlSyncToggleIntent()
+            ) { isOn in
+                Label(
+                    subtitleKey(for: state, isOn: isOn),
+                    systemImage: iconName(for: state, isOn: isOn)
+                )
+                .controlWidgetActionHint("Sync Clipboard")
+                .controlWidgetStatus(statusKey(for: state, isOn: isOn))
             }
             .tint(tintColor(for: state))
         }
@@ -39,10 +43,10 @@ struct SyncClipboardControl: ControlWidget {
         .description("Sync your clipboard with your computers.")
     }
 
-    private func iconName(for state: ControlFeedbackKind) -> String {
+    private func iconName(for state: ControlFeedbackKind, isOn: Bool) -> String {
         switch state {
         case .idle:
-            "doc.on.clipboard"
+            isOn ? "arrow.triangle.2.circlepath" : "doc.on.clipboard"
         case .copied, .sent, .upToDate:
             "checkmark.circle.fill"
         case .failed:
@@ -50,27 +54,39 @@ struct SyncClipboardControl: ControlWidget {
         }
     }
 
-    @ViewBuilder
-    private func statusLabel(for state: ControlFeedbackKind) -> some View {
+    private func subtitleKey(for state: ControlFeedbackKind, isOn: Bool) -> LocalizedStringKey {
         switch state {
         case .idle:
-            EmptyView()
+            isOn ? "control.syncing" : ""
         case .copied:
-            Label("control.copied", systemImage: "checkmark.circle.fill")
+            "control.copied"
         case .sent:
-            Label("control.sent", systemImage: "checkmark.circle.fill")
+            "control.sent"
         case .upToDate:
-            Label("control.up_to_date", systemImage: "checkmark.circle.fill")
+            "control.up_to_date"
         case .failed:
-            Label("control.failed", systemImage: "exclamationmark.triangle.fill")
+            "control.failed"
+        }
+    }
+
+    private func statusKey(for state: ControlFeedbackKind, isOn: Bool) -> LocalizedStringKey {
+        switch state {
+        case .idle:
+            isOn ? "control.syncing" : "Sync Clipboard"
+        case .copied:
+            "control.copied"
+        case .sent:
+            "control.sent"
+        case .upToDate:
+            "control.up_to_date"
+        case .failed:
+            "control.failed"
         }
     }
 
     private func tintColor(for state: ControlFeedbackKind) -> Color {
         switch state {
-        case .idle:
-            .accentColor
-        case .copied, .sent, .upToDate:
+        case .idle, .copied, .sent, .upToDate:
             .green
         case .failed:
             .orange

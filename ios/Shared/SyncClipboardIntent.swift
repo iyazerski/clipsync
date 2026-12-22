@@ -8,24 +8,15 @@ extension Notification.Name {
     static let clipsyncControlSyncRequested = Notification.Name("dev.iyazerski.clipsync.controlSyncRequested")
 }
 
-/// Single localized Control Center / Lock Screen / Action Button action.
-/// Runs in the background first so Control Center shows live visual feedback without leaving
-/// the current app, and escalates to foreground only when UI or foreground pasteboard access is needed.
+/// Shared background-first clipboard sync runner used by both the Control Center toggle
+/// and the Shortcuts/Siri action.
 @available(iOS 18.0, *)
-struct SyncClipboardIntent: AppIntent {
-    static let title: LocalizedStringResource = "Sync Clipboard"
-    static let description = IntentDescription("Sync your clipboard with your computers.")
-    static let openAppWhenRun: Bool = false
-    static let isDiscoverable: Bool = true
-
-    @available(iOS 26.0, *)
-    static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
-
-    func perform() async throws -> some IntentResult {
+enum ClipboardSyncRunner {
+    static func perform<I: AppIntent>(from intent: I) async throws {
         let store = SharedStore.shared
         guard let pairing = store.pairing else {
-            try await escalateToForeground()
-            return .result()
+            try await escalateToForeground(from: intent)
+            return
         }
 
         do {
@@ -70,13 +61,13 @@ struct SyncClipboardIntent: AppIntent {
                     finishWithFeedback(.sent)
                 } else if localState.hasStrings {
                     // iOS blocked reading the clipboard in the background; open clipsync to finish sending.
-                    try await escalateToForeground()
+                    try await escalateToForeground(from: intent)
                 } else {
                     finishWithFeedback(.upToDate)
                 }
 
             case .conflict:
-                try await escalateToForeground()
+                try await escalateToForeground(from: intent)
 
             case .nothingToSync:
                 finishWithFeedback(.upToDate)
@@ -84,11 +75,9 @@ struct SyncClipboardIntent: AppIntent {
         } catch {
             finishWithFeedback(.failed)
         }
-
-        return .result()
     }
 
-    private func fetchAndOpenLatest(pairing: Pairing, store: SharedStore) async throws -> OpenedClip? {
+    private static func fetchAndOpenLatest(pairing: Pairing, store: SharedStore) async throws -> OpenedClip? {
         guard let raw = try await RelayClient.fetchLatest(
             pairing: pairing,
             device: store.deviceID,
@@ -107,20 +96,71 @@ struct SyncClipboardIntent: AppIntent {
         }
     }
 
-    private func finishWithFeedback(_ kind: ControlFeedbackKind) {
+    private static func finishWithFeedback(_ kind: ControlFeedbackKind) {
         SharedStore.shared.recordControlFeedback(kind)
         ControlCenter.shared.reloadControls(ofKind: SharedStore.syncControlKind)
+        // Schedule a reset back to idle so the tile settles smoothly if Control Center stays open.
+        Task.detached {
+            try? await Task.sleep(for: .seconds(3.1))
+            ControlCenter.shared.reloadControls(ofKind: SharedStore.syncControlKind)
+        }
     }
 
-    private func escalateToForeground() async throws {
+    private static func escalateToForeground<I: AppIntent>(from intent: I) async throws {
         SharedStore.shared.recordControlFeedback(.idle)
         SharedStore.shared.markPendingControlSync()
         if #available(iOS 26.0, *) {
-            try await continueInForeground(alwaysConfirm: false)
+            try await intent.continueInForeground(alwaysConfirm: false)
         }
         await MainActor.run {
             NotificationCenter.default.post(name: .clipsyncControlSyncRequested, object: nil)
         }
+    }
+}
+
+/// Control Center toggle intent so Control Center immediately plays the native lit-up toggle
+/// animation, displays the status pill, and refreshes via `ControlValueProvider`.
+@available(iOS 18.0, *)
+struct ControlSyncToggleIntent: SetValueIntent {
+    static let title: LocalizedStringResource = "Sync Clipboard"
+    static let description = IntentDescription("Sync your clipboard with your computers.")
+    static let openAppWhenRun: Bool = false
+    static let isDiscoverable: Bool = false
+
+    @available(iOS 26.0, *)
+    static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
+
+    @Parameter(title: "Sync Clipboard")
+    var value: Bool
+
+    init() {
+        self.value = true
+    }
+
+    init(value: Bool) {
+        self.value = value
+    }
+
+    func perform() async throws -> some IntentResult {
+        try await ClipboardSyncRunner.perform(from: self)
+        return .result()
+    }
+}
+
+/// Siri / Shortcuts action for syncing the clipboard.
+@available(iOS 18.0, *)
+struct SyncClipboardIntent: AppIntent {
+    static let title: LocalizedStringResource = "Sync Clipboard"
+    static let description = IntentDescription("Sync your clipboard with your computers.")
+    static let openAppWhenRun: Bool = false
+    static let isDiscoverable: Bool = true
+
+    @available(iOS 26.0, *)
+    static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
+
+    func perform() async throws -> some IntentResult {
+        try await ClipboardSyncRunner.perform(from: self)
+        return .result()
     }
 }
 

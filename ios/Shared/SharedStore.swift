@@ -151,8 +151,8 @@ final class SharedStore: @unchecked Sendable {
         defaults.set(now.timeIntervalSince1970, forKey: Keys.controlFeedbackAt)
     }
 
-    /// Returns recent Control Center feedback for a few seconds after a tap, then resets to idle.
-    func activeControlFeedback(maxAge: TimeInterval = 6, now: Date = Date()) -> ControlFeedbackKind {
+    /// Returns recent Control Center feedback briefly after a tap, then resets to idle.
+    func activeControlFeedback(maxAge: TimeInterval = 3, now: Date = Date()) -> ControlFeedbackKind {
         lock.lock()
         defer { lock.unlock() }
         guard let raw = defaults.string(forKey: Keys.controlFeedbackKind),
