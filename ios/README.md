@@ -1,6 +1,8 @@
 # clipsync for iOS
 
-Requires **Xcode 16+** and an iPhone running **iOS 18+**.
+Available on the [App Store](https://apps.apple.com/app/id6850811338) for iPhone running **iOS 18+**.
+
+Building from source requires **Xcode 16+**.
 
 ## Run on your iPhone
 
@@ -18,4 +20,12 @@ Requires **Xcode 16+** and an iPhone running **iOS 18+**.
 
 ```sh
 cd ios/ClipsyncCore && swift test
+```
+
+## App Store screenshots
+
+Regenerate the 6.9" App Store screenshots in `ios/appstore/screenshots/` from the iOS Simulator:
+
+```sh
+./scripts/ios-appstore-screenshots/render.sh
 ```

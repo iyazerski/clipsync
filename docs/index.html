@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>clipsync - Copy on one device, paste on another</title>
-  <meta name="description" content="Free, open-source clipboard sync for Mac, Windows, Linux, and Android over any network. End-to-end encrypted, no account needed.">
+  <title>clipsync - One clipboard for all your devices</title>
+  <meta name="description" content="Free, open-source clipboard sync for Mac, iPhone, Windows, Linux, and Android over any network. End-to-end encrypted, no account needed.">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
 
@@ -13,13 +13,13 @@
   <link rel="canonical" href="https://iyazerski.github.io/clipsync/">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="clipsync - Copy on one device, paste on another">
-  <meta property="og:description" content="Sync your clipboard across Mac, Windows, Linux, and Android over any network. Free, end-to-end encrypted, and no account needed.">
+  <meta property="og:title" content="clipsync - One clipboard for all your devices">
+  <meta property="og:description" content="Sync your clipboard across Mac, iPhone, Windows, Linux, and Android over any network. Free, end-to-end encrypted, and no account needed.">
   <meta property="og:url" content="https://iyazerski.github.io/clipsync/">
   <meta property="og:image" content="https://iyazerski.github.io/clipsync/assets/social-preview.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="clipsync - Copy on one device, paste on another">
-  <meta name="twitter:description" content="Sync your clipboard across Mac, Windows, Linux, and Android over any network. Free, end-to-end encrypted, and no account needed.">
+  <meta name="twitter:title" content="clipsync - One clipboard for all your devices">
+  <meta name="twitter:description" content="Sync your clipboard across Mac, iPhone, Windows, Linux, and Android over any network. Free, end-to-end encrypted, and no account needed.">
   <meta name="twitter:image" content="https://iyazerski.github.io/clipsync/assets/social-preview.png">
 
   <style>
@@ -426,24 +426,12 @@
     .dl-row:first-child { padding-top: 4px; }
     .dl-row:last-child { border-bottom: 0; padding-bottom: 4px; }
 
-    .dl-body {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-    }
     .dl-info {
       display: flex;
       align-items: center;
       gap: 12px;
       min-width: 0;
       flex-wrap: wrap;
-    }
-    .dl-note {
-      padding-left: 28px;
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--muted);
     }
     .dl-icon {
       flex-shrink: 0;
@@ -771,9 +759,7 @@
   <main>
     <div class="hero wrap">
       <h1>One clipboard for all your devices</h1>
-      <p class="lead">Sync across macOS, Windows, Linux, and Android</p>
-
-      <p id="unsupported" class="note" hidden></p>
+      <p class="lead">Sync across macOS, iOS, Windows, Linux, and Android</p>
       <div id="hero-actions" class="cta-row">
         <a id="download" class="download" href="https://github.com/iyazerski/clipsync/releases/latest">
           <svg width="19" height="19" aria-hidden="true"><use href="#os-mac"/></svg>
@@ -798,7 +784,7 @@
             <svg class="pillar-icon" aria-hidden="true"><use href="#icon-arrows"/></svg>
             <div>
               <h3>Any OS to any other</h3>
-              <p>Linux to Windows, Android to macOS, Mac to Linux, or two machines on the same OS. Copy once and paste on every paired device.</p>
+              <p>Linux to Windows, iPhone to Windows, Android to macOS, or two machines on the same OS. Copy once and paste on every paired device.</p>
             </div>
           </li>
           <li>
@@ -920,12 +906,12 @@
     <section id="install" class="install-band">
       <div class="wrap">
         <div class="install-head">
-          <h2 class="install-title">Download clipsync. <span>Free and open source for Mac, Windows, Linux, and Android.</span></h2>
+          <h2 class="install-title">Download clipsync. <span>Free and open source for Mac, iPhone, Windows, Linux, and Android.</span></h2>
           <p id="install-release" class="install-release">Built from source by GitHub Actions.</p>
         </div>
 
         <div class="install-group">
-          <div class="install-group-label">Downloads</div>
+          <div class="install-group-label">Desktop</div>
           <div class="dl-table">
             <div id="install-mac" class="dl-row">
               <div class="dl-info">
@@ -939,9 +925,9 @@
               <div class="dl-info">
                 <svg class="dl-icon" width="16" height="16" aria-hidden="true"><use href="#os-win"/></svg>
                 <span class="dl-os">Windows</span>
-                <span class="dl-meta">Windows 10/11 · 64-bit · Microsoft Store</span>
+                <span class="dl-meta">Windows 10/11 · 64-bit</span>
               </div>
-              <a id="install-dl-win" class="dl-btn" href="https://apps.microsoft.com/detail/9PDND1VDFLN2">Download</a>
+              <a id="install-dl-win" class="dl-btn" href="https://apps.microsoft.com/detail/9PDND1VDFLN2">Microsoft Store</a>
             </div>
             <div id="install-linux" class="dl-row" data-arch-row data-pkg="deb">
               <div class="dl-info">
@@ -977,14 +963,25 @@
                   href="https://github.com/iyazerski/clipsync/releases/latest">Download</a>
               </div>
             </div>
+          </div>
+        </div>
+
+        <div class="install-group">
+          <div class="install-group-label">Mobile</div>
+          <div class="dl-table">
+            <div id="install-ios" class="dl-row">
+              <div class="dl-info">
+                <svg class="dl-icon" width="17" height="17" aria-hidden="true"><use href="#os-mac"/></svg>
+                <span class="dl-os">iOS</span>
+                <span class="dl-meta">iPhone · iOS 18+</span>
+              </div>
+              <a id="install-dl-ios" class="dl-btn" href="https://apps.apple.com/app/id6850811338">App Store</a>
+            </div>
             <div id="install-android" class="dl-row">
-              <div class="dl-body">
-                <div class="dl-info">
-                  <svg class="dl-icon" width="17" height="17" aria-hidden="true"><use href="#os-android"/></svg>
-                  <span class="dl-os">Android</span>
-                  <span class="dl-meta">Android 14+ · apk</span>
-                </div>
-                <p class="dl-note">Allow installing from this source, then pair by scanning the QR code from a computer.</p>
+              <div class="dl-info">
+                <svg class="dl-icon" width="17" height="17" aria-hidden="true"><use href="#os-android"/></svg>
+                <span class="dl-os">Android</span>
+                <span class="dl-meta">Android 14+ · apk</span>
               </div>
               <a id="install-dl-android" class="dl-btn" href="https://github.com/iyazerski/clipsync/releases/latest/download/clipsync.apk">Download</a>
             </div>
@@ -1043,21 +1040,28 @@
           <details>
             <summary>Is my clipboard private?</summary>
             <div class="faq-body">
-              <p>Yes. Devices encrypt every copy with AES-256-GCM using a shared 256-bit key. The relay can't read it and drops it from memory after 2 minutes.</p>
+              <p>Yes. Devices encrypt every copy with AES-256-GCM using a shared 256-bit key. The relay can't read it and drops it from memory after 2 minutes. Desktop apps also skip password manager copies automatically.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>How do I pair devices without an account?</summary>
+            <div class="faq-body">
+              <p>Set up clipsync on your first computer to generate a 256-bit key locally, then click <strong>Add device</strong>. Pair other computers with a one-time code, or pair iPhone and Android by scanning the QR code.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Why does mobile syncing take a tap?</summary>
+            <div class="faq-body">
+              <p>Mobile OSes restrict background clipboard access. On iPhone, tap the <strong>Sync Clipboard</strong> Control Center tile to sync without leaving your app, or share text to clipsync. On Android, copies from computers arrive automatically, and you send back via the <strong>Send clipboard</strong> Quick Settings tile, Share, or <strong>Send to computer</strong>.</p>
             </div>
           </details>
 
           <details>
             <summary>How is this different from Universal Clipboard, Phone Link, or KDE Connect?</summary>
             <div class="faq-body">
-              <p>Universal Clipboard is Apple-only, Phone Link requires a Microsoft account, and KDE Connect requires the same Wi-Fi network. clipsync works across Mac, Windows, Linux, and Android over any network with no account.</p>
-            </div>
-          </details>
-
-          <details>
-            <summary>Why does sending from Android take a tap?</summary>
-            <div class="faq-body">
-              <p>Android blocks background clipboard reads. Copies from computers arrive automatically. To send from Android, tap the <strong>Send clipboard</strong> Quick Settings tile, share text to clipsync, or highlight text and pick <strong>Send to computer</strong>.</p>
+              <p>Universal Clipboard is Apple-only, Phone Link requires a Microsoft account, and KDE Connect requires the same Wi-Fi network. clipsync works across Mac, iPhone, Windows, Linux, and Android over any network with no account.</p>
             </div>
           </details>
 
@@ -1065,13 +1069,6 @@
             <summary>Does it sync images or files?</summary>
             <div class="faq-body">
               <p>No. Text only, up to 256 KB. No clipboard history, latest copy wins.</p>
-            </div>
-          </details>
-
-          <details>
-            <summary>Does it work on iPhone?</summary>
-            <div class="faq-body">
-              <p>Not yet. Currently supports macOS 13+, Windows, Linux (X11 and Wayland with data-control), and Android 14+.</p>
             </div>
           </details>
 
@@ -1111,39 +1108,33 @@
         },
         win: {
           name: 'Windows', href: 'https://apps.microsoft.com/detail/9PDND1VDFLN2',
-          note: 'Windows 10/11 · Microsoft Store.'
+          note: ''
         },
         linux: {
           name: 'Linux', href: '#install-linux',
           note: ''
         },
         android: {
-          name: 'Android', href: releases + '/download/clipsync.apk',
+          name: 'Android', href: releases + '/download/clipsync.apk', icon: 'android',
           note: 'Android 14+ · Set up on a computer first, then scan its QR code.'
+        },
+        ios: {
+          name: 'iPhone', href: 'https://apps.apple.com/app/id6850811338', icon: 'mac',
+          note: 'iOS 18+ · App Store. Set up on a computer first, then scan its QR code.'
         }
       };
       var ua = navigator.userAgent;
       // iPads ask for the desktop site, so they look like a Mac with a touch screen.
       var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-      var os = /Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'win' : /Linux/i.test(ua) ? 'linux' : 'mac';
-
-      if (ios) {
-        var missing = document.getElementById('unsupported');
-        missing.innerHTML = 'clipsync isn\'t on iPhone or iPad yet. It runs on ' +
-          '<a href="#install-mac">Mac</a>, <a href="#install-win">Windows</a>, ' +
-          '<a href="#install-linux">Linux</a>, and <a href="#install-android">Android</a>.';
-        missing.hidden = false;
-        document.getElementById('hero-actions').hidden = true;
-        document.getElementById('dl-note').hidden = true;
-      }
+      var os = ios ? 'ios' : /Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'win' : /Linux/i.test(ua) ? 'linux' : 'mac';
 
       function render() {
         var dl = document.getElementById('download');
         dl.href = links[os].href;
-        dl.querySelector('use').setAttribute('href', '#os-' + os);
+        dl.querySelector('use').setAttribute('href', '#os-' + (links[os].icon || os));
         dl.querySelector('span').textContent = 'Download for ' + links[os].name;
         var dlNote = document.getElementById('dl-note');
-        if (!ios && links[os].note) {
+        if (links[os].note) {
           dlNote.innerHTML = links[os].note;
           dlNote.hidden = false;
         } else {
@@ -1154,6 +1145,7 @@
         document.getElementById('install-dl-mac').href = links.mac.href;
         document.getElementById('install-dl-win').href = links.win.href;
         document.getElementById('install-dl-android').href = links.android.href;
+        document.getElementById('install-dl-ios').href = links.ios.href;
       }
 
       function setRowArch(row, arch) {

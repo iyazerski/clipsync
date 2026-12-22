@@ -7,7 +7,7 @@
 Copy on one device, paste on another.
 
 [![Latest release](https://img.shields.io/github/v/release/iyazerski/clipsync?color=3b6cf6)](https://github.com/iyazerski/clipsync/releases/latest)
-[![Mac · Windows · Linux · Android](https://img.shields.io/badge/Mac%20·%20Windows%20·%20Linux%20·%20Android-black)](#install)
+[![Mac · Windows · Linux · Android · iOS](https://img.shields.io/badge/Mac%20·%20Windows%20·%20Linux%20·%20Android%20·%20iOS-black)](#install)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/iyazerski)
 
@@ -18,7 +18,7 @@ Copy on one device, paste on another.
 
 </div>
 
-Universal Clipboard is Apple-only, Phone Link needs a Microsoft account, and KDE Connect needs the same Wi-Fi. clipsync syncs your clipboard across Mac, Windows, Linux, and Android over any network.
+Universal Clipboard is Apple-only, Phone Link needs a Microsoft account, and KDE Connect needs the same Wi-Fi. clipsync syncs your clipboard across Mac, Windows, Linux, Android, and iPhone over any network.
 
 - **Any network.** Works across home Wi-Fi, office networks, and mobile data.
 - **End-to-end encrypted.** Encrypted with AES-256-GCM using a shared 256-bit key. Password manager copies are skipped automatically.
@@ -34,6 +34,7 @@ Download from the [website](https://iyazerski.github.io/clipsync/) or install di
 - **Windows (10/11, 64-bit):** [Microsoft Store](https://apps.microsoft.com/detail/9PDND1VDFLN2)
 - **Linux (GTK 4.14+, x86_64 & arm64):** [GitHub Releases](https://github.com/iyazerski/clipsync/releases/latest) (`.deb`, `.rpm`, `.tar.gz`) · `curl -fsSL https://github.com/iyazerski/clipsync/releases/latest/download/install.sh | sh`
 - **Android (14+):** [clipsync.apk](https://github.com/iyazerski/clipsync/releases/latest/download/clipsync.apk)
+- **iPhone (iOS 18+):** [App Store](https://apps.apple.com/app/id6850811338)
 
 Every release is built by GitHub Actions ([verify a download](SECURITY.md#check-a-download)).
 
@@ -41,11 +42,12 @@ Every release is built by GitHub Actions ([verify a download](SECURITY.md#check-
 
 1. **First computer:** Open clipsync and click **Set up my first device**.
 2. **Other computers:** Click **Add device → Computer** on the first computer, then **Join my other devices** on the other and enter the code.
-3. **Android:** Click **Add device** on your computer and scan the QR code to download, then scan again to pair (or tap **Enter a code**).
+3. **Phone (Android / iPhone):** Click **Add device** on your computer and scan the QR code to install, then scan again to pair (or tap **Enter a code**).
 
 - **Mac:** Click **Allow** if macOS asks whether clipsync can paste.
 - **Linux:** Works on X11 and Wayland compositors that implement `ext-data-control-v1` or `zwlr-data-control-v1` (KDE Plasma, Sway, Hyprland, and other wlroots/Smithay compositors). Stock GNOME Wayland does not allow background clipboard access.
 - **Android:** Allow background activity when prompted (on OPPO/OnePlus ColorOS, also enable **Allow background activity** and **Allow auto launch** under App info → Battery usage). Copies from computers arrive automatically. To send from Android, tap the **Send clipboard** Quick Settings tile, share text to clipsync, or highlight text and pick **Send to computer**.
+- **iPhone:** Add the **Sync Clipboard** tile in Control Center for one-tap background sync from any app, share text to clipsync from the Share sheet, or tap **Sync Clipboard** in the app.
 
 ## FAQ
 
@@ -68,9 +70,9 @@ If it reconnects within 2 minutes, it gets the latest copy. After that, it start
 
 </details>
 <details>
-<summary><b>Does it work on iPhone?</b></summary>
+<summary><b>Why does mobile syncing take a tap?</b></summary>
 
-Yes — an iOS 18+ app is in `ios/` (buildable with Xcode; App Store / TestFlight distribution coming soon). Because iOS restricts background clipboard access, it syncs on demand via a **Sync Clipboard** Control Center control, the Share sheet, or the in-app button.
+Mobile OSes restrict background clipboard access. On iPhone, tap the **Sync Clipboard** Control Center tile to sync without leaving your app, or share text to clipsync. On Android, copies from computers arrive automatically, and you send back via the **Send clipboard** Quick Settings tile, Share, or **Send to computer**.
 
 </details>
 <details>
@@ -82,8 +84,8 @@ On desktop, open **Devices**, click **⋯** next to the device, and pick **Remov
 <details>
 <summary><b>How do I update or uninstall?</b></summary>
 
-- **Update:** On Mac and Linux (`install.sh`), open **Settings** for auto-updates. On Windows, updates come through the Microsoft Store. Linux `.deb`/`.rpm` installs update by installing the new package. On Android, tap **⋮ → Check for updates**.
-- **Uninstall:** Unpair in **Settings** (or **⋮ → Unpair** on Android), quit, then remove the app (`brew uninstall --cask clipsync` on Mac, **Settings → Apps** on Windows, `sh install.sh --uninstall` or your package manager on Linux, or standard uninstall on Android).
+- **Update:** On Mac and Linux (`install.sh`), open **Settings** for auto-updates. On Windows and iPhone, updates come through the Microsoft Store and App Store. Linux `.deb`/`.rpm` installs update by installing the new package. On Android, tap **⋮ → Check for updates**.
+- **Uninstall:** Unpair in **Settings** (or **⋮ / ⋯ → Unpair** on Android / iPhone), quit, then remove the app (`brew uninstall --cask clipsync` on Mac, **Settings → Apps** on Windows, `sh install.sh --uninstall` or your package manager on Linux, or standard uninstall on Android / iPhone).
 
 </details>
 

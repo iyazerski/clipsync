@@ -87,6 +87,7 @@ jobs:
           - **Windows (10/11):** [Microsoft Store](https://apps.microsoft.com/detail/9PDND1VDFLN2)
           - **Linux (GTK 4.14+, X11 or Wayland with data-control):** \`.deb\`, \`.rpm\`, \`.tar.gz\`, or \`curl -fsSL https://github.com/$GH_REPO/releases/download/v$VERSION/install.sh | sh\`
           - **Android (14+):** [clipsync.apk](https://github.com/$GH_REPO/releases/download/v$VERSION/clipsync.apk)
+          - **iPhone (iOS 18+):** [App Store](https://apps.apple.com/app/id6850811338)
 
           See [install notes](https://github.com/$GH_REPO#install) and [download verification](https://github.com/$GH_REPO/blob/main/SECURITY.md#check-a-download).
           EOF
@@ -330,12 +331,92 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  ios:
+    needs: version
+    name: iOS (App Store)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run ClipsyncCore tests
+        working-directory: ios/ClipsyncCore
+        run: swift test
+      - name: Verify iOS build (dry run)
+        if: env.PUBLISH != 'true'
+        run: |
+          xcodebuild \
+            -project ios/Clipsync.xcodeproj \
+            -scheme Clipsync \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            build
+      - name: Archive and upload to App Store Connect
+        if: env.PUBLISH == 'true'
+        env:
+          CERT_P12: ${{ secrets.APPLE_IOS_DIST_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.APPLE_IOS_DIST_CERT_PASSWORD }}
+          ASC_KEY_P8: ${{ secrets.APPLE_ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.APPLE_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APPLE_ASC_ISSUER_ID }}
+        run: |
+          for var in CERT_P12 CERT_PASSWORD ASC_KEY_P8 ASC_KEY_ID ASC_ISSUER_ID; do
+            if [ -z "${!var:-}" ]; then
+              echo "::error::Missing required iOS signing/App Store Connect secret ($var)" >&2
+              exit 1
+            fi
+          done
+          trap 'rm -f "$RUNNER_TEMP/ios-dist.p12" "$RUNNER_TEMP/AuthKey.p8"' EXIT
+          keychain="$RUNNER_TEMP/ios-signing.keychain-db"
+          password=$(openssl rand -base64 32)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/ios-dist.p12"
+          security import "$RUNNER_TEMP/ios-dist.p12" -k "$keychain" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/ios-dist.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+
+          key_file="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s' "$ASC_KEY_P8" | base64 --decode > "$key_file"
+          chmod 600 "$key_file"
+
+          xcodebuild \
+            -project ios/Clipsync.xcodeproj \
+            -scheme Clipsync \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Clipsync.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key_file" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            archive
+
+          xcodebuild \
+            -exportArchive \
+            -archivePath "$RUNNER_TEMP/Clipsync.xcarchive" \
+            -exportOptionsPlist ios/ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key_file" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
   publish:
-    needs: [version, macos, linux, windows-store, android]
+    needs: [version, macos, linux, windows-store, android, ios]
     if: >-
       ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.publish
       && needs.macos.result == 'success' && needs.linux.result == 'success'
-      && needs.windows-store.result == 'success' && needs.android.result == 'success' }}
+      && needs.windows-store.result == 'success' && needs.android.result == 'success'
+      && needs.ios.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -403,3 +484,23 @@ jobs:
           AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
           RELEASE_NOTES: "See https://github.com/${{ github.repository }}/releases/tag/v${{ needs.version.outputs.version }}"
         run: ./scripts/windows-store-submit.sh
+
+  ios-app-store-submit:
+    needs: [version, ios, publish]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.publish
+      && needs.ios.result == 'success' && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Submit to App Store Review
+        env:
+          APPLE_ASC_KEY_ID: ${{ secrets.APPLE_ASC_KEY_ID }}
+          APPLE_ASC_ISSUER_ID: ${{ secrets.APPLE_ASC_ISSUER_ID }}
+          APPLE_ASC_KEY_P8: ${{ secrets.APPLE_ASC_KEY_P8 }}
+          RELEASE_NOTES: "See https://github.com/${{ github.repository }}/releases/tag/v${{ needs.version.outputs.version }}"
+        run: ./scripts/ios-app-store-submit.sh
