@@ -30,7 +30,7 @@
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (isIOS) {
     document.getElementById("install").innerHTML =
-      'No app yet? Install clipsync for iPhone (<a href="https://github.com/iyazerski/clipsync#install">instructions</a>), then come back to this page.';
+      'No app yet? <a href="https://apps.apple.com/app/id6850811338">Download on the App Store</a>, then come back to this page.';
   }
   if (/^[A-Za-z0-9_-]{43}$/.test(secret)) {
     open.href = "clipsync://pair?relay=" + encodeURIComponent(location.origin + location.pathname.replace(/\/pair$/, "")) + "&secret=" + secret;

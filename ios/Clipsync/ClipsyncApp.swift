@@ -1,3 +1,6 @@
+#if DEBUG
+import ClipsyncCore
+#endif
 import SwiftUI
 
 @main
@@ -11,6 +14,22 @@ struct ClipsyncApp: App {
                 .onOpenURL { url in
                     model.handleIncomingURL(url)
                 }
+                #if DEBUG
+                .task {
+                    let env = ProcessInfo.processInfo.environment
+                    if let raw = env["CLIPSYNC_DEMO_URL"], let url = URL(string: raw) {
+                        model.handleIncomingURL(url)
+                    }
+                    if env["CLIPSYNC_DEMO_CONFLICT"] != nil {
+                        try? await Task.sleep(for: .seconds(1.5))
+                        model.conflictClip = OpenedClip(
+                            id: 42,
+                            text: "https://iyazerski.github.io/clipsync/\nSynced seamlessly from MacBook Air.",
+                            sealedAt: Date()
+                        )
+                    }
+                }
+                #endif
                 .onReceive(NotificationCenter.default.publisher(for: .clipsyncControlSyncRequested)) { _ in
                     Task { await model.handleControlCenterTrigger() }
                 }

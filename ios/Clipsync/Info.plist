@@ -35,6 +35,8 @@
     </array>
     <key>CFBundleVersion</key>
     <string>$(CURRENT_PROJECT_VERSION)</string>
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
     <key>NSCameraUsageDescription</key>
     <string>clipsync uses the camera to scan the pairing QR code shown on your computer.</string>
     <key>UIApplicationSceneManifest</key>
