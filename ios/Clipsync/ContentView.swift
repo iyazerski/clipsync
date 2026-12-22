@@ -16,8 +16,21 @@ struct ContentView: View {
                     UnpairedView(model: model, showScanner: $showScanner)
                 }
             }
-            .navigationTitle("clipsync")
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if #available(iOS 26.0, *) {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Text("clipsync")
+                            .font(.title2.bold())
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                } else {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Text("clipsync")
+                            .font(.title2.bold())
+                    }
+                }
                 if model.isPaired {
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {

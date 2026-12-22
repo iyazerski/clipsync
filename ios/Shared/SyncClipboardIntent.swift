@@ -44,7 +44,7 @@ enum ClipboardSyncRunner {
                     store.seen = clip.id
                 }
                 store.lastSyncedChangeCount = newChangeCount
-                finishWithFeedback(.copied)
+                await finishWithFeedback(.copied)
 
             case .pushLocal:
                 let localText = await MainActor.run { UIPasteboard.general.string }
@@ -58,22 +58,22 @@ enum ClipboardSyncRunner {
                         return UIPasteboard.general.changeCount
                     }
                     store.lastSyncedChangeCount = changeCount
-                    finishWithFeedback(.sent)
+                    await finishWithFeedback(.sent)
                 } else if localState.hasStrings {
                     // iOS blocked reading the clipboard in the background; open clipsync to finish sending.
                     try await escalateToForeground(from: intent)
                 } else {
-                    finishWithFeedback(.upToDate)
+                    await finishWithFeedback(.upToDate)
                 }
 
             case .conflict:
                 try await escalateToForeground(from: intent)
 
             case .nothingToSync:
-                finishWithFeedback(.upToDate)
+                await finishWithFeedback(.upToDate)
             }
         } catch {
-            finishWithFeedback(.failed)
+            await finishWithFeedback(.failed)
         }
     }
 
@@ -96,14 +96,14 @@ enum ClipboardSyncRunner {
         }
     }
 
-    private static func finishWithFeedback(_ kind: ControlFeedbackKind) {
+    private static func finishWithFeedback(_ kind: ControlFeedbackKind) async {
         SharedStore.shared.recordControlFeedback(kind)
         ControlCenter.shared.reloadControls(ofKind: SharedStore.syncControlKind)
-        // Hold the checkmark for ~1 second, then settle back to the idle clipboard icon.
-        Task.detached {
-            try? await Task.sleep(for: .seconds(1.2))
-            ControlCenter.shared.reloadControls(ofKind: SharedStore.syncControlKind)
-        }
+        // Keep the checkmark/status visible for ~1 second while perform() is alive,
+        // then reset to idle right before returning so SpringBoard reconciles the toggle back off.
+        try? await Task.sleep(for: .seconds(1.0))
+        SharedStore.shared.recordControlFeedback(.idle)
+        ControlCenter.shared.reloadControls(ofKind: SharedStore.syncControlKind)
     }
 
     private static func escalateToForeground<I: AppIntent>(from intent: I) async throws {
