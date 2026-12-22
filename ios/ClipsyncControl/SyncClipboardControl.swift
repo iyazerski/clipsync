@@ -17,6 +17,7 @@ struct SyncClipboardControl: ControlWidget {
         StaticControlConfiguration(kind: Self.kind) {
             ControlWidgetButton(action: SyncClipboardIntent()) {
                 Label("Sync Clipboard", systemImage: "doc.on.clipboard")
+                    .controlWidgetActionHint("Sync Clipboard")
             }
         }
         .displayName("Sync Clipboard")

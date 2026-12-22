@@ -6,15 +6,38 @@ extension Notification.Name {
     static let clipsyncControlSyncRequested = Notification.Name("dev.iyazerski.clipsync.controlSyncRequested")
 }
 
-/// Single localized Control Center / Lock Screen / Action Button action.
-/// Must belong to both the `Clipsync` app target and the `ClipsyncControl` widget extension target
-/// so iOS opens the main app to perform Option B clipboard sync.
 @available(iOS 18.0, *)
-struct SyncClipboardIntent: AppIntent {
+enum ClipsyncControlTarget: String, AppEnum {
+    case sync
+
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Sync Clipboard"
+    static let caseDisplayRepresentations: [ClipsyncControlTarget: DisplayRepresentation] = [
+        .sync: "Sync Clipboard",
+    ]
+}
+
+/// Single localized Control Center / Lock Screen / Action Button action.
+/// Conforms to `OpenIntent` (and `supportedModes = .foreground(.immediate)` on iOS 26+)
+/// so Control Center animates, dismisses, and brings clipsync to the foreground.
+@available(iOS 18.0, *)
+struct SyncClipboardIntent: OpenIntent {
     static let title: LocalizedStringResource = "Sync Clipboard"
     static let description = IntentDescription("Sync your clipboard with your computers.")
-    static let openAppWhenRun: Bool = true
     static let isDiscoverable: Bool = true
+
+    @Parameter(title: "Sync Clipboard", default: .sync)
+    var target: ClipsyncControlTarget
+
+    @available(iOS 26.0, *)
+    static var supportedModes: IntentModes { .foreground(.immediate) }
+
+    init() {
+        self.target = .sync
+    }
+
+    init(target: ClipsyncControlTarget) {
+        self.target = target
+    }
 
     func perform() async throws -> some IntentResult {
         SharedStore.shared.markPendingControlSync()
