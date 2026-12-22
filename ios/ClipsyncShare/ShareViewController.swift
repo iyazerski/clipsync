@@ -121,7 +121,7 @@ private struct ShareStatusView: View {
                     Text(message)
                         .font(.subheadline)
                         .multilineTextAlignment(.center)
-                    Button("Done", action: dismiss)
+                    Button(String(localized: "done", defaultValue: "Done"), action: dismiss)
                         .buttonStyle(.borderedProminent)
                 }
             }

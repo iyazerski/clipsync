@@ -24,7 +24,7 @@ struct ContentView: View {
                             Button(role: .destructive) {
                                 showUnpairConfirm = true
                             } label: {
-                                Label("Unpair", systemImage: "link.badge.plus")
+                                Label(String(localized: "unpair", defaultValue: "Unpair"), systemImage: "link.badge.plus")
                             }
                         } label: {
                             Image(systemName: "ellipsis.circle")
@@ -32,13 +32,13 @@ struct ContentView: View {
                     }
                 }
             }
-            .alert("Unpair this iPhone?", isPresented: $showUnpairConfirm) {
-                Button("Cancel", role: .cancel) {}
-                Button("Unpair", role: .destructive) {
+            .alert(String(localized: "unpair.title", defaultValue: "Unpair this phone?"), isPresented: $showUnpairConfirm) {
+                Button(String(localized: "cancel", defaultValue: "Cancel"), role: .cancel) {}
+                Button(String(localized: "unpair", defaultValue: "Unpair"), role: .destructive) {
                     model.unpair()
                 }
             } message: {
-                Text("Sync stops here. To pair again, use Add device in clipsync on a computer.")
+                Text(String(localized: "unpair.text", defaultValue: "Sync stops. To pair again, use Add device in clipsync on a computer."))
             }
             .sheet(isPresented: $showScanner) {
                 QRScannerView { payload in
@@ -66,6 +66,13 @@ struct ContentView: View {
 private struct ConflictItem: Identifiable {
     let clip: OpenedClip
     var id: UInt64 { clip.id }
+}
+
+private func formatRelative(_ date: Date) -> String {
+    let formatter = RelativeDateTimeFormatter()
+    formatter.dateTimeStyle = .named
+    let clamped = min(date, Date())
+    return formatter.localizedString(for: clamped, relativeTo: Date())
 }
 
 // MARK: - Paired Screen
@@ -103,35 +110,17 @@ private struct PairedView: View {
                         }
                         Spacer()
                     }
-                    .padding(.vertical, 6)
+                    .padding(.vertical, 8)
                 }
                 .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
                 .disabled(model.isSyncing)
-                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                 .listRowBackground(Color.clear)
-
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Send clipboard directly")
-                            .font(.subheadline.weight(.medium))
-                        Text("Skips the iOS Allow Paste prompt")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    PasteButton(payloadType: String.self) { strings in
-                        if let text = strings.first {
-                            Task { await model.sendPastedText(text) }
-                        }
-                    }
-                    .buttonBorderShape(.capsule)
-                }
-            } footer: {
-                Text("Pulls automatically if a computer copied recently, sends if only this iPhone has text, and asks if both changed.")
             }
 
             if let preview = model.lastReceivedPreview, !preview.isEmpty {
-                Section("Last received") {
+                Section(String(localized: "section.last_received", defaultValue: "Last received")) {
                     Text(preview)
                         .font(.callout)
                         .lineLimit(4)
@@ -139,7 +128,7 @@ private struct PairedView: View {
                 }
             }
 
-            Section("Your devices") {
+            Section(String(localized: "devices.title", defaultValue: "Your devices")) {
                 DeviceRow(
                     icon: "iphone",
                     name: model.deviceName,
@@ -149,7 +138,7 @@ private struct PairedView: View {
                 )
 
                 if model.devices.isEmpty {
-                    Text("Your other devices show up here once they connect.")
+                    Text(String(localized: "devices.empty", defaultValue: "Your other devices show up here once they connect. Update them if they don't."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } else {
@@ -165,12 +154,12 @@ private struct PairedView: View {
                 }
             }
 
-            Section("Ways to sync") {
+            Section(String(localized: "ways.title", defaultValue: "Ways to sync")) {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Control Center & Action Button")
+                        Text(String(localized: "ways.control_center", defaultValue: "Control Center"))
                             .font(.subheadline.weight(.medium))
-                        Text("Add the Sync Clipboard control for one-tap access from anywhere.")
+                        Text(String(localized: "ways.control_center_detail", defaultValue: "Add the Sync Clipboard control for one-tap access"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -181,35 +170,15 @@ private struct PairedView: View {
 
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Share menu")
+                        Text(String(localized: "ways.share", defaultValue: "Share"))
                             .font(.subheadline.weight(.medium))
-                        Text("Share text or links to clipsync from any app without opening it.")
+                        Text(String(localized: "ways.share_detail", defaultValue: "Share text to clipsync"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 } icon: {
                     Image(systemName: "square.and.arrow.up")
                         .foregroundStyle(.tint)
-                }
-
-                Button {
-                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                        UIApplication.shared.open(url)
-                    }
-                } label: {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Allow Paste in Settings")
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(.primary)
-                            Text("Set Paste from Other Apps to Allow to stop iOS asking when sending from Control Center.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    } icon: {
-                        Image(systemName: "gearshape")
-                            .foregroundStyle(.tint)
-                    }
                 }
             }
         }
@@ -242,7 +211,7 @@ private struct PairedView: View {
         if device.online && model.connectionState == .connected {
             return "\(kind) · " + String(localized: "device.online", defaultValue: "Online")
         }
-        let relative = RelativeDateTimeFormatter().localizedString(for: device.seenDate, relativeTo: Date())
+        let relative = formatRelative(device.seenDate)
         return "\(kind) · " + String(localized: "device.seen", defaultValue: "Last seen \(relative)")
     }
 }
@@ -310,7 +279,7 @@ private struct StatusCard: View {
         case .connected:
             if let last = model.lastClipAt {
                 let time = last.formatted(date: .omitted, time: .shortened)
-                return String(localized: "status.last_clip", defaultValue: "Last synced at \(time)")
+                return String(localized: "status.last_clip", defaultValue: "Last clip at \(time)")
             }
             return model.relayHost
         case .connecting, .idle:
@@ -410,11 +379,11 @@ private struct ConflictSheet: View {
             VStack(spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Label("From your computer", systemImage: "desktopcomputer")
+                        Label(String(localized: "conflict.from_computer", defaultValue: "From your computer"), systemImage: "desktopcomputer")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
                         Spacer()
-                        Text(RelativeDateTimeFormatter().localizedString(for: clip.sealedAt, relativeTo: Date()))
+                        Text(formatRelative(clip.sealedAt))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -439,7 +408,7 @@ private struct ConflictSheet: View {
                     .buttonStyle(.borderedProminent)
 
                     HStack {
-                        Text("Or send what's on this iPhone:")
+                        Text(String(localized: "conflict.send_phone", defaultValue: "Or send from this iPhone:"))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                         Spacer()
@@ -460,7 +429,7 @@ private struct ConflictSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", action: onCancel)
+                    Button(String(localized: "cancel", defaultValue: "Cancel"), action: onCancel)
                 }
             }
         }
@@ -486,19 +455,27 @@ private struct UnpairedView: View {
                         .foregroundStyle(.tint)
                         .padding(.top, 16)
 
-                    Text("Pair with your computers")
+                    Text(String(localized: "pair.title", defaultValue: "Pair with your computers"))
                         .font(.title2.bold())
                         .multilineTextAlignment(.center)
 
-                    Text("Encrypted end-to-end. Sync your clipboard across Mac, Windows, Linux, Android, and iPhone.")
+                    Text(String(localized: "pair.intro", defaultValue: "End-to-end encrypted clipboard sync across your devices."))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }
 
                 VStack(alignment: .leading, spacing: 12) {
-                    StepRow(number: 1, title: "Open clipsync on a computer and click Add device", detail: "It shows a QR code and a pairing code.")
-                    StepRow(number: 2, title: "Scan the QR code below", detail: "Or enter the code manually if you prefer.")
+                    StepRow(
+                        number: 1,
+                        title: String(localized: "pair.step1", defaultValue: "In clipsync on a computer, click Add device"),
+                        detail: String(localized: "pair.step1_detail", defaultValue: "It shows a QR code and a code")
+                    )
+                    StepRow(
+                        number: 2,
+                        title: String(localized: "pair.step2", defaultValue: "Scan the QR code below"),
+                        detail: String(localized: "pair.step2_detail", defaultValue: "Or enter the code manually")
+                    )
                 }
                 .padding(16)
                 .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -520,14 +497,14 @@ private struct UnpairedView: View {
                     .buttonStyle(.bordered)
                 } else {
                     VStack(spacing: 12) {
-                        TextField("Code (e.g. 42 183 059)", text: $code)
+                        TextField(String(localized: "pair.code", defaultValue: "Code"), text: $code)
                             .textFieldStyle(.roundedBorder)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .keyboardType(.asciiCapable)
                             .onChange(of: code) { _, _ in model.joinError = nil }
 
-                        TextField("Relay URL", text: $relay)
+                        TextField(String(localized: "pair.relay", defaultValue: "Relay"), text: $relay)
                             .textFieldStyle(.roundedBorder)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
@@ -549,7 +526,9 @@ private struct UnpairedView: View {
                                     ProgressView()
                                         .tint(.white)
                                 }
-                                Text(model.isJoining ? "Pairing…" : "Pair")
+                                Text(model.isJoining
+                                    ? String(localized: "pair.joining", defaultValue: "Pairing…")
+                                    : String(localized: "pair.button", defaultValue: "Pair"))
                                     .font(.headline)
                             }
                             .frame(maxWidth: .infinity)

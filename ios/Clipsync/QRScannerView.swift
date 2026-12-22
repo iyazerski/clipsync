@@ -37,7 +37,7 @@ struct QRScannerView: View {
                             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .padding()
                     } else {
-                        Text("Point the camera at the QR code on your computer")
+                        Text(String(localized: "scanner.prompt", defaultValue: "Point the camera at the QR code on your computer"))
                             .font(.subheadline)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 10)
@@ -50,7 +50,7 @@ struct QRScannerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(String(localized: "cancel", defaultValue: "Cancel")) { dismiss() }
                 }
             }
         }

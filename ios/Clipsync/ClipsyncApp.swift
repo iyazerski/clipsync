@@ -18,8 +18,11 @@ struct ClipsyncApp: App {
                     switch phase {
                     case .active:
                         Task { await model.onBecameActive() }
-                    case .background, .inactive:
+                    case .background:
                         model.onResignedActive()
+                    case .inactive:
+                        // Keep the foreground stream alive across brief interruptions (Control Center, screenshots, alerts).
+                        break
                     @unknown default:
                         break
                     }

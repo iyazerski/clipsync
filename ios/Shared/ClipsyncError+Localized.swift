@@ -24,8 +24,9 @@ extension ClipsyncError: @retroactive LocalizedError {
             return String(localized: "error.too_long", defaultValue: "Too long to send (limit is 256 KB).")
         case .emptyClipboard:
             return String(localized: "error.empty_clipboard", defaultValue: "Nothing to send: the clipboard has no text.")
-        case .invalidClipFormat:
-            return String(localized: "error.clip_format", defaultValue: "Unknown clip format. Update clipsync.")
+        case let .invalidClipFormat(version):
+            let v = Int(version ?? 0)
+            return String(localized: "error.clip_format", defaultValue: "Clip format \(v) is unknown: update clipsync")
         case .invalidClipEncoding, .clipTooShort, .invalidClipText:
             return String(localized: "error.clip_invalid", defaultValue: "Received an invalid clip.")
         case .wrongSecret:
