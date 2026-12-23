@@ -44,7 +44,7 @@
   "addTitle": "Dodaj urządzenie",
   "addPhone": "Telefon",
   "addComputer": "Komputer",
-  "phoneStep1": "Zeskanuj ten kod QR aparatem telefonu z Androidem",
+  "phoneStep1": "Zeskanuj ten kod QR aparatem telefonu",
   "phoneStep2": "Pobierz aplikację clipsync, jeśli jeszcze jej nie masz",
   "phoneStep3": "Stuknij „Open clipsync”, aby sparować",
   "phoneCode": "Brak aparatu? W aplikacji stuknij Wpisz kod i wpisz ten:",

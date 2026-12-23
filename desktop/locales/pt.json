@@ -44,7 +44,7 @@
   "addTitle": "Adicionar um dispositivo",
   "addPhone": "Celular",
   "addComputer": "Computador",
-  "phoneStep1": "Leia este QR code com a câmera do seu celular Android",
+  "phoneStep1": "Leia este QR code com a câmera do seu celular",
   "phoneStep2": "Baixe o app clipsync se ainda não tiver",
   "phoneStep3": "Toque em “Open clipsync” para parear",
   "phoneCode": "Sem câmera? No app, toque em Digitar um código e digite este:",

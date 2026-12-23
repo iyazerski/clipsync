@@ -55,14 +55,23 @@ clipboard,sync,paste,universal,encrypted,cross-platform,windows,linux,android,co
 ## App Review Notes
 
 ```text
-clipsync is an open-source, end-to-end encrypted clipboard sync app with no accounts or sign-in.
+clipsync syncs clipboard text between an iPhone and Mac, Windows, Linux, or Android devices. It's for people who use devices from different platforms and want to move text without emailing or messaging themselves.
 
-To test pairing and syncing:
-1. Install the free macOS companion app from https://github.com/iyazerski/clipsync/releases/latest (or https://iyazerski.github.io/clipsync/).
-2. Open clipsync on Mac and click "Add device" to display a QR code and a pairing code.
-3. On iPhone, tap "Scan QR Code" (or "Enter a code") to pair.
-4. Copy text on Mac, then tap "Sync Clipboard" in the iOS app (or add the "Sync Clipboard" Control Center tile for one-tap background sync).
-5. You can also send text from iPhone via the Share sheet ("clipsync") or the "Sync Clipboard" button.
+No account or sign-in is needed. A computer with our free companion app is required.
 
-Clipboard access is strictly user-initiated and never polled in the background.
+SETUP
+1. On a Mac, install clipsync from https://github.com/iyazerski/clipsync/releases/latest
+2. Open it, choose "Set up my first device", and finish setup.
+3. Click "Add device" to show the pairing QR code.
+4. On the iPhone, tap "Scan QR Code" and scan it, or tap "Enter a code".
+
+TEST
+1. Copy text on the Mac, tap "Sync Clipboard" on the iPhone, then paste.
+2. Copy text on the iPhone, tap "Sync Clipboard", then paste on the Mac.
+3. You can also use the "Sync Clipboard" Control Center tile, or share text to clipsync from the Share sheet.
+
+EXTERNAL SERVICES
+Our relay at clip.iyazerski.dev passes end-to-end encrypted text between paired devices. It can't read the text, and keeps only the latest encrypted copy in memory for 2 minutes. Users can also host their own relay. The app uses no third-party authentication, payment, analytics, or AI services.
+
+The app works the same in all regions, is free, and has no In-App Purchases. It isn't in a regulated industry and includes no protected third-party material.
 ```

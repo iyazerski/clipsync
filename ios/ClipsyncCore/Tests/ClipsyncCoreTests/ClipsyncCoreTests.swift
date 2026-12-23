@@ -164,7 +164,7 @@ struct ClipsyncCoreTests {
         #expect(afterLeave.map(\.id) == ["mac-1"])
     }
 
-    @Test("Option B SyncDecision chooses pull, push, conflict, or nothing")
+    @Test("Option B SyncDecision chooses pull, push, conflict, up to date, or nothing")
     func optionBSyncDecisions() {
         let remote = OpenedClip(id: 100, text: "from pc", sealedAt: Date())
 
@@ -174,6 +174,7 @@ struct ClipsyncCoreTests {
                 remote: remote,
                 localChangeCount: 5,
                 lastSyncedChangeCount: 5,
+                lastPulledChangeCount: nil,
                 localHasStrings: true
             ) == .pull(remote)
         )
@@ -184,6 +185,7 @@ struct ClipsyncCoreTests {
                 remote: remote,
                 localChangeCount: 7,
                 lastSyncedChangeCount: 5,
+                lastPulledChangeCount: nil,
                 localHasStrings: false
             ) == .pull(remote)
         )
@@ -194,6 +196,7 @@ struct ClipsyncCoreTests {
                 remote: remote,
                 localChangeCount: 7,
                 lastSyncedChangeCount: 5,
+                lastPulledChangeCount: nil,
                 localHasStrings: true
             ) == .conflict(remote: remote)
         )
@@ -204,6 +207,7 @@ struct ClipsyncCoreTests {
                 remote: remote,
                 localChangeCount: 7,
                 lastSyncedChangeCount: nil,
+                lastPulledChangeCount: nil,
                 localHasStrings: true
             ) == .conflict(remote: remote)
         )
@@ -214,6 +218,29 @@ struct ClipsyncCoreTests {
                 remote: nil,
                 localChangeCount: 7,
                 lastSyncedChangeCount: 5,
+                lastPulledChangeCount: nil,
+                localHasStrings: true
+            ) == .pushLocal
+        )
+
+        // The local text is the last clip pulled from a computer -> don't echo it back.
+        #expect(
+            SyncDecision.decide(
+                remote: nil,
+                localChangeCount: 7,
+                lastSyncedChangeCount: 7,
+                lastPulledChangeCount: 7,
+                localHasStrings: true
+            ) == .upToDate
+        )
+
+        // The local text was sent from this iPhone -> push again, as a computer may have been offline.
+        #expect(
+            SyncDecision.decide(
+                remote: nil,
+                localChangeCount: 8,
+                lastSyncedChangeCount: 8,
+                lastPulledChangeCount: 7,
                 localHasStrings: true
             ) == .pushLocal
         )
@@ -224,6 +251,7 @@ struct ClipsyncCoreTests {
                 remote: nil,
                 localChangeCount: 7,
                 lastSyncedChangeCount: 7,
+                lastPulledChangeCount: nil,
                 localHasStrings: false
             ) == .nothingToSync
         )

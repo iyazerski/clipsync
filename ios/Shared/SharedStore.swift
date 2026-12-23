@@ -32,6 +32,7 @@ final class SharedStore: @unchecked Sendable {
         static let deviceID = "device_id"
         static let seen = "seen"
         static let lastSyncedChangeCount = "last_synced_change_count"
+        static let lastPulledChangeCount = "last_pulled_change_count"
         static let devices = "devices"
         static let pendingControlSync = "pending_control_sync"
         static let controlFeedbackKind = "control_feedback_kind"
@@ -91,20 +92,30 @@ final class SharedStore: @unchecked Sendable {
         }
     }
 
+    /// The clipboard's change count after the last sync in either direction.
     var lastSyncedChangeCount: Int? {
-        get {
-            lock.lock()
-            defer { lock.unlock() }
-            return defaults.object(forKey: Keys.lastSyncedChangeCount) as? Int
+        lock.lock()
+        defer { lock.unlock() }
+        return defaults.object(forKey: Keys.lastSyncedChangeCount) as? Int
+    }
+
+    /// The clipboard's change count after the last clip copied from a computer.
+    var lastPulledChangeCount: Int? {
+        lock.lock()
+        defer { lock.unlock() }
+        return defaults.object(forKey: Keys.lastPulledChangeCount) as? Int
+    }
+
+    /// Remembers a clip that was just copied from a computer (`pulled`) or sent to them.
+    func recordSync(clipID: UInt64, changeCount: Int, pulled: Bool) {
+        if clipID > seen {
+            seen = clipID
         }
-        set {
-            lock.lock()
-            defer { lock.unlock() }
-            if let newValue {
-                defaults.set(newValue, forKey: Keys.lastSyncedChangeCount)
-            } else {
-                defaults.removeObject(forKey: Keys.lastSyncedChangeCount)
-            }
+        lock.lock()
+        defer { lock.unlock() }
+        defaults.set(changeCount, forKey: Keys.lastSyncedChangeCount)
+        if pulled {
+            defaults.set(changeCount, forKey: Keys.lastPulledChangeCount)
         }
     }
 
@@ -179,6 +190,7 @@ final class SharedStore: @unchecked Sendable {
         defaults.set(Int(min(nowMs, UInt64(Int.max))), forKey: Keys.seen)
         defaults.removeObject(forKey: Keys.devices)
         defaults.removeObject(forKey: Keys.lastSyncedChangeCount)
+        defaults.removeObject(forKey: Keys.lastPulledChangeCount)
     }
 
     func clearPairing() {
@@ -188,6 +200,7 @@ final class SharedStore: @unchecked Sendable {
         defaults.removeObject(forKey: Keys.relay)
         defaults.removeObject(forKey: Keys.devices)
         defaults.removeObject(forKey: Keys.lastSyncedChangeCount)
+        defaults.removeObject(forKey: Keys.lastPulledChangeCount)
     }
 
     // MARK: - Keychain

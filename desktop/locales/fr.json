@@ -44,7 +44,7 @@
   "addTitle": "Ajouter un appareil",
   "addPhone": "Téléphone",
   "addComputer": "Ordinateur",
-  "phoneStep1": "Scannez ce code QR avec l'appareil photo de votre téléphone Android",
+  "phoneStep1": "Scannez ce code QR avec l'appareil photo de votre téléphone",
   "phoneStep2": "Téléchargez l'app clipsync si vous ne l'avez pas encore",
   "phoneStep3": "Touchez « Open clipsync » pour l'associer",
   "phoneCode": "Pas d'appareil photo ? Dans l'appli, touchez Saisir un code et tapez celui-ci :",
