@@ -29,10 +29,13 @@ final class SyncModel {
     private let openedNonces = OpenedNonces()
     private var streamTask: Task<Void, Never>?
     private var bannerTask: Task<Void, Never>?
+    private var syncedTask: Task<Void, Never>?
 
     var isPaired: Bool = false
     var connectionState: ConnectionState = .idle
     var isSyncing: Bool = false
+    /// Briefly true after a sync, while the sync button confirms it.
+    var justSynced: Bool = false
     var isJoining: Bool = false
     var joinError: String?
     var conflictClip: OpenedClip?
@@ -104,6 +107,7 @@ final class SyncModel {
                 remote: remote,
                 localChangeCount: pasteboard.changeCount,
                 lastSyncedChangeCount: store.lastSyncedChangeCount,
+                lastPulledChangeCount: store.lastPulledChangeCount,
                 localHasStrings: pasteboard.hasStrings
             )
 
@@ -114,6 +118,8 @@ final class SyncModel {
                 try await pushLocalClipboard(pairing: pairing)
             case let .conflict(clip):
                 conflictClip = clip
+            case .upToDate:
+                showSynced()
             case .nothingToSync:
                 showBanner(.info, String(localized: "sync.nothing", defaultValue: "Nothing to sync. Copy text on your iPhone or a computer first."))
             }
@@ -133,6 +139,7 @@ final class SyncModel {
                 remote: remote,
                 localChangeCount: pasteboard.changeCount,
                 lastSyncedChangeCount: store.lastSyncedChangeCount,
+                lastPulledChangeCount: store.lastPulledChangeCount,
                 localHasStrings: pasteboard.hasStrings
             )
             switch decision {
@@ -140,7 +147,7 @@ final class SyncModel {
                 applyPulledClip(clip)
             case let .conflict(clip):
                 conflictClip = clip
-            case .pushLocal, .nothingToSync:
+            case .pushLocal, .upToDate, .nothingToSync:
                 break
             }
         } catch {
@@ -170,12 +177,9 @@ final class SyncModel {
 
     private func applyPulledClip(_ clip: OpenedClip) {
         UIPasteboard.general.string = clip.text
-        if clip.id > store.seen {
-            store.seen = clip.id
-        }
-        store.lastSyncedChangeCount = UIPasteboard.general.changeCount
+        store.recordSync(clipID: clip.id, changeCount: UIPasteboard.general.changeCount, pulled: true)
         conflictClip = nil
-        hapticSuccess()
+        showSynced()
     }
 
     private func pushLocalClipboard(pairing: Pairing) async throws {
@@ -183,14 +187,14 @@ final class SyncModel {
             showBanner(.info, String(localized: "error.empty_clipboard", defaultValue: "Nothing to send: the clipboard has no text."))
             return
         }
+        try await send(text, pairing: pairing)
+    }
+
+    private func send(_ text: String, pairing: Pairing) async throws {
         let id = try await RelayClient.publish(pairing: pairing, device: store.deviceID, text: text)
-        if id > store.seen {
-            store.seen = id
-        }
-        store.lastSyncedChangeCount = UIPasteboard.general.changeCount
+        store.recordSync(clipID: id, changeCount: UIPasteboard.general.changeCount, pulled: false)
         conflictClip = nil
-        hapticSuccess()
-        showBanner(.success, String(localized: "sync.sent", defaultValue: "Sent to your computers"))
+        showSynced()
     }
 
     // MARK: - Option B Conflict Resolution & PasteButton Send
@@ -213,14 +217,7 @@ final class SyncModel {
         isSyncing = true
         defer { isSyncing = false }
         do {
-            let id = try await RelayClient.publish(pairing: pairing, device: store.deviceID, text: text)
-            if id > store.seen {
-                store.seen = id
-            }
-            store.lastSyncedChangeCount = UIPasteboard.general.changeCount
-            conflictClip = nil
-            hapticSuccess()
-            showBanner(.success, String(localized: "sync.sent", defaultValue: "Sent to your computers"))
+            try await send(text, pairing: pairing)
         } catch {
             showBanner(.error, error.localizedDescription)
         }
@@ -393,6 +390,17 @@ final class SyncModel {
             try? await Task.sleep(for: .seconds(3.5))
             guard !Task.isCancelled else { return }
             self?.statusBanner = nil
+        }
+    }
+
+    private func showSynced() {
+        hapticSuccess()
+        syncedTask?.cancel()
+        justSynced = true
+        syncedTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled else { return }
+            self?.justSynced = false
         }
     }
 

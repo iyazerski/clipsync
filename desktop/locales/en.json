@@ -44,12 +44,12 @@
   "addTitle": "Add a device",
   "addPhone": "Phone",
   "addComputer": "Computer",
-  "phoneStep1": "Scan this QR code with your Android phone's camera",
+  "phoneStep1": "Scan this QR code with your phone's camera",
   "phoneStep2": "Download the clipsync app if you don't have it yet",
   "phoneStep3": "Tap Open clipsync to pair",
   "phoneCode": "No camera? In the app, tap Enter a code and type this one:",
   "@phoneCode": {
-    "description": "Enter a code is the button in the Android app, as there."
+    "description": "Enter a code is the button in the phone apps, as there."
   },
   "qrLabel": "QR code of the pairing link",
   "computerStep1": "Download clipsync on the other computer",

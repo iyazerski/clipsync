@@ -4391,79 +4391,79 @@
         }
       }
     },
-    "sync.sent": {
+    "sync.done": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم الإرسال إلى الكمبيوتر"
+            "value": "تمت المزامنة"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "An deine Computer gesendet"
+            "value": "Synchronisiert"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sent to your computers"
+            "value": "Synced"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enviado a tus ordenadores"
+            "value": "Sincronizado"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Envoyé à vos ordinateurs"
+            "value": "Synchronisé"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपके कंप्यूटर पर भेज दिया गया"
+            "value": "सिंक हो गया"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "コンピューターに送信しました"
+            "value": "同期済み"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "컴퓨터로 보냈습니다"
+            "value": "동기화됨"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wysłano na Twoje komputery"
+            "value": "Zsynchronizowano"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enviado para seus computadores"
+            "value": "Sincronizado"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отправлено на ваши компьютеры"
+            "value": "Синхронизировано"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已发送到你的电脑"
+            "value": "已同步"
           }
         }
       }

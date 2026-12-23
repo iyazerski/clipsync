@@ -44,7 +44,7 @@
   "addTitle": "إضافة جهاز",
   "addPhone": "هاتف",
   "addComputer": "كمبيوتر",
-  "phoneStep1": "امسح رمز QR هذا بكاميرا هاتف Android",
+  "phoneStep1": "امسح رمز QR هذا بكاميرا هاتفك",
   "phoneStep2": "نزّل تطبيق clipsync إن لم يكن لديك بعد",
   "phoneStep3": "انقر على ⁦Open clipsync⁩ لإتمام الإقران",
   "phoneCode": "لا توجد كاميرا؟ في التطبيق، انقر على إدخال رمز واكتب هذا الرمز:",

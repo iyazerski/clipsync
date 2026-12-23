@@ -44,7 +44,7 @@
   "addTitle": "기기 추가",
   "addPhone": "휴대전화",
   "addComputer": "컴퓨터",
-  "phoneStep1": "Android 휴대전화의 카메라로 이 QR 코드를 스캔하세요",
+  "phoneStep1": "휴대전화의 카메라로 이 QR 코드를 스캔하세요",
   "phoneStep2": "clipsync 앱이 아직 없다면 다운로드하세요",
   "phoneStep3": "Open clipsync를 탭해 페어링하세요",
   "phoneCode": "카메라가 없나요? 앱에서 코드 입력을 탭하고 이 코드를 입력하세요:",

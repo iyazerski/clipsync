@@ -217,10 +217,12 @@ private struct SyncActionButton: View {
         .buttonStyle(.borderedProminent)
         .buttonBorderShape(.capsule)
         .tint(buttonTint)
-        .disabled(!isConnected || model.isSyncing)
+        .disabled(!model.justSynced && (!isConnected || model.isSyncing))
+        .animation(.easeInOut(duration: 0.2), value: model.justSynced)
     }
 
     private var buttonTint: Color {
+        if model.justSynced { return .green }
         switch model.connectionState {
         case .connected: return .accentColor
         case .connecting, .idle: return .secondary
@@ -231,6 +233,20 @@ private struct SyncActionButton: View {
 
     @ViewBuilder
     private var content: some View {
+        // A finished sync shows even while the live connection is still starting.
+        if model.justSynced {
+            HStack(spacing: 8) {
+                Text(String(localized: "sync.done", defaultValue: "Synced"))
+                Image(systemName: "checkmark")
+            }
+            .font(.headline)
+        } else {
+            connectionContent
+        }
+    }
+
+    @ViewBuilder
+    private var connectionContent: some View {
         switch model.connectionState {
         case .connected:
             if model.isSyncing {

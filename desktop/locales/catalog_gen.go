@@ -364,13 +364,13 @@ func (msgs Messages) AddComputer() string {
 	return Catalog.Format(msgs.locale, "addComputer", nil)
 }
 
-// PhoneStep1 says "Scan this QR code with your Android phone's camera"
+// PhoneStep1 says "Scan this QR code with your phone's camera"
 // in the language the app shows.
 func PhoneStep1() string {
 	return Catalog.Say("phoneStep1", nil)
 }
 
-// PhoneStep1 says "Scan this QR code with your Android phone's camera"
+// PhoneStep1 says "Scan this QR code with your phone's camera"
 // in the language of msgs.
 func (msgs Messages) PhoneStep1() string {
 	return Catalog.Format(msgs.locale, "phoneStep1", nil)
@@ -403,7 +403,7 @@ func (msgs Messages) PhoneStep3() string {
 // PhoneCode says "No camera? In the app, tap Enter a code and type this one:"
 // in the language the app shows.
 //
-// Enter a code is the button in the Android app, as there.
+// Enter a code is the button in the phone apps, as there.
 func PhoneCode() string {
 	return Catalog.Say("phoneCode", nil)
 }
@@ -411,7 +411,7 @@ func PhoneCode() string {
 // PhoneCode says "No camera? In the app, tap Enter a code and type this one:"
 // in the language of msgs.
 //
-// Enter a code is the button in the Android app, as there.
+// Enter a code is the button in the phone apps, as there.
 func (msgs Messages) PhoneCode() string {
 	return Catalog.Format(msgs.locale, "phoneCode", nil)
 }

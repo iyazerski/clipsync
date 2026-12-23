@@ -11,6 +11,8 @@ public enum SyncAction: Equatable, Sendable {
     case pushLocal
     /// Both the relay has an unseen clip and the iPhone clipboard changed since the last sync.
     case conflict(remote: OpenedClip)
+    /// The iPhone clipboard still holds the last clip pulled from a computer, so there is nothing to send.
+    case upToDate
     /// Neither side has text to sync.
     case nothingToSync
 }
@@ -20,6 +22,7 @@ public enum SyncDecision {
         remote: OpenedClip?,
         localChangeCount: Int,
         lastSyncedChangeCount: Int?,
+        lastPulledChangeCount: Int?,
         localHasStrings: Bool
     ) -> SyncAction {
         let localChanged = lastSyncedChangeCount != localChangeCount
@@ -30,6 +33,9 @@ public enum SyncDecision {
             return .pull(clip)
         case let (.some(clip), true, true):
             return .conflict(remote: clip)
+        case (.none, true, _) where localChangeCount == lastPulledChangeCount:
+            // Echoing a pulled clip back would replace the computer's copy with plain text.
+            return .upToDate
         case (.none, true, _):
             return .pushLocal
         case (.none, false, _):

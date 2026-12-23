@@ -27,7 +27,7 @@
   "addTitle": "デバイスを追加",
   "addPhone": "スマートフォン",
   "addComputer": "コンピューター",
-  "phoneStep1": "Android スマートフォンのカメラでこの QR コードをスキャン",
+  "phoneStep1": "スマートフォンのカメラでこの QR コードをスキャン",
   "phoneStep2": "clipsync アプリがまだなければダウンロード",
   "phoneStep3": "「Open clipsync」をタップしてペアリング",
   "phoneCode": "カメラが使えない場合は、アプリで「コードを入力」をタップして、このコードを入力:",

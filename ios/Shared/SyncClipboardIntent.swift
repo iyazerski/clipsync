@@ -30,6 +30,7 @@ enum ClipboardSyncRunner {
                 remote: remote,
                 localChangeCount: localState.changeCount,
                 lastSyncedChangeCount: store.lastSyncedChangeCount,
+                lastPulledChangeCount: store.lastPulledChangeCount,
                 localHasStrings: localState.hasStrings
             )
 
@@ -41,24 +42,18 @@ enum ClipboardSyncRunner {
                     UINotificationFeedbackGenerator().notificationOccurred(.success)
                     return pb.changeCount
                 }
-                if clip.id > store.seen {
-                    store.seen = clip.id
-                }
-                store.lastSyncedChangeCount = newChangeCount
+                store.recordSync(clipID: clip.id, changeCount: newChangeCount, pulled: true)
                 await finishWithFeedback(.copied, since: startedAt)
 
             case .pushLocal:
                 let localText = await MainActor.run { UIPasteboard.general.string }
                 if let localText, !localText.isEmpty {
                     let id = try await RelayClient.publish(pairing: pairing, device: store.deviceID, text: localText)
-                    if id > store.seen {
-                        store.seen = id
-                    }
                     let changeCount = await MainActor.run {
                         UINotificationFeedbackGenerator().notificationOccurred(.success)
                         return UIPasteboard.general.changeCount
                     }
-                    store.lastSyncedChangeCount = changeCount
+                    store.recordSync(clipID: id, changeCount: changeCount, pulled: false)
                     await finishWithFeedback(.sent, since: startedAt)
                 } else if localState.hasStrings {
                     // iOS blocked reading the clipboard in the background; open clipsync to finish sending.
@@ -70,7 +65,7 @@ enum ClipboardSyncRunner {
             case .conflict:
                 try await escalateToForeground(from: intent)
 
-            case .nothingToSync:
+            case .upToDate, .nothingToSync:
                 await finishWithFeedback(.upToDate, since: startedAt)
             }
         } catch {
